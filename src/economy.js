@@ -5,7 +5,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), K = Object.keys(D.MARKETS), ones = () => Object.fromEntries(K.map(k => [k, 1]));
 
   const more = {
-    ecoState() { const S = this.S; if (S.eco) return; S.eco = { ix: ones(), push: Object.fromEntries(K.map(k => [k, 0])), hist: Object.fromEntries(K.map(k => [k, [1]])), why: {}, said: {}, ok: {}, lock: {}, temp: 0, aim: 0, rate: 1, next: Math.max(S.day + 6, 24) }; },
+    ecoState() { const S = this.S; if (S.eco) { S.eco.hit = S.eco.hit || {}; return; } S.eco = { ix: ones(), push: Object.fromEntries(K.map(k => [k, 0])), hist: Object.fromEntries(K.map(k => [k, [1]])), why: {}, said: {}, hit: {}, ok: {}, lock: {}, temp: 0, aim: 0, rate: 1, next: Math.max(S.day + 6, 35) }; },
     // ---- what a business feels ------------------------------------------------------
     uses(s) { const t = D.TYPES[s.type]; return D.USES[s.type] || D.USES[t.style]; }, // how much of its supplies is food, gasoline and so on
     lockOf(s) { const L = this.S.eco.lock[D.TYPES[s.type].style]; return L && this.S.day < L.until ? L : null; },
@@ -22,6 +22,7 @@
     worthOf(s) { const t = D.TYPES[s.type]; return t.cost * t.demand; },
     haulBase() { return this.S.shops.reduce((a, s) => a + (this.haul(s) ? this.worthOf(s) * D.HAUL[this.dist(s.id)] : 0), 0); },
     mainly(s) { const U = this.uses(s), ix = this.S.eco.ix; return Object.keys(U).sort((a, b) => Math.abs(U[b] * (ix[b] - 1)) - Math.abs(U[a] * (ix[a] - 1)))[0]; }, // the price that moves its costs most
+    askFor(k) { const L = Object.keys(D.STYLES).filter(x => this.canAsk(x) && !this.S.errands.some(e => e.id === 'tie-find-' + x)).map(x => [x, this.S.shops.filter(s => D.TYPES[s.type].style === x).reduce((a, s) => a + this.worthOf(s) * (this.uses(s)[k] || 0), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return L ? L[0] : null; }, // where another supplier would help most against this price
     canLock(style) { const E = this.S.eco, L = E.lock[style], p = this.sup(style); return !(L && this.S.day < L.until) && this.tie(p.warm[p.at]) > 1; },
     lockPrice(style) { if (!this.canLock(style)) return false; this.S.eco.lock[style] = { at: { ...this.S.eco.ix }, until: this.S.day + 56 }; return true; },
     // ---- the news --------------------------------------------------------------------------
@@ -29,15 +30,15 @@
       const E = this.S.eco; E.push[k] = clamp(E.push[k] + by, -.35, .55); E.why[k] = why; if (!quiet) this.S.events.push({ type: 'market', k, by, why, first: !E.said[k] }); E.said[k] = this.S.day;
     },
     news() {
-      const S = this.S, E = S.eco, m = D.date(S.day).m, L = D.NEWS.filter(n => (!n.months || n.months.includes(m)) && (n.by > 0 ? E.push[n.k] < .15 : E.push[n.k] > -.1) && n.why !== E.last && this.touches(n.k)); E.next = S.day + 24 + Math.floor(this.rnd() * 26); if (!L.length) return;
-      const n = this.pick(L), by = n.by * (.75 + this.rnd() * .5); E.last = n.why; this.shock(n.k, by, n.why);
+      const S = this.S, E = S.eco, m = D.date(S.day).m, L = D.NEWS.filter(n => (!n.months || n.months.includes(m)) && (n.by > 0 ? E.push[n.k] < .15 : E.push[n.k] > -.1) && n.why !== E.last && S.day - (E.hit[n.k] || -999) > 70 && this.touches(n.k)); E.next = S.day + 24 + Math.floor(this.rnd() * 26); if (!L.length) return;
+      const n = this.pick(L), by = n.by * (.75 + this.rnd() * .5) * (S.ch ? 1 : .5); E.last = n.why; E.hit[n.k] = S.day; /* the first island is spared the worst */ this.shock(n.k, by, n.why);
     },
     touches(k) { return k === 'build' ? S0(this) : this.S.shops.some(s => (this.uses(s)[k] || 0) >= .2) || k === 'fuel'; }, // news you cannot feel is not worth a card
     ecoWeek() {
       const S = this.S, E = S.eco; if (S.day < 15) return; const m = D.date(S.day).m, old = { ...E.ix };
       E.aim = S.slump ? -1 : clamp(E.aim * .93 + (this.rnd() - .48) * .55, -.6, 1); E.temp = clamp(E.temp + (E.aim - E.temp) * (S.slump ? .3 : .12), -1, 1);
       const season = { power: m >= 2 && m <= 4 ? .1 : 0, food: m === 11 ? .06 : m >= 5 && m <= 6 ? .03 : 0 };
-      for (const k of K) { E.push[k] *= .91; const via = k === 'food' || k === 'goods' || k === 'build' ? (E.ix.fuel - 1) * .3 : k === 'power' ? (E.ix.fuel - 1) * .4 : 0, to = 1 + E.push[k] + (season[k] || 0) + via + E.temp * (k === 'build' ? .1 : .03); E.ix[k] = clamp(E.ix[k] + (to - E.ix[k]) * .6 + (this.rnd() - .5) * .022, .65, 1.7); E.hist[k].push(+E.ix[k].toFixed(3)); if (E.hist[k].length > 26) E.hist[k].shift(); if (Math.abs(E.push[k]) < .025) delete E.why[k]; }
+      for (const k of K) { E.push[k] *= .87; const via = k === 'food' || k === 'goods' || k === 'build' ? (E.ix.fuel - 1) * .3 : k === 'power' ? (E.ix.fuel - 1) * .4 : 0, to = 1 + E.push[k] + (season[k] || 0) + via + E.temp * (k === 'build' ? .1 : .03); E.ix[k] = clamp(E.ix[k] + (to - E.ix[k]) * .6 + (this.rnd() - .5) * .022, .65, 1.7); E.hist[k].push(+E.ix[k].toFixed(3)); if (E.hist[k].length > 26) E.hist[k].shift(); if (Math.abs(E.push[k]) < .025) delete E.why[k]; }
       const all = K.reduce((a, k) => a + E.ix[k], 0) / K.length - 1; E.rate = clamp(E.rate + (1 + all * 2.2 + E.temp * .3 - E.rate) * .15, .7, 1.8);
       for (const k in S.landMo) S.landMo[k] += E.temp * .0015;
       for (const s of S.shops) { const t = D.TYPES[s.type], U = this.uses(s); let b = 1; for (const k in U) b += U[k] * (E.ix[k] - 1); const to = 1 + (b - 1) * t.cost / t.price * .9; E.ok[s.type] = (E.ok[s.type] || 1) + (to - (E.ok[s.type] || 1)) * .14; }

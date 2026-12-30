@@ -63,7 +63,7 @@
     tie(w) { return D.TIES.filter(t => w >= t[0]).length - 1; }, // 0 strangers to 4 family
     sup(k) { return this.S.sup[k] = this.S.sup[k] || { at: 0, found: false, warm: [0, 0, 0], seen: this.S.day }; },
     pal(id) { return this.S.pal[id] = this.S.pal[id] || { warm: 20, seen: this.S.day }; },
-    supRate(k, i) { const p = this.sup(k), n = i === undefined ? p.at : i, x = D.SELLER[n]; return x.base * (1 - x.max * this.tie(p.warm[n]) / 4); },
+    supRate(k, i) { const p = this.sup(k), n = i === undefined ? p.at : i, x = D.SELLER[n]; return x.base * (1 - x.max * this.tie(p.warm[n]) / 4) * (p.deal && p.deal.i === n && this.S.day < p.deal.until ? 1 - p.deal.cut : 1); },
     supOf(s) { const k = D.TYPES[s.type].style, p = this.S.sup[k]; return p ? { rate: this.supRate(k), tie: this.tie(p.warm[p.at]), late: D.SELLER[p.at].late } : { rate: 1, tie: 0, late: 0 }; },
     supSpend(k) { return this.S.shops.filter(s => D.TYPES[s.type].style === k).reduce((a, s) => a + D.TYPES[s.type].cost * D.TYPES[s.type].demand, 0); }, // on an ordinary day
     partners() { return this.S.shops.filter(s => D.DEALS[s.id]).map(s => s.id); },
@@ -71,7 +71,7 @@
     friendly(s) { return !s.share && this.S.pal[s.id] ? 1 + this.tie(this.S.pal[s.id].warm) * .015 : 1; }, // partners without a part send you customers
     ties() { // every morning
       const S = this.S, buyer = !!S.office.buyer, step = (who, get, set, up, seen, grow) => { const a = get(), t = this.tie(a); let w = a; if (a < 45) w += grow; else if (buyer && up && a < 72) w += .3; else if (S.day - seen > 28 && !(buyer && up)) w -= .35; w = clamp(w, 0, 100); set(w); const n = this.tie(w); if (n !== t && (n > 1 || n < t)) this.say(n > t ? `${who} sees you as a ${n > 2 ? 'friend' : 'regular'} now.${up ? ' Your price went down.' : ''}` : `You have not visited ${who} for a while. ${up ? 'Your price went up a little.' : 'You are less close now.'}`, n > t ? 'good' : 'bad'); };
-      for (const k in D.STYLES) if (this.supSpend(k)) { const p = this.sup(k); step(D.SUPPLIERS[k][p.at], () => p.warm[p.at], w => p.warm[p.at] = w, true, p.seen, .3); p.warm.forEach((w, i) => { if (i !== p.at) p.warm[i] = Math.max(0, w - .2); }); }
+      for (const k in D.STYLES) if (this.supSpend(k)) { const p = this.sup(k); if (p.deal && S.day >= p.deal.until) { if (p.deal.i === p.at) this.say(`${D.SUPPLIERS[k][p.at]} wanted you as a customer, and has you now. The discount is over.`, 'bad'); p.deal = null; } step(D.SUPPLIERS[k][p.at], () => p.warm[p.at], w => p.warm[p.at] = w, true, p.seen, .3); p.warm.forEach((w, i) => { if (i !== p.at) p.warm[i] = Math.max(0, w - .2); }); }
       for (const id of this.partners()) { const p = this.pal(id); step(D.DEALS[id].who, () => p.warm, w => p.warm = w, false, p.seen, .12); }
     },
     visitName(k) { const [t, id] = k.split('-'); return t === 'sup' ? D.SUPPLIERS[id][this.sup(id).at] : D.DEALS[id].who; },
@@ -80,12 +80,16 @@
       S.errands.push({ id: e, label: t === 'find' ? `Look for other suppliers for ${low(D.STYLES[id].name)}` : `Visit ${this.visitName(k)}`, short: t === 'find' ? 'Search' : 'Visit', place: t === 'pal' ? D.DEALS[id].place : 'supplier', from: S.day + 1, until: S.day + 12, ok: { visit: k } }); return true;
     },
     visited(k) {
-      const S = this.S, [t, id] = k.split('-'); if (t === 'find') { this.sup(id).found = true; return this.say(`You talked to ${D.SUPPLIERS[id][1]} and ${D.SUPPLIERS[id][2]}. Compare them under Company, Contacts.`, 'good'); }
+      const S = this.S, [t, id] = k.split('-'); if (t === 'find') { // in hard times suppliers fight for customers too
+        const p = this.sup(id), first = !p.found, hard = S.slump || this.S.shops.some(s => D.TYPES[s.type].style === id && this.basket(s) > 1.06); p.found = true; p.asked = S.day; const o = [0, 1, 2].filter(i => i !== p.at), i = this.pick(o), r = this.rnd(), cut = Math.round((.06 + this.rnd() * .06 + (S.slump ? .04 : 0)) * 100) / 100;
+        if (hard || r < .4) { p.deal = { i, cut, until: S.day + 56 }; return this.say(`${D.SUPPLIERS[id][i]} wants you as a customer: ${Math.round(cut * 100)}% off for eight weeks. See Company, Contacts.`, 'good'); }
+        return this.say(first ? `You talked to ${o.map(i => D.SUPPLIERS[id][i]).join(' and ')}. Compare them under Company, Contacts.` : 'You asked around. Nobody offers a better price this month.', first ? 'good' : 'info'); }
       const p = t === 'sup' ? this.sup(id) : this.pal(id), n = S.day - p.seen < 8 && p.went ? 7 : 20, a = t === 'sup' ? p.warm[p.at] : p.warm, b = Math.min(100, a + n); p.went = true; p.seen = S.day; if (t === 'sup') p.warm[p.at] = b; else p.warm = b;
       const up = this.tie(b) > this.tie(a); this.say(`${this.visitName(k)} was happy to see you.${up ? ` ${D.TIES[this.tie(b)][1]} now.${t === 'sup' ? ' Your price goes down.' : ''}` : n < 10 ? ' You were there only last week, though.' : ''}`, 'good');
     },
     giftCost(k) { const [t, id] = k.split('-'); return Math.max(400, Math.round((t === 'sup' ? this.supSpend(id) : this.worth0(this.shop(id))) * .12 / 100) * 100); },
     present(k) { const S = this.S, [t, id] = k.split('-'), p = t === 'sup' ? this.sup(id) : this.pal(id), c = this.giftCost(k); if (S.cash < c || S.day - (p.gift || -99) < 28) return false; this.book('other', -c); p.gift = S.day; if (t === 'sup') p.warm[p.at] = Math.min(100, p.warm[p.at] + 9); else p.warm = Math.min(100, p.warm + 9); return true; },
+    canAsk(k) { const p = this.sup(k); return !p.deal && this.S.day - (p.asked || -99) > 27; },
     switchTo(k, i) { const p = this.sup(k); if (!p.found && i) return false; p.at = i; p.seen = this.S.day; return true; },
     // ---- land --------------------------------------------------------------
     rentOf(s) { return this.S.land[s.id] ? 0 : s.rent; },
@@ -126,7 +130,7 @@
     },
     staffing() { // store managers and the people manager keep every place filled
       const S = this.S; if (S.cash <= 0) return;
-      for (const s of S.shops) { const h = this.headOf(s.id), by = h || (!this.managerOf(s.id) && S.office.hr); if (!by || s.staff.length >= this.needed(s) || !S.pool.length) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
+      for (const s of S.shops) { const h = this.headOf(s.id), by = h || (!this.managerOf(s.id) && S.office.hr); if (!by || s.staff.length >= this.needed(s) || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
       const S = this.S, p = S.office.ops; if (!p) return;

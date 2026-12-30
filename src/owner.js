@@ -31,6 +31,24 @@
       const usd = S.loans.find(l => l.kind === 'dollar'), ab = Object.values(S.abroad).filter(a => a.open); if (usd || ab.length || S.ch > 3) add('money', 'Foreign money', usd && !ab.length ? 2 : usd ? 1 : 0, usd ? `You owe dollars and earn ${ab.length ? 'partly in other money' : 'only pesos'}. A dollar is ₱${this.rate('us').toFixed(1)}.` : 'You owe no dollars.', 'If the peso falls by a quarter, a dollar loan grows by a third overnight. Your prices do not.', 'Borrow in the money you earn.');
       return out;
     },
+    // ---- cutting back: people cost money to let go, and the others watch how you do it --------
+    partPay(p) { return !p || p.caught || p.proof > 1 || (p.days || 0) < 28 ? 0 : Math.round(p.wage * (14 + Math.floor(p.days / 336) * 7)); }, // two weeks of pay, more after years. Nothing in the first four weeks, or for thieves
+    dismiss(id) { const p = this.S.staff[id]; if (!p) return false; p.sev = this.partPay(p); this.remove(id); return true; },
+    dismissOffice(k) { const p = this.S.office[k]; if (!p) return false; p.sev = this.partPay(p); this.fireOffice(k); return true; },
+    cutList() { // everyone who works in a shop, the ones the work does not need first
+      const S = this.S, out = []; for (const s of S.shops) {
+        const P = s.staff.map(i => S.staff[i]).filter(p => !p.quit).sort((a, b) => !!a.head - !!b.head || a.days - b.days), H = s.hist.slice(-5), line = H.reduce((a, h) => a + (h.why && h.why.long || 0), 0) > H.reduce((a, h) => a + (h.sold || 0), 0) * .04, n = line ? 0 : P.length - this.needed(s); /* where people leave the line, nobody is spare */ P.forEach((p, i) => out.push({ p, s, spare: i < n && !p.head }));
+      }
+      return out.sort((a, b) => b.spare - a.spare || !!a.p.head - !!b.p.head || a.p.days - b.p.days);
+    },
+    cutSum(ids) { const P = ids.map(i => this.S.staff[i]).filter(p => p && !p.quit), cost = P.reduce((a, p) => a + this.partPay(p), 0), save = P.reduce((a, p) => a + p.wage, 0); return { n: P.length, cost, save, days: save ? Math.ceil(cost / save) : 0 }; },
+    cutBack(ids) { // a week of notice, then the money
+      const S = this.S, P = ids.map(i => S.staff[i]).filter(p => p && !p.quit), all = Object.values(S.staff).filter(p => !p.quit).length; if (!P.length) return false; const again = S.day - (S.lastCut || -999) < 84;
+      for (const p of P) { p.quit = 7; p.sev = this.partPay(p); } S.events = S.events.filter(e => !(['resign', 'envy', 'advance'].includes(e.type) && P.some(p => p.id === e.id)));
+      const hurt = (.15 + P.length / all * .9) * (again ? 1.8 : 1); for (const q of Object.values(S.staff)) if (!q.quit) this.warm(q, -hurt); S.lastCut = S.day; S.noHire = S.day + 56; for (const s of S.shops) s.cap = s.staff.filter(i => !S.staff[i].quit).length; return true;
+    },
+    mayHire(s) { return this.S.day >= (this.S.noHire || 0) || s.staff.length < s.cap; }, // after a cut, managers replace who leaves, but do not grow a shop again
+    tight() { const M = this.month(), r = this.risks(); return !!(this.S.slump || this.S.shield || this.S.cash < 0 || M.n > 6 && M.profit < 0 || r[0].lv > 1); }, // time to look at what can be cut
     // ---- hard times: every year or so, everyone buys less -------------------------------
     mildness(s) { const x = this.S.slump; if (!x) return 1; const k = D.SLUMP[D.TYPES[s.type].style], w = clamp((this.S.day - x.from) / 10, 0, 1) * clamp((x.until - this.S.day) / 14 + .2, 0, 1); return 1 - (1 - k) * x.deep * w; },
     slumpMorning() {

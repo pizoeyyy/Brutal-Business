@@ -46,7 +46,7 @@ let style0; const STY = {
     const S = g.S, d = S.day + 1, daily = S.ledger.slice(-14).reduce((a, l) => a + Math.max(0, -(l.wages || 0) - (l.rent || 0)), 0) / 14, keep = 3000 + daily * 4 + g.payroll(); if (S.day > 6) fill(g, 7000);
     while (S.records < 3 && S.cash > D.RECORDS[S.records + 1].cost * 2.5 + 2000) g.buyRecords();
     for (const p of Object.values(S.staff)) if (p.caught) g.remove(p.id);
-    if (S.cash < 0) { const s = S.shops.find(s => s.id !== 'stand' && s.staff.length > 1 && s.lastWeek < 0); if (s) g.remove(s.staff.map(i => S.staff[i]).sort((a, b) => b.wage - a.wage)[0].id); }
+    if (S.cash < 0) { const s = S.shops.find(s => s.id !== 'stand' && s.staff.length > 1 && s.lastWeek < 0); if (s) g.dismiss(s.staff.map(i => S.staff[i]).sort((a, b) => b.wage - a.wage)[0].id); }
     for (const s of S.shops) if (S.shops.length > 1 && !g.managerOf(s.id)) { const c = s.staff.map(i => S.staff[i]).filter(p => p.days > 25 && !p.quit).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.makeHead(c.id); }
     for (const s of S.shops) if (g.stale(s) > .02 && S.cash > g.versionCost(s) * 2 + keep) g.release(s.id);
     if (g.odd().length && !S.audit && !style0.blind && S.cash > g.auditCost() * 6 + keep && S.day - (S.lastAudit || 0) > 40) { S.lastAudit = S.day; g.orderAudit(); }
