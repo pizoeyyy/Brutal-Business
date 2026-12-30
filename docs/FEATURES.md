@@ -165,3 +165,19 @@ flowchart LR
 | 89 | Five businesses | Deals | Waste company, fast food, security agency, solar farm, electric company. Three of them help your other shops |
 | 90 | Things that keep | Shops, Upgrades | The ice box and similar keep two thirds of the leftovers for tomorrow. Before, it wrongly made supplies cheaper |
 | 91 | Research tab | Shops, Research | Results come as a card, and stand next to the price |
+
+## Added in version 7
+
+| # | Feature | Where | Works when |
+|---|---|---|---|
+| 92 | A small start | Evening, the first two or three weeks | One shop, one decision each evening: how many to make. Price, equipment, a helper and a day off appear one at a time. Everything else is hidden until then |
+| 93 | News about tomorrow | Evening | A basketball final or a road repair changes how many people come. It is the clue for your guess |
+| 94 | Stars and one lesson | Evening | Three stars for a close guess, and one sentence about the biggest thing that went wrong or right. Good days bring more people, bad ones fewer |
+| 95 | Something to do during the day | Yellow button | Sold out early: make more at a higher cost. Too much left: sell it cheaper. Long line: calm people down |
+| 96 | Interviews | Evening, People | Two questions for each applicant. Answers are a hint, not proof |
+| 97 | Six days a week | People | Everyone has a free day. You can agree on another one every two weeks. One person is no longer enough for a shop that should open daily |
+| 98 | Leave | Card | With pay, without pay, or no. Saying no to a serious reason is remembered. Managers decide it for their own shops |
+| 99 | Opening day | Deals, "Open for business" | You name the shop and choose how to open. Then a ribbon, a crowd, balloons for a week, and an evening that compares it with the week before. In the first week everyone pays on the spot, the school too |
+| 100 | Your second shop | Evening | A bar shows how far you are from it |
+| 101 | Moments that count | Cards | The first day your shop earned without you, the first late payment, and whether money still disappears after you let someone go |
+| 102 | One price a day | Shops, Price | The price tag stays until the evening. Before, you could open cheap and raise the price at noon |

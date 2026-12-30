@@ -33,7 +33,7 @@
     },
     // ---- cutting back: people cost money to let go, and the others watch how you do it --------
     partPay(p) { return !p || p.caught || p.proof > 1 || (p.days || 0) < 28 ? 0 : Math.round(p.wage * (14 + Math.floor(p.days / 336) * 7)); }, // two weeks of pay, more after years. Nothing in the first four weeks, or for thieves
-    dismiss(id) { const p = this.S.staff[id]; if (!p) return false; p.sev = this.partPay(p); this.remove(id); return true; },
+    dismiss(id) { const p = this.S.staff[id]; if (!p) return false; if (this.S.stolen) this.S.fired = { name: p.name, took: !!p.took, at: this.S.day + 6 }; p.sev = this.partPay(p); this.remove(id); return true; },
     dismissOffice(k) { const p = this.S.office[k]; if (!p) return false; p.sev = this.partPay(p); this.fireOffice(k); return true; },
     cutList() { // everyone who works in a shop, the ones the work does not need first
       const S = this.S, out = []; for (const s of S.shops) {

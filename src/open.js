@@ -25,6 +25,11 @@
         if (!r.open) { p.day = S.day + 1; if (p.big) this.beThere(s); continue; } // storm, or nobody came to work: another day
         p.done = true; r.arr.forEach((t, i) => { if (i < 14) r.arr[i] = Math.min(t, .3 + i * .15); }); r.arr.sort((a, b) => a - b); if (p.big) S.events.push({ type: 'ribbon', id: s.id }); }
     },
+    bigMoments(profit) { // things that must not pass in silence
+      const S = this.S, F = S.fired;
+      if (S.guide && !S.firstOff && S.act.k !== 'shop' && !S.sick && profit > 0) { const s = S.shops.find(x => { const h = x.hist[x.hist.length - 1]; return h && h.day === S.day && h.open && !h.owner; }), h = s && s.hist[s.hist.length - 1]; if (h) { S.firstOff = S.day; S.events.push({ type: 'note', t: 'It ran without you', x: `You were not there today, and ${(h.who || []).join(' and ') || 'your people'} still made ₱${Math.round(h.profit).toLocaleString('en-US')} for you. This is what the whole game is about: first one day, then a week, in the end a month.`, cheer: true }); } }
+      if (F && S.day >= F.at) { delete S.fired; const more = Object.values(S.staff).some(p => p.took); if (more || F.took) S.events.push({ type: 'note', t: more ? 'Money still goes missing' : 'The till is right again', x: more ? `${F.name} has been gone for a while, and it has not stopped. ${F.took ? 'So it was not only them.' : 'It was not them.'}` : `Since ${F.name} left, nothing has gone missing.`, cheer: !more }); }
+    },
     openedNight() {
       const S = this.S; for (const s of S.shops) { const p = s.party, h = s.hist[s.hist.length - 1]; if (!p || !p.done || p.day !== S.day || !h || h.day !== S.day) continue;
         if (p.big) S.events.push({ type: 'opened', id: s.id, came: h.sold + h.lost, sold: h.sold, lost: h.lost, dry: (h.why.soldout || 0) > (h.why.long || 0), rev: Math.round(h.rev), was: p.was, nth: p.nth }); else this.say(`${s.name || D.TYPES[s.type].name}: ${h.sold + h.lost} people came on the first day.`, 'good'); }

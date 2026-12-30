@@ -471,7 +471,7 @@
     endDay() {
       const S = this.S, T = this.T, A = S.act; let calls = 0, worst = null;
       for (const s of S.shops) {
-        const r = T.shops[s.id], t = D.TYPES[s.type], crew = this.staffOf(s); let costs = 0;
+        const r = T.shops[s.id], t = D.TYPES[s.type], crew = this.staffOf(s).filter(p => p.hired !== S.day || r.serv.some(v => v.who === p.id)); let costs = 0; // who was hired today starts, and is paid, tomorrow
         r.serv.forEach(v => { if (v.cur) this.leave(v.cur); }); r.queue = [];
         if (s.id === 'stand' || S.day > s.opened) { const rent = this.rentOf(s); costs += rent; if (rent) this.book('rent', -rent); }
         if (r.open) {
@@ -490,7 +490,7 @@
         }
         else if (this.works(s, S.day)) for (const p of crew) { this.earn(p); costs += p.wage; } // people are still paid while the builders are in
         if (s.asking && r.owner && r.sold > 4) { delete s.asking; this.learn(s, 'ask'); this.say('Customers told you what they think of your price. See Research in your shop.', 'good'); S.events.push({ type: 'found', id: s.id, k: 'ask' }); }
-        if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; this.say(t.payer + ' finally paid ₱' + Math.round(s.owed).toLocaleString('en-US') + '.', 'good'); s.owed = 0; s.payDay = S.day + s.creditDays; }
+        if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; { const m = `${t.payer} finally paid ₱${Math.round(s.owed).toLocaleString('en-US')}.`; if (S.guide && s.owed > 2000 && (S.paidIn = (S.paidIn || 0) + 1) < 3) S.events.push({ type: 'note', t: m, x: `Two weeks of work at the ${t.name.toLowerCase()}, all at once. You bought the supplies and paid the people long before this.`, cheer: true }); else this.say(m, 'good'); } s.owed = 0; s.payDay = S.day + s.creditDays; }
         const profit = r.rev - (r.costs || 0) - costs - r.short - (r.refund || 0); s.weekProfit += profit;
         s.hist.push({ day: S.day, price: r.price || s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, want: (r.units || 0) + r.lost, units: r.units || 0, left: t.stock ? r.stock : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, by: r.by ? Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0] : '', rep: Math.round(s.rep), who: crew.map(p => p.name) }); if (s.hist.length > 60) s.hist.shift();
         { const c = this.wear(s, r) + this.nightCosts(s, r), h = s.hist[s.hist.length - 1]; h.profit -= c; s.weekProfit -= c; }
@@ -523,7 +523,7 @@
       if (S.freeSum > 0) { S.bestFree = S.bestFree || {}; S.bestFree[S.ch] = Math.max(S.bestFree[S.ch] || 0, S.free); }
       S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or you lose ' + (S.ch ? 'shops.' : 'the new shops.'), 'bad'); if (S.broke >= 5 && !(this.dumpLand() && S.cash >= -this.limit() && !(S.broke = 0))) this.fall();
       S.evening = S.stop === 'day' || (S.stop === 'week' && this.dow(S.day) === 6);
-      this.guideNight(); this.openedNight(); T.walkers = []; S.phase = 'night'; S.t = 0;
+      this.guideNight(); this.openedNight(); this.bigMoments(p); T.walkers = []; S.phase = 'night'; S.t = 0;
     }
     goOn() { this.S.evening = false; this.S.t = Math.max(this.S.t, NIGHT - 2); } // the player is done with the evening
     storm() {
@@ -656,9 +656,9 @@
 
     // ---- deals ----------------------------------------------------------
     termsOf(id, better) { const x = D.DEALS[id]; return { cost: better && x.betterCost || x.cost, fund: x.fund, share: better && x.betterShare !== undefined ? x.betterShare : x.share, credit: id === 'canteen' ? (better ? 7 : 14) : (D.TYPES[id].creditDays || 0), better: !!better }; }
-    haggle(id) { const S = this.S, st = this.shop('stand'); return this.rnd() < .2 + st.rep / 220 + S.health / 330; }
-    sign(id, better) { const d = this.S.deals[id]; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say('You shook hands with ' + this.who(id) + '. Now the real work starts.', 'good'); }
-    walkAway(id) { const d = this.S.deals[id]; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
+    haggle(id) { const S = this.S, st = this.shop('stand'); return S.deals[id].better = this.rnd() < .2 + st.rep / 220 + S.health / 330; }
+    sign(id, better) { const d = this.S.deals[id]; delete d.better; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say('You shook hands with ' + this.who(id) + '. Now the real work starts.', 'good'); }
+    walkAway(id) { const d = this.S.deals[id]; delete d.better; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
     ownCost(id) { const t = this.S.deals[id].terms; return this.buildCost(t); }
     buildCost(t) { const n = t.cost * this.S.eco.ix.build, k = n > 1e6 ? 10000 : n > 1e5 ? 1000 : 100; return Math.round((n - t.fund) / k) * k; } // materials go up and down
     startBuild(id) { const d = this.S.deals[id], c = this.ownCost(id); if (d.paid || this.S.cash < c || this.S.shield) return false; d.paid = true; d.sum = c; this.book('build', -c); this.tempted(id); return true; }

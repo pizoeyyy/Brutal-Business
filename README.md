@@ -22,6 +22,9 @@ Open `index.html` in a browser.
 - `src/owner.js`: how companies die and how owners leave: danger signs, hard times, big customers, company loans, court protection, selling, the stock market, other countries. Also runs in Node.
 - `src/economy.js`: prices that move, news, good and bad years, layoffs, looking for suppliers. Also runs in Node.
 - `src/safety.js`: partners who cheat and how to check them, thieves, cameras and guards, rubbish. Also runs in Node.
+- `src/start.js`: the guided first weeks: news about tomorrow, the lesson each evening, what to do during the day. Also runs in Node.
+- `src/team.js`: interviews, free days and leave. Also runs in Node.
+- `src/open.js`: opening day for a new shop, and other moments that count. Also runs in Node.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
@@ -36,5 +39,6 @@ Open `index.html` in a browser.
 - `node test/owner.js` checks the rules in `src/owner.js`.
 - `node test/economy.js` checks the rules in `src/economy.js`.
 - `node test/safety.js` checks the rules in `src/safety.js`, and that the newest businesses earn money.
+- `node test/start.js` checks the first weeks, interviews, free days, leave and opening day.
 - `node test/broke.js` checks that every surprise can be answered with no money.
 - `node test/story.js` reads every surprise card and looks for holes in the text.

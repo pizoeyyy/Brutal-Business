@@ -47,11 +47,11 @@
       const stars = skill < .12 ? 3 : skill < .28 ? 2 : 1; let text;
       if (t.stock && out > left && off >= .08) text = `You ran out. ${out} people went home without one, about ${peso(out * s.price)} you could have sold.`;
       else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
-      else if (long > 3) text = `${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
+      else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
       else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
       else text = t.stock ? 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
       const was = s.hist[s.hist.length - 2], gone = h.lost || 0, then = was && was.open ? was.lost || 0 : 0; // did what you changed help?
-      if (then >= 20 && gone < then * .5) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
+      if (then >= 20 && gone < then * .5 && h.want > was.want * .7) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
       const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)}.` : '';
       return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
     },
