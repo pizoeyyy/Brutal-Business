@@ -277,3 +277,12 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 169 | Security footage | Card "Something does not fit" | Needs a camera and shows only days after it was put up. You look yourself for some health, or a guard does it in two days, if the shop has one |
 | 170 | Who is caught | Question card | Let them go, or let them pay back a part from the salary |
 | 171 | Letters without a name | Morning card | Cut-out letters on dark paper, like no other card. Mostly right, never proof |
+
+## Added in version 15
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 172 | A new business has to be learned | Shops, Running | Supplies cost up to 18% more and work is slower until you know it. Working there teaches fastest. Similar businesses help, branches need nothing |
+| 173 | Shops need to be seen | Shops, Running. Evening, before Where I'll be | A shop you do not visit gets careless: fewer customers, slower lines, easier theft. A store head and an area manager give you more time. The more shops, the sooner each one slips |
+| 174 | Paperwork for many businesses | Reports, Money | From the third different business on, 2% of all sales for each more, at most 18%. An accountant makes it cheaper |
+| 175 | Known before you sign | Deals, Find and terms | Every offer says how new it is to you, and what one more kind of business costs the whole company |

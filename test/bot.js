@@ -85,6 +85,7 @@ let style0; const STY = {
     const green = S.shops.find(s => !g.managerOf(s.id) && s.staff.length && s.staff.every(i => S.staff[i].trained < .7));
     const a = g.actions(d), err = a.find(x => x.k === 'errand' && x.id !== 'storm'), m = a.find(x => x.k === 'meet'), st = a.find(x => x.k === 'step');
     if (err) return g.assign(d, err);
+    const care = S.shops.map(s => [s, g.loose(s) * 2 + (g.craftOf(s.type) < .9 && S.shops.length > 1 ? 1 - g.craftOf(s.type) : 0)]).filter(x => x[1] > .12).sort((a, b) => b[1] * g.big(b[0]) - a[1] * g.big(a[0]))[0]; if (care && !(m && S.deals[m.id].until <= d + 1) && !(st && g.rnd() < .5)) return g.assign(d, { k: 'shop', id: care[0].id });
     if (green && !(m && S.deals[m.id].until <= d + 1)) return g.assign(d, { k: 'shop', id: green.id });
     if (m || st) return g.assign(d, m || st);
     const free = D.CHAPTERS[S.ch].goals.find(x => x.k === 'free'), rest = D.CHAPTERS[S.ch].goals.filter(x => x.k !== 'free').every(x => g.progress(x) >= x.n);

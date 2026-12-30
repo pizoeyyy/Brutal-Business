@@ -28,6 +28,8 @@
       if (t.stock && wasted > 2) put('left', wasted * this.unitCost(s), `${s1(h.left, t.item)} left over${at}${this.works1(s, 'keep') === 1 ? ', and a third of them is lost' : ' and thrown away'}.`, ['Make fewer', this.few() ? `evening:biz:${s.id}` : `shops:${s.id}:price`]);
       if ((y.long || 0) > 2) put('long', y.long * keep, `${people(y.long)} left the line${at}. It was too slow.`, s.staff.length < this.slotsOf(s) ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
       const want = avg(H, x => x.want), few = this.fewer(s, h); if (H.length > 2 && h.want < want * .82) put('quiet', (want - h.want) * keep, `Only ${people(h.want)} came${at}, usually ${Math.round(want)}${few ? `, ${few}` : ''}.`, ['Bring people in', 'promo:' + s.id]); if (out.length && out[out.length - 1].k === 'quiet' && /rain|weather/.test(few || '')) out[out.length - 1].wet = true; // nothing to fix
+      if ((h.fresh || 0) > 20) put('fresh', h.fresh, `You are still new to this business${at}. About ${peso(h.fresh)} went into wrong orders and waste.`, ['How to learn it', `shops:${s.id}:run`]);
+      if (h.loose > .05) put('loose', h.want * .4 * h.loose * keep + h.loose * .1 * h.rev, `Nobody looked after it${at} for ${this.unseen(s)} days. People get careless.`, ['Go there', 'evening:where']);
       if (h.short > 0 && s.rec) put('mistakes', h.short, `${peso(h.short)} is missing from the till${at}.`, s.staff.length ? ['Ask your people', `till:${s.id}`] : null);
       if ((h.refund || 0) > 0) put('refund', h.refund, `Wrong orders${at}: you gave ${peso(h.refund)} back.`, null);
       const need = this.needBuy(s, h); if (h.profit < 0 || S.shops.length === 1 && h.profit < this.living()) { if (!need) put('thin', Math.abs(h.profit), `You lose money on every ${t.item}${at}: it costs more than ₱${price}.`, ['Change the price', `shops:${s.id}:price`]); else if (h.units < need) put('thin', (need - h.units) * keep, `Too few buyers${at}. At ₱${price} you keep ${peso(keep)} each, so rent, ${h.wage ? 'salaries' : ''}${h.wage && S.shops.length === 1 ? ' and ' : ''}${S.shops.length === 1 ? 'your food' : ''} need ${need} buyers. ${h.units} came.`.replace('rent, need', 'the rent needs').replace('rent, your food need', 'rent and your food need').replace('rent, salaries need', 'rent and salaries need'), ['Look at the price', `shops:${s.id}:price`]); }
@@ -77,7 +79,7 @@
       return '';
     },
     drilled(s) { return s.staff.length > 0 && s.staff.every(i => (this.S.staff[i].calc || 0) > this.S.day + 20); },
-    grip(p, s) { return (s.drawer ? .65 : 1) * (p.told > this.S.day ? .5 : 1); }, // control makes stealing harder. Being liked does not
+    grip(p, s) { return (s.drawer ? .65 : 1) * (p.told > this.S.day ? .5 : 1) * (1 + .6 * this.loose(s)); }, // control makes stealing harder. Being liked does not
   };
   const put = Sim => { Object.assign(Sim.prototype, add); };
   if (node) module.exports = put; else put(root.Sim);

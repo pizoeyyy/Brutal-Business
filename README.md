@@ -27,6 +27,7 @@ Open `index.html` in a browser.
 - `src/open.js`: opening day for a new shop, and other moments that count. Also runs in Node.
 - `src/books.js`: records of each shop, theft and how it shows, questions, footage, letters. Also runs in Node.
 - `src/grow.js`: expansions, better buildings, branches. Also runs in Node.
+- `src/trade.js`: why many businesses are harder than one: learning, shops nobody sees, paperwork. Also runs in Node.
 - `src/pages.js`: how record pages, footage, letters and the Grow page look.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
@@ -46,6 +47,7 @@ Open `index.html` in a browser.
 - `node test/office.js` checks H.R., background checks, the bookkeeper, customer care, talks with staff and the business search.
 - `node test/books.js` checks records shop by shop, odd entries, questions, footage and letters.
 - `node test/grow.js` checks expansions, better buildings and branches.
+- `node test/trade.js` checks learning a business, shops nobody sees, and paperwork.
 - `node test/fun.js` checks advertising, events, reasons, missing cash, calling deals off, regulars, bets, ranks and pay.
 - `node test/start.js` checks the first weeks, interviews, free days, leave and opening day.
 - `node test/broke.js` checks that every surprise can be answered with no money.
