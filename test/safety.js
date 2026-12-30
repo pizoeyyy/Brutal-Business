@@ -1,6 +1,6 @@
 // Checks partners, break-ins, guards, rubbish and power without a page: node test/safety.js
 const Sim = require('../src/sim.js'), D = require('../src/data.js'), assert = require('assert');
-const make = (seed, ch = 4) => { const g = new Sim(null, seed || 5), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = ch; S.records = 4; S.day = 80; S.toldRub = true; return g; };
+const make = (seed, ch = 4) => { const g = new Sim(null, seed || 5), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = ch; g.recs = () => 3; g.books = () => 4; S.day = 80; S.toldRub = true; return g; };
 const open = (g, id) => { g.S.deals[id] = { ...g.S.deals[id], state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf(id), build: 0, paid: true, met: 3 }; g.openNow(id); return g.shop(id); };
 const T = {
   'most strangers are bad news, and people you know make it better'() {

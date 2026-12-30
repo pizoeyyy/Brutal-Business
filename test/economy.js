@@ -1,7 +1,7 @@
 // Checks the prices everyone pays and the good and bad years: node test/economy.js [part of a name]
 const Sim = require('../src/sim.js'), D = require('../src/data.js'), assert = require('assert');
 const open = (g, id) => { g.S.deals[id] = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf(id), build: 0, paid: true, met: 3 }; g.openNow(id); return g.shop(id); };
-const make = (seed = 5) => { const g = new Sim(null, seed), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = 4; S.records = 3; S.day = 60; S.nextSlump = S.nextBig = 1e9; S.events = []; return g; };
+const make = (seed = 5) => { const g = new Sim(null, seed), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = 4; g.recs = () => 3; g.books = () => 3; S.day = 60; S.nextSlump = S.nextBig = 1e9; S.events = []; return g; };
 const run = (g, n, f = () => {}) => { for (let i = 0; i < n; i++) { g.S.day++; g.S.events = []; g.ecoMorning(); f(); } }, flat = g => { for (const k in D.MARKETS) g.S.eco.ix[k] = 1; };
 const T = {
   'prices go up and down, never away'() {

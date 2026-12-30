@@ -13,7 +13,7 @@
     itemWear(s, k) { return 100 / (LAST[k] * (small(s) ? 1 : 3)) * (this.how(s).wear || 1) * (s.care ? .65 : 1); },
     againCost(s, k) { return Math.max(100, Math.round(D.gearCost(s.type, k) * (small(s) ? .45 : .3) * (100 - this.itemAt(s, k)) / 100 / 50) * 50); }, // the seller takes the old one back
     itemsNight(s, r) { // called after closing
-      if (!r.open) return; const S = this.S, t = D.TYPES[s.type], load = .6 + .4 * Math.min(1.4, r.sold / t.demand);
+      if (!r.open) return; const S = this.S, t = D.TYPES[s.type], load = .6 + .4 * Math.min(1.4, r.sold / t.demand / this.vol(s));
       for (const k in s.gear) { const a = this.itemState(s, k), c = this.itemAt(s, k); s.use = s.use || {}; s.use[k] = Math.max(0, c - this.itemWear(s, k) * load); const b = this.itemState(s, k); if (a === b || b !== 'worn' && b !== 'broken') continue;
         this.say(`${name(s, k)} at the ${this.called(s)}: ${b === 'worn' ? 'worn out, it only helps half as much' : 'broken'}.`, 'bad');
         if (!S.toldItem && !this.asker(s)) { S.toldItem = S.day; S.events.push({ type: 'wearout', id: s.id, k }); } }

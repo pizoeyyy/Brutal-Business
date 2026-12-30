@@ -25,6 +25,9 @@ Open `index.html` in a browser.
 - `src/start.js`: the guided first weeks: news about tomorrow, the lesson each evening, what to do during the day. Also runs in Node.
 - `src/team.js`: interviews, free days and leave. Also runs in Node.
 - `src/open.js`: opening day for a new shop, and other moments that count. Also runs in Node.
+- `src/books.js`: records of each shop, theft and how it shows, questions, footage, letters. Also runs in Node.
+- `src/grow.js`: expansions, better buildings, branches. Also runs in Node.
+- `src/pages.js`: how record pages, footage, letters and the Grow page look.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
@@ -41,6 +44,8 @@ Open `index.html` in a browser.
 - `node test/safety.js` checks the rules in `src/safety.js`, and that the newest businesses earn money.
 - `node test/days.js` checks closed days and choosing the day the builders come.
 - `node test/office.js` checks H.R., background checks, the bookkeeper, customer care, talks with staff and the business search.
+- `node test/books.js` checks records shop by shop, odd entries, questions, footage and letters.
+- `node test/grow.js` checks expansions, better buildings and branches.
 - `node test/fun.js` checks advertising, events, reasons, missing cash, calling deals off, regulars, bets, ranks and pay.
 - `node test/start.js` checks the first weeks, interviews, free days, leave and opening day.
 - `node test/broke.js` checks that every surprise can be answered with no money.

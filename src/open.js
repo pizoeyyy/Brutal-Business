@@ -5,7 +5,7 @@
   const WAYS = { plain: { t: 'Just open the doors', d: 'Free. Neighbours come to look.', more: 1, k: 0 }, taste: { t: 'A gift for everyone', d: 'More people, and they leave happy.', more: 1.25, k: .12, rep: 5 }, band: { t: 'Drums and a banner', d: 'A huge crowd. If the line is too long, many leave angry.', more: 1.5, k: .2 } };
   const BUZZ = [1.3, 1.25, 1.15, 1.05];
   const add = {
-    openers(id) { const n = this.S.shops.length + this.S.day, full = D.TYPES[id].name.toLowerCase().replace(/ (shop|store|company|stall)$/, ''), t = full.length > 10 ? (D.TYPES[id].tag || full.split(' ').pop()) : full; return [0, 1, 2].map(i => `${NAMES[(n + i * 3) % NAMES.length]} ${t}`.slice(0, 22)); }, // the name says what it sells
+    openers(id) { const br = this.shop(id); if (br && br.br) return [br.name, `${D.DISTRICTS[this.dist(id)].name.replace(/^The /, '')} ${(D.TYPES[br.type].tag || D.TYPES[br.type].name).toLowerCase()}`.slice(0, 22), br.name.replace(/\d+$/, 'Two').slice(0, 22)]; const n = this.S.shops.length + this.S.day, ty = D.TYPES[(this.shop(id) || { type: id }).type], full = ty.name.toLowerCase().replace(/ (shop|store|company|stall)$/, ''), t = full.length > 10 ? (ty.tag || full.split(' ').pop()) : full; return [0, 1, 2].map(i => `${NAMES[(n + i * 3) % NAMES.length]} ${t}`.slice(0, 22)); }, // the name says what it sells
     // called by openNow. Big: the first few shops and the first in every part of town, where you stand at the door yourself
     planOpening(s) {
       const S = this.S, big = S.shops.length < 6 || S.shops.filter(x => this.dist(x.id) === this.dist(s.id)).length === 1; let d = S.day + 1; while (d < S.day + 60 && (this.idle(s, d) || this.weather(d) === 'storm')) d++;

@@ -17,7 +17,7 @@
     raffle: { name: 'Raffle', pic: 'raffle', info: 'Everyone who buys gets a number.', cost: .2, up: .42, rep: 2 },
   };
   const add = {
-    dayOf(s) { const t = D.TYPES[s.type], H = s.hist.filter(h => h.open && h.rev).slice(-10), n = H.length > 3 ? H.reduce((a, h) => a + h.rev, 0) / H.length : t.demand * t.price * .8; return Math.max(n, t.demand * t.price * .5); }, // sales on a normal day
+    dayOf(s) { const t = D.TYPES[s.type], H = s.hist.filter(h => h.open && h.rev).slice(-10), n = H.length > 3 ? H.reduce((a, h) => a + h.rev, 0) / H.length : this.worth0(s) * .8; return Math.max(n, this.worth0(s) * .5); }, // sales on a normal day
     adCost(s, k) { return Math.max(100, Math.round(this.dayOf(s) * ADS[k].cost * (this.S.office.marketing ? .7 : 1) / 50) * 50); },
     festCost(s, k) { return Math.max(100, Math.round(this.dayOf(s) * FESTS[k].cost / 50) * 50); },
     tiredOf(s, k) { return s.told && s.told[k] !== undefined && this.S.day - s.told[k] < 21; }, // the same ad again soon: people have seen it

@@ -26,9 +26,9 @@
       const y = h.why || {}, price = h.price || s.price, keep = Math.max(0, price - this.unitCost(s)), gone = y.soldout || 0, wasted = Math.round((h.left || 0) * (1 - .66 * this.works1(s, 'keep')));
       if (t.stock && gone > 2) put('soldout', gone * keep, `You ran out${at}. ${people(gone)} went home without one.`, ['Make more', this.few() ? `evening:biz:${s.id}` : `shops:${s.id}:price`]);
       if (t.stock && wasted > 2) put('left', wasted * this.unitCost(s), `${s1(h.left, t.item)} left over${at}${this.works1(s, 'keep') === 1 ? ', and a third of them is lost' : ' and thrown away'}.`, ['Make fewer', this.few() ? `evening:biz:${s.id}` : `shops:${s.id}:price`]);
-      if ((y.long || 0) > 2) put('long', y.long * keep, `${people(y.long)} left the line${at}. It was too slow.`, s.staff.length < t.slots ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
+      if ((y.long || 0) > 2) put('long', y.long * keep, `${people(y.long)} left the line${at}. It was too slow.`, s.staff.length < this.slotsOf(s) ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
       const want = avg(H, x => x.want), few = this.fewer(s, h); if (H.length > 2 && h.want < want * .82) put('quiet', (want - h.want) * keep, `Only ${people(h.want)} came${at}, usually ${Math.round(want)}${few ? `, ${few}` : ''}.`, ['Bring people in', 'promo:' + s.id]); if (out.length && out[out.length - 1].k === 'quiet' && /rain|weather/.test(few || '')) out[out.length - 1].wet = true; // nothing to fix
-      if (h.short > 0 && S.records) put('mistakes', h.short, `${peso(h.short)} is missing from the till${at}.`, s.staff.length ? ['Ask your people', `till:${s.id}`] : null);
+      if (h.short > 0 && s.rec) put('mistakes', h.short, `${peso(h.short)} is missing from the till${at}.`, s.staff.length ? ['Ask your people', `till:${s.id}`] : null);
       if ((h.refund || 0) > 0) put('refund', h.refund, `Wrong orders${at}: you gave ${peso(h.refund)} back.`, null);
       const need = this.needBuy(s, h); if (h.profit < 0 || S.shops.length === 1 && h.profit < this.living()) { if (!need) put('thin', Math.abs(h.profit), `You lose money on every ${t.item}${at}: it costs more than ₱${price}.`, ['Change the price', `shops:${s.id}:price`]); else if (h.units < need) put('thin', (need - h.units) * keep, `Too few buyers${at}. At ₱${price} you keep ${peso(keep)} each, so rent, ${h.wage ? 'salaries' : ''}${h.wage && S.shops.length === 1 ? ' and ' : ''}${S.shops.length === 1 ? 'your food' : ''} need ${need} buyers. ${h.units} came.`.replace('rent, need', 'the rent needs').replace('rent, your food need', 'rent and your food need').replace('rent, salaries need', 'rent and salaries need'), ['Look at the price', `shops:${s.id}:price`]); }
       return out.sort((a, b) => b.amt - a.amt);
@@ -40,7 +40,7 @@
     weekWhy(s) { // why a business loses money for days, not only today
       const H = s.hist.filter(h => h.day > this.S.day - 7), on = H.filter(h => h.open), few = this.few(), at = ` at the ${this.called(s)}`, unit = this.unitCost(s), out = [], tot = f => sum(on, f), y = k => tot(h => (h.why && h.why[k] || 0)), keep = Math.max(0, s.price - unit), t = D.TYPES[s.type], put = (amt, text, go) => amt > 0 && out.push({ k: 'week', id: s.id, amt: Math.round(amt), text, go });
       const shut = H.filter(h => !h.open && (h.off || 'nobody') === 'nobody' && !(D.TYPES[s.type].weekdays && this.dow(h.day) > 4)).length, amount = few ? `evening:biz:${s.id}` : `shops:${s.id}:price`, gone = y('soldout'), long = y('long'), waste = tot(h => h.left || 0) * (1 - .66 * this.works1(s, 'keep')); if (shut > 1) put(shut * Math.max(300, avg(on, h => h.rev - (h.sup || 0)) || 300), `Closed on ${shut} of the last ${H.length} days, and the rent goes on.`, s.staff.length ? ['See who works there', 'people:staff'] : ['Find someone', 'people:pool']);
-      if (t.stock) { put(gone * keep, `This week ${people(gone)} found nothing left${at}.`, ['Make more', amount]); put(waste * unit, `This week you threw away about ${s1(Math.round(waste), t.item)}${at}.`, ['Make fewer', amount]); } put(long * keep, `This week ${people(long)} left a line that was too slow${at}.`, s.staff.length < t.slots ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
+      if (t.stock) { put(gone * keep, `This week ${people(gone)} found nothing left${at}.`, ['Make more', amount]); put(waste * unit, `This week you threw away about ${s1(Math.round(waste), t.item)}${at}.`, ['Make fewer', amount]); } put(long * keep, `This week ${people(long)} left a line that was too slow${at}.`, s.staff.length < this.slotsOf(s) ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
       if (keep < unit * .4) put(tot(h => h.units || 0) * (unit * .6 - keep * .5), `You keep only ${peso(keep)} of every ${peso(s.price)}${at}. That does not pay the costs.`, ['Change the price', `shops:${s.id}:price`]); if (!out.length) put(1, `Too few people buy to pay for rent and salaries${at}.`, ['Bring people in', `promo:${s.id}`]); return out.sort((a, b) => b.amt - a.amt)[0];
     },
     whyDay() { // the whole company. list: biggest reasons first
@@ -48,7 +48,7 @@
       for (const s of S.shops) out.push(...this.shopWhy(s).filter(x => x.k !== 'thin' || P < 0)); const put = (k, text, go, min) => { const n = -(L[k] || 0), u = -this.usual(k); if (n > Math.max(min || 60, u * 1.5)) out.push({ k, amt: Math.round(n), text: text(peso(n)), go: go || null }); };
       put('tax', () => 'Tax for the last 12 weeks. It comes four times a year.'); put('fines', () => 'City hall fined you.'); put('repair', () => 'Repairs, and things you bought again.'); put('stolen', () => 'Thieves took it.', ['See what helps', 'company::risk']);
       put('ads', () => 'Advertising. It pays off later, or not at all.', ['See results', 'promo:']); put('other', () => 'Things you bought, checks and surveys. You pay this only once.', null, 150); put('interest', () => 'Interest on your loans.', ['See loans', 'money:loan'], Math.max(60, sales * .05)); put('waste', () => 'Rubbish pick-up.', null, sales * .05);
-      if (!S.records && L.mistakes) out.push({ k: 'mistakes', amt: Math.round(-L.mistakes), text: 'Gone, and nobody knows why. You keep no records.', go: ['Ask your people', 'till:' + ((S.shops.find(s => { const h = s.hist[s.hist.length - 1]; return h && h.day === S.day && h.short > 0; }) || S.shops[0]).id)] });
+      if (L.mistakes && !S.shops.some(s => s.rec)) out.push({ k: 'mistakes', amt: Math.round(-L.mistakes), text: 'Gone, and nobody knows why. You write nothing down.', go: ['Ask your people', 'till:' + ((S.shops.find(s => { const h = s.hist[s.hist.length - 1]; return h && h.day === S.day && h.short > 0; }) || S.shops[0]).id)] });
       { const n = -(L.wages || 0), u = -this.usual('wages'); if (u && n > u * 1.7 && n - u > 300) out.push({ k: 'wages', amt: Math.round(n - u), text: 'More salaries than usual: bonuses, paid leave or new people.', go: null }); }
       const shops = sum(S.shops, s => { const h = s.hist[s.hist.length - 1]; return h && h.day === S.day ? h.profit : 0; }), home = -(L.home || 0); if (P < 0 && shops > 0 && home > shops * .5) out.push({ k: 'home', amt: Math.round(home), text: `Your ${S.shops.length > 1 ? 'shops' : 'shop'} made ${peso(shops)}, but your own food and home cost ${peso(home)}.`, go: ['Live cheaper', 'home:'] });
       const H = S.ledger.slice(-8, -1), usual = H.length > 2 ? avg(H, l => this.constructor.profit(l)) : null, cost = sales - P, list = out.filter(x => x.amt > Math.max(25, sales * .02)).sort((a, b) => b.amt - a.amt);
@@ -57,7 +57,7 @@
     },
     // ---- cash is missing: ask, then do something ----------------------------------------------
     tillOf(s) { // what you can know about it
-      const P = s.staff.map(i => this.S.staff[i]).filter(Boolean), H = s.hist.filter(h => h.day > this.S.day - 14); return { sum: Math.round(sum(H, h => h.short)), days: H.filter(h => h.short > 0).length, of: H.filter(h => h.open).length, who: P, known: this.S.records > 0 };
+      const P = s.staff.map(i => this.S.staff[i]).filter(Boolean), H = s.hist.filter(h => h.day > this.S.day - 14); return { sum: Math.round(sum(H, h => h.short)), days: H.filter(h => h.short > 0).length, of: H.filter(h => h.open).length, who: P, known: s.rec > 0 };
     },
     askTill(id) { // everybody answers once a week
       const p = this.S.staff[id], s = p && this.where(p.id); if (!s) return ''; if (p.said && this.S.day - p.said.day < 7) return p.said.text;
@@ -67,7 +67,7 @@
       else if (slip && r < .85) k = 'own'; else if (mates.length && r > .94) { k = 'other'; who = this.pick(mates); } else k = r < .5 ? 'none' : 'vague';
       p.said = { day: this.S.day, k, text: this.pick(SAID[k]).replace('%s', who ? who.name : '') }; return p.said.text;
     },
-    drawerCost(s) { return Math.max(900, Math.round(this.big(s) * .004 / 100) * 100 + 300 * D.TYPES[s.type].slots); },
+    drawerCost(s) { return Math.max(900, Math.round(this.big(s) * .004 / 100) * 100 + 300 * this.slotsOf(s)); },
     drillCost(s) { return 200 * Math.max(1, s.staff.length); },
     tillDo(id, k, pid) { // what can be done about it
       const S = this.S, s = this.shop(id), p = pid && S.staff[pid]; if (!s) return '';

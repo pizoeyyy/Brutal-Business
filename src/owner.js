@@ -77,7 +77,7 @@
     stopBig() { const B = this.S.big; if (!B) return; B.stop = true; if (B.now) { B.bills.push({ amt: B.now, due: this.S.day + 28 }); B.now = 0; } },
     // ---- company loans: only interest, then all of it at once --------------------------------
     rate(k) { return D.MONEY[k].peso * this.S.fx[k]; }, // pesos for one unit
-    firmOffer(kind) { const S = this.S, m = this.month().profit; if (this.reach() < (kind === 'dollar' ? 3 : 2) || S.records < 3 || S.slump || S.shield || m < 200000 || S.loans.some(l => l.kind === kind)) return null; return [3, 6].map(x => nice(m * x)); },
+    firmOffer(kind) { const S = this.S, m = this.month().profit; if (this.reach() < (kind === 'dollar' ? 3 : 2) || this.recs() < 3 || S.slump || S.shield || m < 200000 || S.loans.some(l => l.kind === kind)) return null; return [3, 6].map(x => nice(m * x)); },
     borrowFirm(kind, amt) { const S = this.S; if (!this.firmOffer(kind)) return false; const r = kind === 'dollar' ? .005 : .012, l = { kind, amt, left: amt, rate: r, pay: amt * this.interest(r), every: 28, next: S.day + 28, due: S.day + 336 }; if (kind === 'dollar') l.usd = amt / this.rate('us'); S.loans.push(l); S.cash += amt; this.note('loanIn', amt); return true; },
     bankLikes() { const m = this.month().profit; return !this.S.slump && !this.S.shield && m > 0 && this.debt() < m * 10; },
     payFirm(l) { // called every evening
@@ -108,10 +108,10 @@
     sees(s) { // what a careful buyer of one shop pays more or less for
       const S = this.S, out = [], w = s.weeks || [], add = (t, v) => out.push([t, v]);
       add(...(this.managerOf(s.id) ? ['It runs without you', .15] : s.staff.length ? ['Nobody manages it', -.15] : ['Only you know how it works', -.4]));
-      add(...(S.records > 2 ? ['Clean books', .1] : S.records > 1 ? ['Simple books', 0] : ['No books to check', -.25])); if (this.cond(s) < 60) add('Everything is worn', -.15); if (s.rep > 74) add('People love it', .1); if (s.rep < 45) add('Bad reviews', -.15);
+      add(...(s.rec > 2 ? ['Clean books', .1] : s.rec > 1 ? ['Simple books', 0] : ['No books to check', -.25])); if (this.cond(s) < 60) add('Everything is worn', -.15); if (s.rep > 74) add('People love it', .1); if (s.rep < 45) add('Bad reviews', -.15);
       if (w.length > 3) { const a = this.perDay(s) * 7, g = a > 0 ? w[w.length - 1] / a - 1 : 0; if (g > .12) add('Profit is growing', .1); if (g < -.12) add('Profit is falling', -.15); } if (S.slump) add('Hard times', -.3); return out;
     },
-    shopCost(s) { return D.DEALS[s.id] ? D.DEALS[s.id].cost : D.START[s.type].cost; },
+    shopCost(s) { return (D.DEALS[s.type] ? D.DEALS[s.type].cost : D.START[s.type].cost) + (s.put || 0); },
     shopWorth(s) { const q = 1 + this.sees(s).reduce((a, x) => a + x[1], 0), c = this.shopCost(s); return nice(clamp(this.perDay(s) * 56 * q, c * .25 * this.cond(s) / 100, c * 1.4) * (1 - (s.share || 0))); },
     offerShop(id) { const s = this.shop(id); if (!s || id === 'stand' || s.sale) return false; s.sale = this.S.day + 8 + Math.floor(this.rnd() * 10); return true; },
     saleMorning() {
@@ -120,10 +120,10 @@
       }
       if (S.buyer && S.day >= S.buyer.day) { const B = this.bosses().filter(b => b.p.skim && this.rnd() < .85), cut = Math.min(.25, B.length * .04), v = this.firmWorth(1 - cut); S.buyer = null; S.lastBuyer = S.day; for (const b of B) b.p.proof = Math.max(b.p.proof || 0, 2); S.events.push({ type: 'takeover', a: nice(v * (1.02 + this.rnd() * .2)), b: nice(v * (.86 + this.rnd() * .1)), found: B.length }); }
     },
-    sellShop(id, amt) { this.sell_shop(id, amt); this.S.deals[id].back = this.S.day + 84; },
+    sellShop(id, amt) { this.sell_shop(id, amt); if (this.S.deals[id]) this.S.deals[id].back = this.S.day + 84; },
     firmSees() {
       const S = this.S, out = [], add = (t, v) => out.push([t, v]), alone = S.shops.filter(s => !this.managerOf(s.id)).length / S.shops.length, R = Object.fromEntries(this.risks().map(r => [r.id, r.lv])), fr = Math.max(0, ...Object.values(S.bestFree || { a: 0 }));
-      add(...(alone < .1 ? ['Every shop has a manager', .15] : alone > .5 ? ['Most shops need you', -.3] : ['Some shops need you', -.1])); if (fr >= 7) add(`It ran ${fr} days without you`, .1); add(...(S.records > 2 && S.office.accountant ? ['Books they can trust', .1] : ['Weak books', -.2]));
+      add(...(alone < .1 ? ['Every shop has a manager', .15] : alone > .5 ? ['Most shops need you', -.3] : ['Some shops need you', -.1])); if (fr >= 7) add(`It ran ${fr} days without you`, .1); add(...(this.recs() > 2 && S.office.accountant ? ['Books they can trust', .1] : ['Weak books', -.2]));
       if (R.eggs) add('Lives from one thing', R.eggs > 1 ? -.2 : -.08); if (R.debt > 1) add('Heavy debt', -.15); const Q = S.quarters.slice(-3); if (Q.length > 1) { const up = Q[Q.length - 1] > Q[0] * 1.1; add(...(up ? ['Profit grows every quarter', .15] : Q[Q.length - 1] < Q[0] * .9 ? ['Profit is shrinking', -.2] : ['Profit stands still', 0])); }
       if (S.case) add('A court case', -.05); if (S.slump) add('Hard times', -.3); if (S.shield) add('Under court protection', -.5); return out;
     },
@@ -133,7 +133,7 @@
     seekBuyer() { const S = this.S; if (S.buyer || S.shops.length < 8 || S.shield || S.float || S.day - (S.lastBuyer || -99) < 56) return false; S.buyer = { day: S.day + 21 }; Object.values(S.staff).forEach(p => this.warm(p, -.1)); return true; },
     finish(how, whole) { const S = this.S; S.ended = { how, whole: Math.round(whole), mine: Math.round(whole * S.own), purse: Math.round(S.purse), day: S.day, shops: S.shops.length, people: Object.keys(S.staff).length, health: Math.round(S.health), own: S.own, start: S.shops[0].type }; S.events = [{ type: 'ended' }]; },
     // ---- going public ----------------------------------------------------------------------------
-    listNeeds() { const S = this.S, Q = S.quarters.slice(-3), m = this.month().profit; return [['20 businesses', S.shops.length >= 20], ['₱3,000,000 profit in four weeks', m >= 3e6], ['A profit in each of the last 3 quarters', Q.length > 2 && Q.every(q => q > 0)], ['Point of sale records', S.records > 2], ['An accountant and an auditor', !!S.office.accountant && !!S.office.auditor], ['No court case, protection or hard times', !S.case && !S.shield && !S.slump]]; },
+    listNeeds() { const S = this.S, Q = S.quarters.slice(-3), m = this.month().profit; return [['A company of size 20', this.firmSize() >= 20], ['₱3,000,000 profit in four weeks', m >= 3e6], ['A profit in each of the last 3 quarters', Q.length > 2 && Q.every(q => q > 0)], ['Point of sale in most shops', this.recs() > 2], ['An accountant and an auditor', !!S.office.accountant && !!S.office.auditor], ['No court case, protection or hard times', !S.case && !S.shield && !S.slump]]; },
     listCost() { return nice(Math.max(1e6, this.firmWorth() * .01)); },
     prepare() { const S = this.S, c = this.listCost(); if (S.pub || S.float || S.buyer || S.cash < c || !this.listNeeds().every(x => x[1])) return false; this.book('bills', -c); S.float = { day: S.day + 42, n: 0 }; for (let i = 1; i < 4; i++) S.errands.push({ id: 'road' + i, label: `Meet investors, group ${i} of 3`, short: 'Investors', place: 'bank', from: S.day + 1, until: S.day + 41, ok: { road: 1 } }); return true; },
     floatValue() { const S = this.S; return this.firmWorth() * S.mood * (.82 + .06 * S.float.n); },

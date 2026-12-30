@@ -64,6 +64,31 @@
     hotel:      { dist: 'city', x: 21,   y: 31.5, w: 5,   d: 5,   face: 'x' },
     servers:    { dist: 'city', x: 20.5, y: 6,    w: 5.5, d: 5.5, face: 'x' },
   };
+  // empty lots, where a branch can go
+  Object.assign(LOTS, {
+    spot1: { x: 35.25, y: 22, w: 4, d: 4, face: 'y', spot: true },
+    spot2: { x: 8, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot3: { x: 22, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot4: { x: 22, y: 16, w: 4, d: 4, face: 'x', spot: true },
+    spot5: { x: 22, y: 36.75, w: 4, d: 4, face: 'x', spot: true },
+    spot6: { dist: 'pier', x: 35.75, y: 22, w: 4, d: 4, face: 'y', spot: true },
+    spot7: { dist: 'pier', x: 8, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot8: { dist: 'pier', x: 8, y: 35.5, w: 4, d: 4, face: 'x', spot: true },
+    spot9: { dist: 'pier', x: 22, y: 37.25, w: 4, d: 4, face: 'x', spot: true },
+    spot10: { dist: 'up', x: 16, y: 8, w: 4, d: 4, face: 'y', spot: true },
+    spot11: { dist: 'up', x: 0.5, y: 22, w: 4, d: 4, face: 'y', spot: true },
+    spot12: { dist: 'up', x: 36.75, y: 22, w: 4, d: 4, face: 'y', spot: true },
+    spot13: { dist: 'up', x: 8, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot14: { dist: 'up', x: 22, y: 36.75, w: 4, d: 4, face: 'x', spot: true },
+    spot15: { dist: 'coast', x: 8, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot16: { dist: 'coast', x: 8, y: 37.25, w: 4, d: 4, face: 'x', spot: true },
+    spot17: { dist: 'coast', x: 22, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot18: { dist: 'city', x: 36.75, y: 22, w: 4, d: 4, face: 'y', spot: true },
+    spot19: { dist: 'city', x: 8, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot20: { dist: 'city', x: 8, y: 35.5, w: 4, d: 4, face: 'x', spot: true },
+    spot21: { dist: 'city', x: 22, y: 0.5, w: 4, d: 4, face: 'x', spot: true },
+    spot22: { dist: 'city', x: 22, y: 37.25, w: 4, d: 4, face: 'x', spot: true },
+  });
   const PLACES = {
     home:     { x: 16.5, y: 17,   w: 3.2, d: 3.2, name: 'Home' },
     supplier: { x: 3,    y: 6.5,  w: 5.5, d: 5.5, name: 'Supplier' },
@@ -301,9 +326,9 @@
   };
   const RECORDS = [
     { name: 'Memory only', cost: 0, info: 'You guess where the money went.' },
-    { name: 'Notebook', cost: 800, info: 'Shows when the till is short.' },
-    { name: 'Daily cash count', cost: 5000, info: 'Stealing gets harder. The bank will talk to you.' },
-    { name: 'Point of sale', cost: 18000, info: 'Stealing is rare and stock orders are sharper.' },
+    { name: 'Notebook', cost: 500, info: 'Whoever closes writes down the day. Shows when cash is short.' },
+    { name: 'Daily cash count', cost: 3000, info: 'Cash and goods are counted every night. Shows what left without being paid for.' },
+    { name: 'Point of sale', cost: 15000, info: 'Everybody logs in. Shows sales and cancelled sales of each person, and orders are sharper.' },
   ];
   // Equipment. Six real things per business: [what it fixes, name, picture]. Pictures live in gear.js.
   const GEAR = {

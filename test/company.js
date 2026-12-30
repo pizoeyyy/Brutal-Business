@@ -1,6 +1,6 @@
 // Checks the rules of the bigger business without a page: node test/company.js
 const Sim = require('../src/sim.js'), D = require('../src/data.js'), assert = require('assert');
-const make = (seed, ch = 4) => { const g = new Sim(null, seed || 5), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = ch; S.records = 4; return g; };
+const make = (seed, ch = 4) => { const g = new Sim(null, seed || 5), S = g.S; g.begin('stand'); S.cash = 1e8; S.ch = ch; S.shops[0].rec = 3; g.recs = () => 3; g.books = () => 4; return g; };
 const open = (g, id) => { g.S.deals[id] = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf(id), build: 0, paid: true, met: 3 }; g.openNow(id); return g.shop(id); };
 const staff = (g, at, n, o) => { const out = []; for (let i = 0; i < n; i++) { const p = Object.assign(g.applicant(), { honest: true, trained: .95, days: 40, ambition: 0 }, o); g.S.staff[p.id] = p; g.shop(at).staff.push(p.id); out.push(p); } return out; };
 const days = (g, n, each) => { const to = g.S.day + n; let guard = 0; while (g.S.day < to) { if (++guard > 3e6) throw new Error('stuck'); while (g.S.events.length) { const e = g.S.events[0]; if (each && each(e)) continue; g.S.events.shift(); } if (g.S.t === 0 && g.S.phase === 'night') g.goOn(); g.S.health = 90; g.tick(.1); } };

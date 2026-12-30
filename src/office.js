@@ -18,7 +18,7 @@
     hrRule() { return this.S.hr || { mode: 'self', check: true }; }, // ask: they bring you somebody. self: they hire alone
     setHr(x) { this.S.hr = { ...this.hrRule(), ...x }; },
     hrReady() { const S = this.S; return (S.hrq || []).filter(q => q.ready && S.pool.some(p => p.id === q.p) && this.shop(q.shop)); },
-    hrNeed(s) { return Math.min(D.TYPES[s.type].slots, Math.max(this.headOf(s.id) ? 2 : 1, this.needed(s))) - s.staff.length; },
+    hrNeed(s) { return Math.min(this.slotsOf(s), Math.max(this.headOf(s.id) ? 2 : 1, this.needed(s))) - s.staff.length; },
     hrDrop(q, p) { this.S.hrq = this.S.hrq.filter(x => x !== q); if (p) this.S.pool = this.S.pool.filter(x => x !== p); },
     hrYes(n) { const q = (this.S.hrq || []).find(x => x.n === n), p = q && this.S.pool.find(x => x.id === q.p); if (!p || !this.hire(p.id, q.shop)) return false; this.hrDrop(q); this.offNote('hr', `Hired ${p.name} for the ${this.called(this.shop(q.shop))}.`); return true; },
     hrNo(n) { const q = (this.S.hrq || []).find(x => x.n === n); if (!q) return false; this.hrDrop(q, this.S.pool.find(x => x.id === q.p)); return true; },
@@ -26,7 +26,7 @@
       const S = this.S, hr = S.office.hr, R = this.hrRule(), all = S.pool.concat(Object.values(S.staff), Object.values(S.cands), Object.values(S.office)); S.hrq = S.hrq || [];
       if (!hr) { S.hrq = []; for (const p of all) delete p.bgAt; return; }
       for (const p of all) if (p.bgAt && S.day >= p.bgAt) { const b = this.pastOf(p); if (S.hrq.some(q => q.p === p.id)) continue; this.offNote('hr', `Checked ${p.name}. ${b.bad ? 'Found something.' : 'Nothing bad.'}`); S.events.push({ type: 'note', t: `${hr.name} checked ${p.name}`, x: b.t + (b.bad ? ' That is no proof, but be careful.' : ' A clean answer is no promise.'), bad: b.bad }); }
-      for (const q of S.hrq.slice()) { const p = S.pool.find(x => x.id === q.p), s = this.shop(q.shop); if (!p || !s || s.staff.length >= D.TYPES[s.type].slots) { this.hrDrop(q); continue; } if (p.bgAt) continue;
+      for (const q of S.hrq.slice()) { const p = S.pool.find(x => x.id === q.p), s = this.shop(q.shop); if (!p || !s || s.staff.length >= this.slotsOf(s)) { this.hrDrop(q); continue; } if (p.bgAt) continue;
         if (p.bg && p.bg.bad && !q.ready) { this.hrDrop(q, p); this.offNote('hr', `Turned ${p.name} away. ${p.bg.t}`); S.hrOut = (S.hrOut || 0) + 1; continue; }
         if (R.mode === 'self') { this.hrDrop(q); if (this.hire(p.id, s.id, hr.name)) this.offNote('hr', `Hired ${p.name} for the ${this.called(s)}.`); } else if (!q.ready) q.ready = S.day || 1; else if (S.day - q.ready > HOLD) { this.hrDrop(q, p); this.offNote('hr', `${p.name} did not want to wait any longer.`); } }
       if (S.cash <= 0) return;
@@ -41,7 +41,7 @@
     officeMorning() {
       const S = this.S, O = S.office, bk = O.bookkeeper; this.hrMorning();
       if (bk) { const s = S.shops[S.day % S.shops.length], H = s.hist.slice(-14), n = H.filter(h => h.short > 0).length, sum = H.reduce((a, h) => a + h.short, 0); // one till a day
-        const p = s.staff.map(i => S.staff[i]).find(p => p && !p.honest && p.took > 0 && !p.caught); if (n && p && this.rnd() < .6 * this.power('bookkeeper')) { p.caught = true; this.offNote('bookkeeper', `The till at the ${this.called(s)} is short when ${p.name} works.`); S.events.push({ type: 'note', t: `${bk.name} found something`, x: `The till at the ${this.called(s)} was short on ${s1(n, 'day')} in two weeks, ${peso(sum)} in all. It happens when ${p.name} works.`, bad: true }); }
+        const p = s.staff.map(i => S.staff[i]).find(p => p && !p.honest && p.took > 0 && !p.caught); if ((n || p && p.trick && p.trick !== 'till') && p && this.rnd() < .6 * this.power('bookkeeper')) { p.caught = true; const odd = p.trick && p.trick !== 'till'; this.offNote('bookkeeper', odd ? `At the ${this.called(s)}, sales are missing when ${p.name} works.` : `The till at the ${this.called(s)} is short when ${p.name} works.`); S.events.push({ type: 'note', t: `${bk.name} found something`, x: odd ? `At the ${this.called(s)} the cash is right, but ${p.trick === 'void' ? 'far too many sales are cancelled after the customer paid' : 'more is used than sold'}. It happens when ${p.name} works.` : `The till at the ${this.called(s)} was short on ${s1(n, 'day')} in two weeks, ${peso(sum)} in all. It happens when ${p.name} works.`, bad: true }); }
         else if (n > 2 || S.day % 3 === 0) this.offNote('bookkeeper', `Counted the till at the ${this.called(s)}. ${n ? `${peso(sum)} missing in two weeks, and no clear reason.` : 'All correct.'}`); }
       if (O.care) for (const s of S.shops) if (s.rep < 72) s.rep = Math.min(72, s.rep + .5 * this.power('care'));
       if (S.day % 7) return; const wk = (k, f) => { const p = O[k]; if (!p || p.days < 5) return; const g = Math.round((p.gain || 0) - (p.mark || 0)); p.mark = p.gain || 0; const t = f(g, p); if (t) this.offNote(k, t); };

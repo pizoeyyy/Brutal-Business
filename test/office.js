@@ -1,6 +1,6 @@
 // Checks H.R., background checks, the bookkeeper and what the office reports: node test/office.js
 const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js');
-const game = seed => { const g = new Sim(null, seed), S = g.S; g.begin('stand'); g.beginSmall(); g.skipGuide(); S.cash = 1e6; S.records = 2; return g; };
+const game = seed => { const g = new Sim(null, seed), S = g.S; g.begin('stand'); g.beginSmall(); g.skipGuide(); S.cash = 1e6; S.shops[0].rec = 2; return g; };
 const role = (g, k, more) => { const S = g.S; g.candidates(); g.hireOffice(k); Object.assign(S.office[k], { skill: .8, honest: true }, more); return S.office[k]; };
 const run = (g, n) => { const S = g.S, to = S.day + n; for (let i = 0; i < 6e5 && (S.day < to || !S.evening); i++) { if (S.events.length) { S.events.shift(); continue; } if (S.evening) { S.health = 90; S.cash = Math.max(S.cash, 1e5); S.habit = { k: 'shop', id: 'stand' }; g.goOn(); } g.tick(.05); } };
 const T = {

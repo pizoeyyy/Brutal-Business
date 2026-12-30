@@ -14,7 +14,7 @@
     },
     busyK(s, day) { // how busy that day should be for this shop: weekday, paydays, fiestas, weather. 1 = normal
       const t = D.TYPES[s.type], wd = this.dow(day); let k = wd > 4 && t.wk ? t.wk : wd === 5 ? 1.12 : 1;
-      if (this.payday(day)) k *= 1.18; if (this.fiesta(this.dist(s.id), day)) k *= 1.6; if (this.known(day)) k *= t.wx[this.forecast(day)] || 1; return k;
+      if (this.payday(day)) k *= 1.18; if (this.fiesta(this.dist(s.id), day)) k *= 1.6; if (this.known(day)) k *= this.dry(s, t.wx[this.forecast(day)] || 1); return k;
     },
     dayGross(s) { // what a normal open day leaves before rent and salaries
       const h = s.hist.filter(x => x.open && x.sold).slice(-7); if (!h.length) return 0;
@@ -25,12 +25,12 @@
       const t = D.TYPES[s.type], mean = t.weekdays ? 1 : (t.wk ? 5 + 2 * t.wk : 7.12) / 7; return this.dayGross(s) * this.busyK(s, day) / mean * (open ? .45 : 1);
     },
     workLoss(s, kind, open, from) { // about what the works will cost in lost sales
-      const a = from || this.S.day + 1; let n = 0; for (let d = a; d < a + D.workDays(s.type, kind, open); d++) n += this.dayLoss(s, d, open); return n;
+      const a = from || this.S.day + 1; let n = 0; for (let d = a; d < a + this.workTime(s, kind, open); d++) n += this.dayLoss(s, d, open); return n;
     },
     bestStart(s, kind, open) { // the cheapest day to start in the next two weeks. Waiting has a small price too, because you get the new thing later
       const S = this.S, wait = this.dayGross(s) * .03; let best = S.day + 1, low = Infinity; for (let d = S.day + 1; d <= S.day + 14; d++) { const c = this.workLoss(s, kind, open, d) + wait * (d - S.day - 1); if (c < low - 1) { low = c; best = d; } } return best;
     },
-    mayWork(id, kind, day) { const S = this.S, s = this.shop(id), w = s && s.work; return !!s && !s.gear[kind] && day > S.day && day <= S.day + AHEAD && (!w || w.kind === kind && w.days > 0 && w.from > S.day); },
+    mayWork(id, kind, day) { const S = this.S, s = this.shop(id), w = s && s.work; return !!s && !s.gear[kind] && !(!w && this.constructor.GROW[kind] && !this.mayGrow(s)) && day > S.day && day <= S.day + AHEAD && (!w || w.kind === kind && w.days > 0 && w.from > S.day); },
     moveWork(id, day) { const s = this.shop(id), w = s && s.work; if (!w || !this.mayWork(id, w.kind, day)) return false; w.from = day; return true; } // only before the builders have started
   };
   const put = Sim => { Object.assign(Sim.prototype, add); };

@@ -19,7 +19,7 @@
     extra(k) { // what this price costs (or saves) you on an ordinary day, against normal
       const S = this.S, d = S.eco.ix[k] - 1; let n = 0; for (const s of S.shops) { if (this.lockOf(s)) continue; n += this.worthOf(s) * (this.uses(s)[k] || 0) * d; } if (k === 'fuel') n += this.haulBase() * d + (S.vans || 0) * (this.vanDay() - D.VAN.day); return n;
     },
-    worthOf(s) { const t = D.TYPES[s.type]; return t.cost * t.demand; },
+    worthOf(s) { const t = D.TYPES[s.type]; return t.cost * t.demand * this.vol(s); },
     haulBase() { return this.S.shops.reduce((a, s) => a + (this.haul(s) ? this.worthOf(s) * D.HAUL[this.dist(s.id)] : 0), 0); },
     mainly(s) { const U = this.uses(s), ix = this.S.eco.ix; return Object.keys(U).sort((a, b) => Math.abs(U[b] * (ix[b] - 1)) - Math.abs(U[a] * (ix[a] - 1)))[0]; }, // the price that moves its costs most
     askFor(k) { const L = Object.keys(D.STYLES).filter(x => this.canAsk(x) && !this.S.errands.some(e => e.id === 'tie-find-' + x)).map(x => [x, this.S.shops.filter(s => D.TYPES[s.type].style === x).reduce((a, s) => a + this.worthOf(s) * (this.uses(s)[k] || 0), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return L ? L[0] : null; }, // where another supplier would help most against this price

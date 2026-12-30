@@ -76,11 +76,11 @@
     mateOut(id) { const d = this.S.deals[id], s = this.shop(id); d.out = true; if (s) { s.share = 0; s.rep = clamp(s.rep - 5, 3, 100); } }, // they were the face of the place, so some customers leave with them
 
     // ---- break-ins, shoplifting, cameras and guards --------------------------------
-    big(s) { return D.DEALS[s.id] ? D.DEALS[s.id].cost : 15000; },
+    big(s) { return (D.DEALS[s.type] ? D.DEALS[s.type].cost : 15000) + (s.put || 0); },
     camCost(s) { return Math.max(3500, Math.round(this.big(s) * .008 / 500) * 500); },
     guardCost(s) { const n = D.TYPES[s.type].rent; return this.perk('agency') ? 0 : Math.round(600 * this.wages() * (n < 3000 ? 1 : n < 10000 ? 2 : n < 40000 ? 4 : 8) / 10) * 10; },
     guarded(s) { return !!s.guard || (s.watch || 0) > this.S.day || this.perk('agency'); },
-    addCams(id) { const S = this.S, L = S.shops.filter(s => !s.cam && (id === 'all' || s.id === id)), c = L.reduce((a, s) => a + this.camCost(s), 0); if (!L.length || S.cash < c) return false; this.book('build', -c); L.forEach(s => { s.cam = true; }); return true; },
+    addCams(id) { const S = this.S, L = S.shops.filter(s => !s.cam && (id === 'all' || s.id === id)), c = L.reduce((a, s) => a + this.camCost(s), 0); if (!L.length || S.cash < c) return false; this.book('build', -c); L.forEach(s => { s.cam = true; s.camDay = S.day; }); return true; },
     setGuard(id, on) { for (const s of this.S.shops) if (id === 'all' || s.id === id) s.guard = !!on; },
     takings(s) { const H = s.hist.filter(h => h.open).slice(-7); return H.length ? H.reduce((a, h) => a + h.rev, 0) / H.length : 0; },
     risk(s) { // chance of a break-in on one night
@@ -89,7 +89,7 @@
     },
     haulOf(s) { // what thieves would find on an ordinary night
       const t = D.TYPES[s.type], till = ['clients', 'energy', 'making', 'wheels'].includes(t.style) ? .15 : 1 - (t.creditShare || 0);
-      return { cash: this.takings(s) * till * (this.S.records > 2 || this.S.ewallet ? .7 : 1), goods: t.stock || t.style === 'goods' || s.type === 'phonefix' ? t.cost * t.demand * .8 : 0, dmg: Math.max(600, this.big(s) * .004) };
+      return { cash: this.takings(s) * till * (s.rec > 2 || this.S.ewallet ? .7 : 1), goods: t.stock || t.style === 'goods' || s.type === 'phonefix' ? t.cost * t.demand * this.vol(s) * .8 : 0, dmg: Math.max(600, this.big(s) * .004) };
     },
     thieves() {
       const S = this.S; if (S.day < (S.quiet || 0)) return; let who = null; for (const s of S.shops) { const p = this.risk(s); if (p && this.rnd() < p && !who) who = s; } if (!who) return;

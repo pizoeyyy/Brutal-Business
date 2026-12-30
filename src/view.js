@@ -122,18 +122,29 @@
     for (let r = 0; r < n; r++) { const y = .4 + r * (d - 1.5) / n; for (let i = 0; i < 4; i++) { const x = .35 + i * (w - .6) / 4, q = (w - .6) / 4 - .16; line(g, [P(x + q / 2, y + .5), P(x + q / 2, y + .5, 13)], '#7a86a5', 3); poly(g, [P(x, y, 32), P(x + q, y, 32), P(x + q, y + .78, 9), P(x, y + .78, 9)], '#dfe6f2'); poly(g, [P(x + .06, y + .05, 31), P(x + q - .06, y + .05, 31), P(x + q - .06, y + .73, 11), P(x + .06, y + .73, 11)], (i + r) % 2 ? '#2b4fa8' : '#3560c4'); line(g, [P(x + q / 2, y + .05, 31), P(x + q / 2, y + .73, 11)], '#8fb0f5', 1.4); line(g, [P(x + .06, y + .39, 21), P(x + q - .06, y + .39, 21)], '#8fb0f5', 1.4); } }
     box(g, .3, d - 1.05, 1.25, .8, 0, 40, '#f4f7fc', '#fff', '#c9d3e6'); wallL(g, .5, .95, d - .24, 0, 26, '#2f6fd6'); wallL(g, 1.08, 1.4, d - .24, 12, 26, lit ? '#ffe28a' : '#bfe9f5'); const p = P(.92, d - .65, 46); circ(g, p[0], p[1] - 10, 9, '#ffd23f'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line(g, [[p[0] + Math.cos(a) * 11, p[1] - 10 + Math.sin(a) * 11], [p[0] + Math.cos(a) * 15, p[1] - 10 + Math.sin(a) * 15]], '#ffd23f', 3); }
   }
+  const stall = s => !!STALL[s.type] && !s.fl; // a cart, until it gets a real building
+  const upOf = s => (s.fl || 0) * 15 + (s.size || 0) * 4; // how much a business has grown, in height
+  function board2(g, x, y, text, c) { // letters on the roof, for what started as a cart
+    g.font = '17px "Titan One",Fredoka,sans-serif'; const w = g.measureText(text).width / 2 + 10; for (const k of [-1, 1]) line(g, [[x + k * w * .6, y], [x + k * w * .6, y - 12]], '#3b4568', 3); poly(g, [[x - w, y - 38], [x + w, y - 38], [x + w, y - 11], [x - w, y - 11]], '#fff'); poly(g, [[x - w + 3, y - 35], [x + w - 3, y - 35], [x + w - 3, y - 14], [x - w + 3, y - 14]], c); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(text, x, y - 18.5);
+  }
+  function vacant(g, L) { // an empty lot with a fence and a board
+    const { w, d } = L; flat(g, 0, 0, w, d, '#d8c79a'); flat(g, .2, .2, w - .4, d - .4, '#cbb986'); for (let i = 0; i < 9; i++) { const a = P(.4 + (i * 1.37) % (w - .8), .4 + (i * .91) % (d - .8)); line(g, [[a[0], a[1]], [a[0] - 3, a[1] - 7]], '#7fa84f', 2); line(g, [[a[0], a[1]], [a[0] + 3, a[1] - 6]], '#94bd5e', 2); }
+    for (const [a, b] of [[[.1, .1], [w - .1, .1]], [[.1, .1], [.1, d - .1]], [[w - .1, .1], [w - .1, d - .1]], [[.1, d - .1], [w - .1, d - .1]]]) { for (const z of [7, 14]) line(g, [P(a[0], a[1], z), P(b[0], b[1], z)], '#f4ead2', 2.5); for (let i = 0; i < 5; i++) { const x = a[0] + (b[0] - a[0]) * i / 4, y = a[1] + (b[1] - a[1]) * i / 4; line(g, [P(x, y), P(x, y, 18)], '#e0d2b0', 3); } }
+    const p = P(w / 2, d / 2); for (const k of [-20, 20]) line(g, [[p[0] + k, p[1]], [p[0] + k, p[1] - 28]], '#8c5029', 4); poly(g, [[p[0] - 33, p[1] - 52], [p[0] + 33, p[1] - 52], [p[0] + 33, p[1] - 24], [p[0] - 33, p[1] - 24]], '#fff'); g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#d92f3f'; g.fillText('FOR RENT', p[0], p[1] - 34);
+  }
   function shopBack(g, s, L, lit) {
     if (s.type === 'solar') return field(g, s, L, lit);
     const { w, d, face } = L, t = D.TYPES[s.type], len = face === 'y' ? w : d, o = (u, k, z) => face === 'y' ? P(u, d + k, z) : P(w + k, d - u, z);
     const c = t.color, bad = Object.keys(s.missing).length;
     g.save(); if (bad) { const p = P(w / 2, d / 2); g.translate(p[0], p[1]); g.rotate(s.missing.fitout ? .06 : .025); g.translate(-p[0], -p[1]); }
-    if (STALL[s.type]) {
+    if (stall(s)) {
+      for (let i = 0; i < Math.min(3, s.size || 0); i++) box(g, -.95, d - .75 - i * .8, .7, .55, 0, 20, i % 2 ? '#ffb457' : '#fff6e6', STALL[s.type].c, STALL[s.type].d); // more tables beside the cart
       shadow(g, w, d); flat(g, -.1, .3, w + .2, d - .2, '#e9d3b0');
       box(g, .2, .5, w - .4, .35, 0, 52, '#12908f', '#0f7a7c', '#0a5b60');
       for (const z of [24, 38]) { wallL(g, .4, w - .4, .87, z, z + 2, '#ffd9a0'); for (let i = 0; i < 6; i++) wallL(g, .5 + i * .36, .7 + i * .36, .88, z + 2, z + 11, ['#e8343f', '#ffd23f', '#fff', '#7ccf6b', '#ff8f3d', '#fff'][i]); }
       for (const [x, y] of [[.1, .5], [w - .1, .5]]) line(g, [P(x, y), P(x, y, 96)], '#0a5b60', 4);
     } else {
-      shadow(g, w, d); const h = 74 + s.level * 6 + (t.tall || 0);
+      shadow(g, w, d); const h = 74 + s.level * 6 + (t.tall || 0) + upOf(s);
       box(g, 0, 0, w, d, 0, h, shade(c, .25), shade(c, .72), shade(c, .45));
       poly(g, [o(.25, .01, 20), o(len - .9, .01, 20), o(len - .9, .01, 62), o(.25, .01, 62)], lit ? '#ffe28a' : '#4b3a5c');
       poly(g, [o(.35, .015, 34), o(len - 1, .015, 34), o(len - 1, .015, 36), o(.35, .015, 36)], '#e9d3b0');
@@ -141,15 +152,16 @@
       poly(g, [o(len - .75, .01, 0), o(len - .2, .01, 0), o(len - .2, .01, 45), o(len - .75, .01, 45)], shade(c, -.35));
       for (let z = 96; z < h - 16; z += 26) for (let u = .4; u < w - .5; u += .85) { wallL(g, u, u + .5, d, z, z + 15, lit && (u * 7 + z) % 3 > 1 ? '#ffe28a' : '#d9f1fa'); if (u < d - .5) wallR(g, w, u, u + .5, z, z + 15, lit && (u * 5 + z) % 4 > 1 ? '#ffe28a' : '#a9d6e8'); }
       box(g, -.08, -.08, w + .16, d + .16, h, h + 8, shade(c, .15), c, shade(c, -.25));
-      const p = P(w / 2, d / 2, h + 8); ROOF[s.type](g, p[0], p[1]);
+      const p = P(w / 2, d / 2, h + 8); if (ROOF[s.type]) ROOF[s.type](g, p[0], p[1]); else board2(g, p[0], p[1], STALL[s.type].sign, STALL[s.type].d);
+      if (s.fl > 4) { box(g, -.1, -.1, w + .2, d + .2, h - 9, h - 4, '#ffe28a', '#ffd23f', '#d9a51f'); for (const [x, y] of [[.1, .1], [w - .1, .1]]) { const q = P(x, y, h + 8), e = [q[0], q[1] - 30]; line(g, [q, e], '#fff', 3); poly(g, [e, [e[0] + 18, e[1] + 6], [e[0], e[1] + 12]], c); } } // a gold band and flags
     }
     if (s.missing.fitout) { line(g, [o(.3, .02, 18), o(len - 1, .02, 46)], '#a9744a', 6); line(g, [o(.3, .02, 46), o(len - 1, .02, 20)], '#a9744a', 6); }
     g.restore();
   }
   function shopFront(g, s, L) {
     if (s.type === 'solar') return;
-    const { w, d, face } = L, t = D.TYPES[s.type], len = face === 'y' ? w : d, c = t.color, z = STALL[s.type] ? 74 : 74 + s.level * 6;
-    if (STALL[s.type]) {
+    const { w, d, face } = L, t = D.TYPES[s.type], len = face === 'y' ? w : d, c = t.color, z = stall(s) ? 74 : 74 + s.level * 6;
+    if (stall(s)) {
       box(g, .05, d - .55, w - .1, .5, 0, 21, '#ffb457', '#12908f', '#0c6f72'); wallL(g, .25, w - .25, d - .045, 4, 16, '#0f7a7c'); sign(g, 'y', w, d, w / 2, 6, STALL[s.type].sign, s.type === 'stand' ? 10 : 9, '#fff6e6', -.04);
       counter(g, s.type, w, d);
       for (const [x, y] of [[.05, d - .05], [w - .05, d - .05]]) line(g, [P(x, y), P(x, y, 80)], '#0a5b60', 4);
@@ -433,17 +445,19 @@
     lot1(g, id, L, S, T, lit) {
       const p = P(L.x, L.y), s = S.shops.find(q => q.id === id), d = S.deals[id];
       if (!s) {
+        const br = (S.sites || {})[id]; if (br) { const q = Math.round((1 - br.days / br.all) * 8) / 8; return this.put(this.sprite('site' + id + q, this.bounds(L.w, L.d, 90), c => site(c, L, Math.max(.1, q), D.TYPES[br.type].color)), p[0], p[1]); }
+        if (L.spot) return this.put(this.sprite('spot', this.bounds(L.w, L.d, 60), c => vacant(c, L)), p[0], p[1]);
         const signed = d && d.state === 'signed', pr = signed && d.paid ? 1 - d.build / D.DEALS[id].build : -1, q = Math.round(pr * 8) / 8;
         if (!signed) return this.put(this.sprite('lot' + id, this.bounds(L.w, L.d, 40), c => { flat(c, 0, 0, L.w, L.d, '#9bdc7d'); for (let i = 0; i < 9; i++) { const a = P(.4 + (i * 1.37) % (L.w - .8), .4 + (i * .91) % (L.d - .8)); circ(c, a[0], a[1], 2.4, ['#fff', '#ffd23f', '#ff9fc0'][i % 3]); } }), p[0], p[1]);
         return this.put(this.sprite('site' + id + q, this.bounds(L.w, L.d, 90), c => site(c, L, q, D.TYPES[id].color)), p[0], p[1]);
       }
-      const key = s.type + s.level + (s.gear.seen ? 's' : '') + Object.keys(s.missing).join(''), r = T.shops[id], tl = D.TYPES[s.type].tall || 0, B = this.bounds(L.w, L.d, 130 + tl);
+      const key = s.type + s.level + (s.gear.seen ? 's' : '') + Object.keys(s.missing).join('') + '/' + (s.fl || 0) + '.' + (s.size || 0) + '/' + L.w + L.face, r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s), B = this.bounds(L.w, L.d, 130 + tl);
       this.put(this.sprite('b' + key + (lit ? 'n' : ''), B, c => shopBack(c, s, L, lit)), p[0], p[1]);
-      const bad = [], things = back => { for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !!SPOT[x[0]][4] === back && !(id === 'stand' && x[0] === 'seen')) { const q = spot(L, x[0]), z = SPOT[x[0]][3]; this.put(this.sprite('g' + x[2] + z, [-36, -62, 36, 10], c => { ell(c, 2, 0, 25 * z, 7 * z, 'rgba(27,58,92,.16)'); c.scale(z, z); Gear.draw(c, x[2]); }), q[0], q[1]); if (s.use && this.cam.z > .45) { const st = this.sim.itemState(s, x[0]); if (st === 'worn' || st === 'broken') bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); } } };
+      const bad = [], things = back => { for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !!SPOT[x[0]][4] === back && !(stall(s) && x[0] === 'seen')) { const q = spot(L, x[0]), z = SPOT[x[0]][3]; this.put(this.sprite('g' + x[2] + z, [-36, -62, 36, 10], c => { ell(c, 2, 0, 25 * z, 7 * z, 'rgba(27,58,92,.16)'); c.scale(z, z); Gear.draw(c, x[2]); }), q[0], q[1]); if (s.use && this.cam.z > .45) { const st = this.sim.itemState(s, x[0]); if (st === 'worn' || st === 'broken') bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); } } };
       things(true);
       if (r && r.open && S.phase === 'day') r.serv.forEach((v, i) => {
         if (v.who === 'owner' && !this.ownerIn) return;
-        const pos = this.sim.slot(id, i), k = L.face === 'y' ? [pos[0], L.y + L.d - (id === 'stand' ? .8 : .02)] : [L.x + L.w - .02, pos[1]], q = P(k[0], k[1]), o = v.who === 'owner' ? { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f' } : (() => { const l = S.staff[v.who]; return l ? { shirt: l.look[0], skin: l.look[1], hair: l.look[2], style: l.look[3] } : this.look(1); })();
+        const pos = this.sim.slot(id, i), k = L.face === 'y' ? [pos[0], L.y + L.d - (stall(s) ? .8 : .02)] : [L.x + L.w - .02, pos[1]], q = P(k[0], k[1]), o = v.who === 'owner' ? { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f' } : (() => { const l = S.staff[v.who]; return l ? { shirt: l.look[0], skin: l.look[1], hair: l.look[2], style: l.look[3] } : this.look(1); })();
         const bob = v.cur && !this.calm.matches ? Math.abs(Math.sin(this.time * 7 + i)) * 1.6 : 0; this.put(this.sprite('s' + v.who + o.shirt, [-20, -60, 20, 8], c => person(c, { ...o, apron: true })), q[0], q[1] - bob);
       });
       this.put(this.sprite('f' + key, B, c => shopFront(c, s, L)), p[0], p[1]);
@@ -451,9 +465,9 @@
       if (this.sim.works(s, S.day)) this.put(this.sprite('works' + id, B, c => { const f = L.face === 'y', len = f ? L.w : L.d, q = (u, z) => f ? P(u, L.d + .55, z) : P(L.w + .55, L.d - u, z); for (const z of [30, 62]) line(c, [q(-.1, z), q(len + .1, z)], '#c98f4c', 6); for (let i = 0; i <= 3; i++) line(c, [q(i * len / 3, 0), q(i * len / 3, 84)], '#e2b277', 4); line(c, [q(0, 0), q(len / 3, 30)], '#a87439', 3); line(c, [q(len * 2 / 3, 30), q(len, 62)], '#a87439', 3); for (const u of [.1, len - .1]) { const a = q(u, 0); poly(c, [[a[0] - 7, a[1] + 8], [a[0] + 7, a[1] + 8], [a[0] + 2, a[1] - 14], [a[0] - 2, a[1] - 14]], '#ff7a2f'); poly(c, [[a[0] - 5, a[1] - 1], [a[0] + 5, a[1] - 1], [a[0] + 3.4, a[1] - 6], [a[0] - 3.4, a[1] - 6]], '#fff'); } }), p[0], p[1]);
       const o = P(L.x + L.w / 2, L.y + L.d / 2);
       if (Object.keys(s.missing).length && !this.calm.matches) for (let i = 0; i < 4; i++) { const a = (this.time * .35 + i / 4) % 1; g.globalAlpha = .55 * (1 - a); circ(g, o[0] + Math.sin(i * 3 + this.time) * 9, o[1] - 76 - tl - a * 70, 9 + a * 13, '#5c5670'); g.globalAlpha = 1; }
-      const own = s.name && this.cam.z > .42 && !(r && S.phase === 'day' && !r.open); if (own) this.tag(g, o[0], o[1] - (id === 'stand' ? 122 : 142 + tl), s.name, '#1d8050');
+      const own = s.name && this.cam.z > .42 && !(r && S.phase === 'day' && !r.open); if (own) this.tag(g, o[0], o[1] - (stall(s) ? 122 : 142 + tl), s.name, '#1d8050');
       if (s.party && S.day - s.party.day < 7) this.bunting(g, L, tl);
-      if (r && S.phase === 'day') { const txt = !r.open ? r.why : r.stock <= 0 && S.t < 47 ? 'Sold out' : r.spilled && S.t - r.spilled < 2.5 ? 'Spill!' : ''; if (txt) this.tag(g, o[0], o[1] - (id === 'stand' ? 122 : 142 + tl), txt, r.open ? '#c21f3a' : '#1c2350'); }
+      if (r && S.phase === 'day') { const txt = !r.open ? r.why : r.stock <= 0 && S.t < 47 ? 'Sold out' : r.spilled && S.t - r.spilled < 2.5 ? 'Spill!' : ''; if (txt) this.tag(g, o[0], o[1] - (stall(s) ? 122 : 142 + tl), txt, r.open ? '#c21f3a' : '#1c2350'); }
     }
     bunting(g, L, tl) { // little flags and balloons in the first week
       const t = this.calm.matches ? 0 : this.time, C = ['#e8343f', '#ffd23f', '#2fa866', '#2f6fd6', '#f26ca7'], f = L.face === 'y', len = f ? L.w : L.d, q = (u, z) => f ? P(L.x + u, L.y + L.d + .3, z) : P(L.x + L.w + .3, L.y + L.d - u, z), z = 96, ps = []; for (let i = 0; i <= 10; i++) ps.push(q(i * len / 10, z - Math.sin(i / 10 * Math.PI) * 16));

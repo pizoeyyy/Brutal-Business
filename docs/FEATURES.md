@@ -259,3 +259,21 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 156 | Your shops tomorrow | Evening, before Where I'll be | Every shop on that day: who runs it, how many customers to expect, and which one needs you. From two shops on |
 | 157 | Goals without a place | Goals | Five steps: 3, 6, 10, 14 and 18 businesses, wherever you like |
 | 158 | New prices | Deals | A well run shop earns its price back in about 1 month in Old Town, 2 at The Pier, 2.5 in Uptown, 3 on The Coast and up to 4 in The City. Equipment there is cheaper in the same measure |
+
+## Added in version 14
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 159 | Expand | Shops, Upgrade, Grow | Ten steps. Each one lets a quarter more people come and costs extra rent. Every second step makes room for one more helper |
+| 160 | Upgrade the building | Shops, Upgrade, Grow | Seven steps, from a cart to a tower. People accept higher prices, rain keeps fewer away. You see it on the map |
+| 161 | Open a branch | Shops, Upgrade, Grow | The same business on an empty lot, up to six. Own people, own records. Two in one part of town take customers from each other |
+| 162 | Earn the next step | Shops, Upgrade, Grow | Open long enough, enough profit in two weeks, and customers who like it. The page says how long a step needs to pay for itself |
+| 163 | One giant shop counts | Goals | Every step of growth counts like one more business, so one company can reach the last goal |
+| 164 | Records shop by shop | Records, Better records | Notebook, daily cash count and point of sale are bought for each shop. A bigger shop pays more |
+| 165 | Pages like real ones | Records, Every day | A handwritten notebook, a counted drawer, a till slip that adds up. Every level shows something the one before cannot |
+| 166 | Four things that do not fit | Morning card, Records | Short cash, goods gone, too many cancelled sales, missing days. A red ring marks them. Honest mistakes make them, too |
+| 167 | How to read a page | Morning card, first time | What you see, how it can be honest, how it can be theft, and what to do first |
+| 168 | Question everybody | Card "Something does not fit" | Three questions for each person and week. An answer is not proof. Showing the page to somebody honest hurts |
+| 169 | Security footage | Card "Something does not fit" | Needs a camera and shows only days after it was put up. You look yourself for some health, or a guard does it in two days, if the shop has one |
+| 170 | Who is caught | Question card | Let them go, or let them pay back a part from the salary |
+| 171 | Letters without a name | Morning card | Cut-out letters on dark paper, like no other card. Mostly right, never proof |

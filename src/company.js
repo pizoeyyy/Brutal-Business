@@ -20,7 +20,7 @@
     },
     // ---- technology gets old ----------------------------------------------
     stale(s, day) { return D.TYPES[s.type].tech ? clamp(((day || this.S.day) - (s.version || s.opened) - 56) / 7 * .04, 0, .5) : 0; },
-    versionCost(s) { return Math.round(D.DEALS[s.id].cost * .025 / 1000) * 1000; },
+    versionCost(s) { return Math.round(D.DEALS[s.type].cost * .025 / 1000) * 1000; },
     release(id) { const s = this.shop(id), c = this.versionCost(s); if (this.S.cash < c || this.S.day - (s.version || s.opened) < 28) return false; this.book('bills', -c); s.version = this.S.day; s.vers = (s.vers || 1) + 1; return true; },
     // ---- eight ways to run a business -------------------------------------------
     way(s) { return D.STYLES[D.TYPES[s.type].style]; },
@@ -34,7 +34,7 @@
       if (k === 'tired') this.staffOf(s).forEach(p => this.warm(p, -.015)); return 0;
     },
     // ---- maintenance: everything wears down with use ---------------------------
-    worth0(s) { return D.TYPES[s.type].demand * D.TYPES[s.type].price; }, // an ordinary day's sales
+    worth0(s) { return D.TYPES[s.type].demand * D.TYPES[s.type].price * this.vol(s) * this.fine(s); }, // an ordinary day's sales
     cond(s) { return s.cond === undefined ? 100 : s.cond; },
     careCost(s) { return Math.round(this.worth0(s) * .02 * (this.how(s).wear || 1) / 5) * 5; },
     fixCost(s) { return Math.round(this.worth0(s) * (100 - this.cond(s)) / 100 * .9 / 50) * 50; },
@@ -42,7 +42,7 @@
     setCare(id, on) { for (const s of this.S.shops) if (id === 'all' || s.id === id) s.care = on; if (id === 'all') this.S.careAll = on; },
     drag(s) { const c = this.cond(s); return { slow: 1 + Math.max(0, 70 - c) / 70 * .35, less: 1 - Math.max(0, 60 - c) / 60 * .25 }; }, // worn shops are slower and put people off
     wear(s, r) { // at closing time
-      this.itemsNight(s, r); const S = this.S, t = D.TYPES[s.type]; s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand)) * (this.how(s).wear || 1); let cost = this.chances(s, r);
+      this.itemsNight(s, r); const S = this.S, t = D.TYPES[s.type]; s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand / this.vol(s))) * (this.how(s).wear || 1); let cost = this.chances(s, r);
       if (s.care) { const c = this.careCost(s); cost += c; this.book('repair', -c); s.cond = Math.min(96, s.cond + 1.8); }
       else if (r.open && s.cond < 55 && this.rnd() < (55 - s.cond) / 55 * .08) { const c = Math.round(this.worth0(s) * .8 / 50) * 50; cost += c; this.book('repair', -c); s.cond += 22; S.mods.push({ on: s.id, demand: .45, days: 2, until: S.day + 2, why: 'Something broke' }); this.say(`Something broke at the ${nameOf(s)}. The repair cost ${peso(c)}, and it runs at half speed for two days.`, 'bad'); }
       s.cond = clamp(s.cond, 5, 100); if (s.cond < 68 && !s.care && !S.toldWorn) { S.toldWorn = true; S.events.push({ type: 'worn', id: s.id }); } return cost;
@@ -92,8 +92,8 @@
     canAsk(k) { const p = this.sup(k); return !p.deal && this.S.day - (p.asked || -99) > 27; },
     switchTo(k, i) { const p = this.sup(k); if (!p.found && i) return false; p.at = i; p.seen = this.S.day; return true; },
     // ---- land --------------------------------------------------------------
-    rentOf(s) { return this.S.land[s.id] ? 0 : s.id === 'stand' && this.helped('cart') ? Math.round(s.rent * .4) : s.rent; },
-    lotRent(id) { return D.TYPES[id === 'stand' ? this.shop('stand').type : id].rent; },
+    rentOf(s) { return (this.S.land[s.id] ? 0 : s.id === 'stand' && this.helped('cart') ? Math.round(s.rent * .4) : s.rent) + this.moreRent(s); },
+    lotRent(id) { const s = this.shop(id); return s ? D.TYPES[s.type].rent : (D.TYPES[id] || { rent: 800 }).rent; },
     landPrice(id) { return Math.round(this.lotRent(id) * D.LAND * this.S.landIx[this.dist(id)] / 1000) * 1000; },
     landTrend(dist) { const h = this.S.landHist[dist], a = h[Math.max(0, h.length - 5)]; return this.S.landIx[dist] / a - 1; },
     buyLand(id) { const S = this.S, c = this.landPrice(id); if (S.land[id] || S.cash < c) return false; this.book('land', -c); S.land[id] = { paid: c, day: S.day }; return true; },
@@ -116,7 +116,7 @@
     },
     // ---- positions ---------------------------------------------------------
     headOf(id) { const s = this.shop(id); return s && s.staff.map(i => this.S.staff[i]).find(p => p && p.head === id && !p.quit); },
-    makeHead(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.quit || p.days < 20 || this.S.shops.length < 2 || this.headOf(s.id)) return false; p.head = s.id; p.wage += 200; p.asked = p.since = this.S.day; this.warm(p, .6); return true; },
+    makeHead(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.quit || p.days < 20 || this.S.shops.length < 2 && this.steps(s) < 4 || this.headOf(s.id)) return false; p.head = s.id; p.wage += 200; p.asked = p.since = this.S.day; this.warm(p, .6); return true; },
     wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 5, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case }[role]; },
     bosses() { // everyone who decides something for you
       const S = this.S, out = []; for (const p of Object.values(S.staff)) if (p.manager) out.push({ p, role: 'area', at: p.manager }); else if (p.head) out.push({ p, role: 'head', at: p.head });
@@ -130,7 +130,7 @@
     },
     staffing() { // store managers keep every place filled. With H.R. in the office, H.R. does it
       const S = this.S; if (S.cash <= 0) return;
-      for (const s of S.shops) { const h = this.headOf(s.id), by = S.office.hr && !this.managerOf(s.id) ? null : h; if (!by || s.staff.length >= Math.max(2, this.needed(s)) || s.staff.length >= D.TYPES[s.type].slots || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
+      for (const s of S.shops) { const h = this.headOf(s.id), by = S.office.hr && !this.managerOf(s.id) ? null : h; if (!by || s.staff.length >= Math.max(2, this.needed(s)) || s.staff.length >= this.slotsOf(s) || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
       const S = this.S, p = S.office.ops; if (!p) return;
@@ -194,7 +194,7 @@
       if (win) S.fear = S.day + 150; for (const s of S.shops) s.rep = clamp(s.rep + (win ? 3 : -5), 3, 100); if (!win) Object.values(S.staff).forEach(p => this.warm(p, -.25)); S.case = null; S.events.push({ type: 'verdict', win, got, name: C.name, look: C.look, went: C.went });
     },
     // ---- called by the simulation ------------------------------------------------
-    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.officeMorning(); this.requests(); this.operate(); this.graftMorning(); const S = this.S, r = D.RECORDS[S.records + 1]; if (S.office.accountant && r && S.cash > r.cost * 4 + 5000) { this.buyRecords(); this.say(`${S.office.accountant.name} set up better records: ${low(r.name)}.`, 'good'); } },
+    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.officeMorning(); this.requests(); this.operate(); this.graftMorning(); },
   };
   const add = Sim => { for (const k in more) Sim.prototype[k] = more[k]; };
   if (node) module.exports = add; else add(root.Sim);

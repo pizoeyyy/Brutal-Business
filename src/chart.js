@@ -23,7 +23,7 @@
       const S = this.S, r = this.rankOf(p), s = this.where(p.id), out = []; if (r === 'office' || r === 'area' || !s) return out; const put = (to, why) => out.push({ to, ok: !why, why, wage: p.wage + RANKS[to].more - (r === 'senior' && to !== 'senior' ? RANKS.senior.more : 0) });
       const wait = to => p.quit ? 'Is leaving' : p.days < RANKS[to].days ? `In ${RANKS[to].days - p.days} more day${RANKS[to].days - p.days > 1 ? 's' : ''} of work` : '';
       if (r === 'staff') { const o = this.seniorOf(s.id); put('senior', o ? `${o.name} is already the senior here` : wait('senior') || (p.trained < .85 ? 'Still learning' : '')); }
-      if (r !== 'head') { const h = this.headOf(s.id); put('head', S.shops.length < 2 ? 'When you have a second shop' : h ? `${h.name} already runs this shop` : wait('head')); }
+      if (r !== 'head') { const h = this.headOf(s.id); put('head', S.shops.length < 2 && this.steps(s) < 4 ? 'When you have a second shop, or a much bigger one' : h ? `${h.name} already runs this shop` : wait('head')); }
       if (this.reach() > 0) { const m = S.staff[S.managers[this.dist(s.id)]]; put('area', m ? `${m.name} already runs this part of town` : wait('area')); } return out;
     },
     passedOver(p) { // who has been here clearly longer, and will notice
@@ -36,7 +36,7 @@
     },
     moveDown(id) { // back to ordinary work. { text } or { no: why not }
       const S = this.S, p = S.staff[id], r = p && this.rankOf(p); if (!p || r === 'staff' || p.quit) return { no: 'That is not possible.' }; let s = this.where(id);
-      if (r === 'area') { s = S.shops.find(x => this.dist(x.id) === p.manager && x.staff.length < D.TYPES[x.type].slots); if (!s) return { no: 'Every shop in this part of town is full, so there is no place to go back to.' }; delete S.managers[p.manager]; delete p.manager; s.staff.push(p.id); this.dayOff(p, s); }
+      if (r === 'area') { s = S.shops.find(x => this.dist(x.id) === p.manager && x.staff.length < this.slotsOf(x)); if (!s) return { no: 'Every shop in this part of town is full, so there is no place to go back to.' }; delete S.managers[p.manager]; delete p.manager; s.staff.push(p.id); this.dayOff(p, s); }
       delete p.head; delete p.senior; p.wage = Math.max(r10(p.wage - RANKS[r].more), 200); p.skim = 0; this.warm(p, -1.3); p.asked = S.day; if (this.rnd() < .3) { p.quit = 3; return { text: `${p.name} listened, nodded, and gave notice.` }; } return { text: `${p.name} works at the ${this.called(s)} again, for ${peso(p.wage)} a day. They did not say much.` };
     },
     raiseBy(key, wage) { // a raise is for ever. Others in the same shop hear about a big one
