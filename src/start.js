@@ -1,0 +1,94 @@
+// The first weeks: one small shop, one decision a day, and new tools one at a time. Runs in Node too.
+(function (root) {
+  const node = typeof module !== 'undefined', D = node ? require('./data.js') : root.DATA;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), peso = n => '₱' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  const many = (t, n) => n + ' ' + t.item + (n === 1 ? '' : 's');
+  // what people say about tomorrow, and how much it changes the day
+  const WORDS = {
+    game: ['The basketball final is here on the plaza.', 1.8], bus: ['Two tour buses stop here at noon.', 1.6], sports: ['The school next door has sports day.', 1.7], song: ['There is a singing contest on the plaza.', 1.8], wedding: ['There is a big wedding at the church.', 1.55],
+    road: ['The road in front is closed for repairs.', .5], tv: ['Everyone stays home for the boxing match on TV.', .45], free: ['A new stall gives away free samples.', .6], school: ['There is no school, and the market is closed.', .55], water: ['The street has no water, so people stay away.', .5],
+  };
+  // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
+  const STEPS = [
+    { id: 'guess', days: 4, goal: (g, s, t) => `Guess how many ${t.item}s people will buy`, done: g => g.S.guide.stars >= 3, news: ['Your price', (g, s, t) => `You can now change what one ${t.item} costs. Dearer means fewer customers, but more from each.`] },
+    { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and beat your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
+    { id: 'gear', days: 5, goal: () => 'Buy one thing for your shop', done: (g, s) => !!s.work || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
+    { id: 'help', days: 7, goal: () => 'Hire a helper', done: g => Object.keys(g.S.staff).length > 0, news: ['A day off', (g, s) => { const p = g.S.staff[s.staff[0]]; return `${p ? p.name : 'Your helper'} makes mistakes when alone and new. Work together for a few days. Then stay home, and see how it goes.`; }] },
+    { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['The whole town', () => 'Your shop can run without you for a day. That is how it grows. People will start to call you about new businesses, and you can plan your week below.'] },
+  ];
+  const more = {
+    // ---- what the player can use ------------------------------------------------------
+    learning() { const G = this.S.guide; return !!G && !G.over; },
+    can(k) { return !this.learning() || this.S.guide.at > STEPS.findIndex(x => x.id === k); }, // is this step behind us, so its reward is open
+    step() { return STEPS[this.S.guide.at]; },
+    stepGoal() { const s = this.shop('stand'); return this.step().goal(this, s, D.TYPES[s.type]); },
+    beginSmall() { // called right after begin(): the evening before the first day
+      const S = this.S, s = S.shops[0], t = D.TYPES[s.type]; S.cash = D.CAPITAL - D.START[s.type].cost; S.ledger = []; S.feed = []; S.events = []; delete S.dawn;
+      S.guide = { at: t.stock ? 0 : 1, since: 1, best: 0, stars: 0 }; s.auto = false; s.batch = Math.round(t.demand * .8 / 5) * 5; S.hints = { watch: 1, price: 1, tomorrow: 1, hire: 1, train: 1 };
+      S.day = 0; S.phase = 'night'; S.t = 0; S.evening = true; S.act = { k: 'shop', id: 'stand' }; this.T = { walkers: [], shops: {}, fx: [], acted: true }; this.reopenNight(); S.poolDay = 0; this.refreshPool(); S.feed = []; if (this.onSave) this.onSave();
+    },
+    skipGuide() { const G = this.S.guide; if (!G || G.over) return; G.over = this.S.day || 1; this.queueCalls(); },
+    queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); S.nextStory = Math.max(S.nextStory, S.day + 4); },
+    // ---- tomorrow ----------------------------------------------------------------------
+    word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
+    wordOf(s, day) { const w = s.id === 'stand' && this.word(day); return w ? w[1] : 1; },
+    hurry(s) { if (s.party && s.party.day === this.S.day) return .34; // everyone is on their toes on opening day
+      // the line is a problem for later: first learn to guess, then find out that two hands are not enough
+      if (!this.S.guide || s.id !== 'stand') return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() && !this.can('gear') ? big ? .4 : .62 : big ? .66 : 1;
+    },
+    newWord() {
+      const S = this.S, G = S.guide, day = S.day + 1; if (!G || S.shops.length > 1) { delete S.word; return; } const last = S.word && S.word.k;
+      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick(Object.keys(WORDS).filter(k => k !== last && !(wet && WORDS[k][1] < 1))) };
+    },
+    // ---- the lesson of the day: one sentence, the biggest thing first ---------------------
+    lesson() {
+      const S = this.S, s = this.shop('stand'), t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
+      const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = s.gear.keep ? Math.round(left * .34) : left, long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
+      const stars = skill < .12 ? 3 : skill < .28 ? 2 : 1; let text;
+      if (t.stock && out > left && off >= .08) text = `You ran out. ${out} people went home without one, about ${peso(out * s.price)} you could have sold.`;
+      else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
+      else if (long > 3) text = `${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
+      else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
+      else text = t.stock ? 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
+      const was = s.hist[s.hist.length - 2], gone = h.lost || 0, then = was && was.open ? was.lost || 0 : 0; // did what you changed help?
+      if (then >= 20 && gone < then * .5) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
+      const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)}.` : '';
+      return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
+    },
+    guideNight() { // after closing
+      const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(), p = Math.round(h.profit);
+      h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day);
+      if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + [0, -2.5, .5, 3][G.stars], 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
+      if (G.stars === 3 && h.owner) { h.tip = Math.max(10, Math.round(h.rev * .008) * 10); this.book('sales', h.tip); h.profit += h.tip; }
+      if (h.price !== G.was) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
+      delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
+      this.newWord();
+    },
+    checkStep() { // hiring or buying counts at once, not only at night
+      const G = this.S.guide; if (this.learning() && G.at > 1 && G.at < 4 && this.step().done(this, this.shop('stand'))) { this.nextStep(); return true; } return false;
+    },
+    tip0() { const s = this.shop('stand'); return Math.round(this.demand(s, this.S.day + 1, true) * 1.12 / 10) * 10; }, // what an old hand would say before the first day
+    nextStep() {
+      const S = this.S, G = S.guide, s = this.shop('stand'), x = this.step(); G.fresh = [x.news[0], x.news[1](this, s, D.TYPES[s.type])]; G.at++; G.since = S.day + 1;
+      while (STEPS[G.at] && G.at > 1 && STEPS[G.at].done(this, s)) { const y = STEPS[G.at]; G.fresh = [y.news[0], y.news[1](this, s, D.TYPES[s.type])]; G.at++; } // done already
+      if (!STEPS[G.at] || G.at === STEPS.length - 1 && !Object.keys(S.staff).length) { G.at = STEPS.length; G.fresh = [STEPS[4].news[0], S.staff[s.staff[0]] ? STEPS[4].news[1]() : 'People will start to call you about new businesses. Without a helper, your shop is closed when you meet them.']; this.skipGuide(); }
+    },
+    // ---- during the day: now and then something you can do about it ------------------------
+    moment() {
+      const S = this.S, a = S.act; if (S.phase !== 'day' || S.events.length || !a || a.k !== 'shop') return null; const s = this.shop(a.id), r = this.T.shops[a.id]; if (!s || !r || !r.open || !r.owner) return null; const t = D.TYPES[s.type], coming = r.arr.length - r.ai;
+      if (t.stock && !r.topped && S.t > 10 && S.t < 42 && r.stock <= Math.max(4, r.made * .1) && coming > 2) { const n = Math.max(5, Math.round(r.made * .2 / 5) * 5), cost = Math.ceil(this.unitCost(s) * 1.5) * n; if (S.cash >= cost) return { k: 'topped', n, cost, left: r.stock, item: t.item }; }
+      if (t.stock && !r.sale && S.t > 33 && S.t < 43 && r.stock > Math.max(6, r.made * .2) && coming < r.stock * .6) return { k: 'sale', n: r.stock, price: Math.round((r.price || s.price) * .6), item: t.item };
+      if ((r.calmed || 0) < 2 && S.t > (r.calmAt || 0) && r.queue.filter(w => w.wait > 4.5).length > 1) return { k: 'calm', n: r.queue.length };
+      return null;
+    },
+    seize() {
+      const m = this.moment(); if (!m) return false; const S = this.S, s = this.shop(S.act.id), r = this.T.shops[s.id];
+      if (m.k === 'topped') { r.topped = true; this.buy(m.cost); r.costs += m.cost; r.stock += m.n; r.made += m.n; }
+      if (m.k === 'sale') { r.sale = m.price; const n = Math.round(Math.min(m.n * .7, 4 + r.made * .22)), rest = r.arr.splice(r.ai); for (let i = 0; i < n; i++) rest.push(S.t + 1 + this.rnd() * 7); r.arr.push(...rest.sort((a, b) => a - b)); }
+      if (m.k === 'calm') { r.calmed = (r.calmed || 0) + 1; r.calmAt = S.t + 6; r.queue.forEach(w => { w.wait = Math.max(0, w.wait - 7); }); }
+      return true;
+    },
+  };
+  const add = Sim => { Sim.STEPS = STEPS; Sim.WORDS = WORDS; Sim.many = many; for (const k in more) Sim.prototype[k] = more[k]; };
+  if (node) module.exports = add; else add(root.Sim);
+})(this);

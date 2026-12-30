@@ -1,0 +1,35 @@
+// Opening day: a new shop gets a name, a ribbon, a crowd, and an evening where you can see what changed.
+(function (root) {
+  const D = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.DATA;
+  const NAMES = ['Sunrise', 'Lucky Seven', 'Golden Star', 'Barkada', 'Little Palm', 'Three Sisters', 'Blue Door', 'Corner'];
+  const WAYS = { plain: { t: 'Just open the doors', d: 'Free. Neighbours come to look.', more: 1, k: 0 }, taste: { t: 'A gift for everyone', d: 'More people, and they leave happy.', more: 1.25, k: .12, rep: 5 }, band: { t: 'Drums and a banner', d: 'A huge crowd. If the line is too long, many leave angry.', more: 1.7, k: .2 } };
+  const BUZZ = [1.3, 1.25, 1.15, 1.05];
+  const add = {
+    openers(id) { const n = this.S.shops.length + this.S.day, t = D.TYPES[id].tag || D.TYPES[id].name.split(' ').pop(); return [0, 1, 2].map(i => `${NAMES[(n + i * 3) % NAMES.length]} ${t}`.slice(0, 22)); },
+    // called by openNow. Big: the first few shops and the first on every island, where you stand at the door yourself
+    planOpening(s) {
+      const S = this.S, big = S.shops.length < 6 || S.shops.filter(x => this.dist(x.id) === this.dist(s.id)).length === 1; let d = S.day + 1; while (d < S.day + 60 && (this.idle(s, d) || this.weather(d) === 'storm')) d++;
+      const L = S.ledger.slice(-7), was = L.reduce((a, l) => a + this.constructor.profit(l), 0) / Math.max(1, L.length); s.party = { day: d, way: 'plain', was: Math.round(was), nth: S.shops.length, big };
+      if (big) this.beThere(s);
+    },
+    beThere(s) { const S = this.S, d = s.party.day, p = S.plan[d]; if (!p || p.k === 'shop' || p.k === 'rest') S.plan[d] = { k: 'shop', id: s.id }; },
+    wayCost(s, k) { const t = D.TYPES[s.type]; return Math.ceil(t.demand * t.price * WAYS[k].k / 100) * 100; },
+    nameShop(id, name, way) {
+      const s = this.shop(id); if (!s || !s.party || s.party.done) return false; if (s.party.big && !s.staff.length && this.S.shops.some(x => x !== s && x.staff.length)) this.S.habit = { k: 'shop', id }; /* until somebody works there, you do */ const c = WAYS[way] ? this.wayCost(s, way) : 0; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 22); if (name) s.name = name;
+      if (WAYS[way] && c <= this.S.cash) { if (c) this.book('other', -c); s.party.way = way; s.rep += WAYS[way].rep || 0; } return true;
+    },
+    buzz(s, day) { const p = s.party, n = p ? day - p.day : -1; return n < 0 || n > 3 ? 1 : BUZZ[n] * (n < 3 ? WAYS[p.way].more : 1); },
+    inCash(s) { return !!s.party && this.S.day < s.party.day + 7; }, // the opening week is paid on the spot, also by those who pay late
+    ribbon() { // morning, after the doors are ready
+      const S = this.S; for (const s of S.shops) { const p = s.party, r = this.T.shops[s.id]; if (!p || p.done || p.day > S.day || !r) continue;
+        if (!r.open) { p.day = S.day + 1; if (p.big) this.beThere(s); continue; } // storm, or nobody came to work: another day
+        p.done = true; r.arr.forEach((t, i) => { if (i < 14) r.arr[i] = Math.min(t, .3 + i * .15); }); r.arr.sort((a, b) => a - b); if (p.big) S.events.push({ type: 'ribbon', id: s.id }); }
+    },
+    openedNight() {
+      const S = this.S; for (const s of S.shops) { const p = s.party, h = s.hist[s.hist.length - 1]; if (!p || !p.done || p.day !== S.day || !h || h.day !== S.day) continue;
+        if (p.big) S.events.push({ type: 'opened', id: s.id, came: h.sold + h.lost, sold: h.sold, lost: h.lost, dry: (h.why.soldout || 0) > (h.why.long || 0), rev: Math.round(h.rev), was: p.was, nth: p.nth }); else this.say(`${s.name || D.TYPES[s.type].name}: ${h.sold + h.lost} people came on the first day.`, 'good'); }
+    },
+  };
+  const hook = Sim => { for (const k in add) { if (Sim.prototype[k]) throw new Error('taken: ' + k); Sim.prototype[k] = add[k]; } Sim.WAYS = WAYS; };
+  if (typeof module !== 'undefined' && module.exports) module.exports = hook; else hook(root.Sim);
+})(this);

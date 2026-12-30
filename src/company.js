@@ -131,7 +131,7 @@
     },
     staffing() { // store managers and the people manager keep every place filled
       const S = this.S; if (S.cash <= 0) return;
-      for (const s of S.shops) { const h = this.headOf(s.id), by = h || (!this.managerOf(s.id) && S.office.hr); if (!by || s.staff.length >= this.needed(s) || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
+      for (const s of S.shops) { const h = this.headOf(s.id), by = h || (!this.managerOf(s.id) && S.office.hr); if (!by || s.staff.length >= Math.max(h ? 2 : 1, this.needed(s)) || s.staff.length >= D.TYPES[s.type].slots || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
       const S = this.S, p = S.office.ops; if (!p) return;

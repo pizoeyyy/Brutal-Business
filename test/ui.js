@@ -1,6 +1,6 @@
 // Clicks through the real page. Needs Playwright: node test/ui.js
 const { chromium } = require('playwright'), assert = require('assert'), path = 'file://' + require('path').resolve(__dirname, '../index.html');
-const start = async (p, k = 'stand') => { await p.click(`[data-pickstart=${k}]`); await p.click('[data-ev=open1]'); };
+const start = async (p, k = 'stand') => { await p.click(`[data-pickstart=${k}]`); await p.click('[data-ev=open2]'); };
 const T = {
   async 'plan, pause and skip'(p) {
     await start(p); await p.click('[data-day="3"]'); await p.click('.opt.rest');
@@ -22,7 +22,7 @@ const T = {
     await p.click('[data-ev=where]'); await p.waitForTimeout(1500); await p.click('.pin'); const day = await p.evaluate(() => +Object.keys(BB.sim.S.plan)[0]); assert.equal(await p.evaluate(d => BB.sim.S.plan[d].k, day), 'meet');
     await p.evaluate(() => { BB.sim.S.stop = 'none'; BB.setSpeed(3); }); await p.waitForSelector('[data-ev=ok]', { timeout: 15000 }); assert.match(await p.textContent('.card'), /You met Kuya Ben/); await p.click('[data-ev=ok]');
     await p.evaluate(() => { BB.sim.S.events.push({ type: 'terms', id: 'canteen' }); }); await p.click('[data-ev=haggle]'); await p.click('[data-ev=sign]');
-    await p.click('[data-build=canteen]'); await p.click('[data-openshop=canteen]'); if (await p.locator('text=Yes, open it anyway').count()) await p.click('[data-openshop=canteen]'); assert.equal(await p.evaluate(() => Object.keys(BB.sim.shop('canteen').missing).length), 4);
+    await p.click('[data-build=canteen]'); await p.click('[data-openshop=canteen]'); if (await p.locator('text=Yes, open it anyway').count()) await p.click('[data-openshop=canteen]'); await p.click('[data-ev=named]'); assert.equal(await p.evaluate(() => Object.keys(BB.sim.shop('canteen').missing).length), 4);
     await p.click('[data-hire][data-at=canteen]'); await p.evaluate(() => { const id = +Object.keys(BB.sim.S.staff)[0]; BB.sim.S.events.push({ type: 'resign', id, rival: 700, need: 720, round: 0 }); });
     assert(await p.isDisabled('[data-ev=offer]')); await p.fill('#f-offer', '650'); await p.click('[data-ev=offer]'); assert.match(await p.textContent('.card'), /best/); await p.fill('#f-offer', '730'); await p.click('[data-ev=offer]'); assert.equal(await p.evaluate(() => Object.values(BB.sim.S.staff)[0].wage), 730);
   },
@@ -109,11 +109,37 @@ const T = {
   },
   async 'what confused the first tester'(p) {
     const text = async q => (await p.textContent(q)).replace(/\s+/g, ' ');
-    await p.click('[data-pickstart=stand]'); const said = +(await text('#modal')).match(/then ₱([\d,]+) of it buys/)[1].replace(/,/g, ''); await start(p); await p.click('[data-act=hintoff]'); const spent = await p.evaluate(() => -BB.sim.today().supplies); assert(Math.abs(said - spent) < 10, `said ${said}, spent ${spent}`);
+    await p.click('[data-pickstart=stand]'); await start(p); await p.click('[data-act=hintoff]');
     await p.click('[data-speed="-1"]'); await p.evaluate(() => { const g = BB.sim, S = g.S; g.hire(S.pool[0].id, 'stand'); const q = Object.values(S.staff)[0]; q.due = 500; q.shifts = 1; S.cash = 9000; S.events = [{ type: 'payday' }]; });
     await p.click('#f-payauto'); assert(await p.evaluate(() => BB.sim.S.payAuto === true), 'the tick box works'); await p.click('[data-ev=p1]'); await p.click('[data-open=people]'); assert.equal(await p.inputValue('#f-payask'), '1'); assert.match(await text('#panel'), /Not ready to be alone: about \d+ more days/);
     await p.evaluate(() => { BB.sim.S.cash = -500; }); await p.waitForFunction(() => /You lose shops below −₱8,000/.test(document.getElementById('due').textContent)); await p.evaluate(() => { BB.sim.S.cash = -9000; BB.sim.S.broke = 2; }); await p.waitForFunction(() => /3 days left to get above −₱8,000/.test(document.getElementById('due').textContent));
     await p.evaluate(() => { const S = BB.sim.S; S.cash = 5000; S.broke = 0; S.shops[0].owed = 2840; S.shops[0].payDay = 9; }); await p.click('[data-open=money]'); assert.match(await text('#panel'), /Who owes you.*2,840/);
+  },
+  async 'the first evenings: one page, one decision, nothing else'(p) {
+    const vis = q => p.evaluate(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, q), S = f => p.evaluate(f), text = async q => (await p.textContent(q)).replace(/\s+/g, ' ');
+    const night = async () => { for (let i = 0; i < 80 && !await S(() => BB.sim.S.evening && !BB.sim.S.events.length); i++) { await S(() => { BB.sim.S.events = []; BB.setSpeed(3); }); await p.waitForTimeout(100); } await p.waitForSelector('[data-act=start]'); };
+    await p.click('[data-pickstart=stand]'); await p.click('[data-ev=open1]'); await p.waitForSelector('#sm-batch');
+    for (const q of ['#board', '#isles', '#hp', '[data-open=deals]', '[data-open=money]', '[data-open=people]', '[data-open=company]', '#sm-price', '[data-sgear]', '[data-talkto]']) assert(!await vis(q), q + ' is not there yet'); assert.match(await text('#goal'), /guess how many cups/);
+    await p.fill('#sm-batch', '20'); assert.equal(await S(() => BB.sim.S.shops[0].batch), 20); assert.match(await text('#sm-c'), /₱380/);
+    await p.click('[data-act=start]'); await p.waitForFunction(() => BB.sim.T.shops.stand && BB.sim.T.shops.stand.open); assert(Math.abs(await S(() => -BB.sim.today().supplies) - 380) < 10, 'costs what it said'); await p.waitForFunction(() => { const m = BB.sim.moment(); return m && m.k === 'topped'; }, null, { timeout: 25000 }); await p.waitForSelector('#moment:not([hidden])'); const c = await S(() => BB.sim.S.cash), n = await S(() => BB.sim.T.shops.stand.stock); await p.click('#moment'); assert(await S(() => BB.sim.T.shops.stand.stock) > n - 5); assert(await S(() => BB.sim.S.cash) < c + 200);
+    await night(); assert.match(await text('#panel'), /star|★/); assert(await vis('.memo'));
+    await S(() => { while (BB.sim.S.guide.at < 3) BB.sim.nextStep(); BB.refresh(); }); assert(await vis('#sm-price') && await vis('[data-sgear]') && await vis('[data-talkto]') && await vis('#hp'));
+    await p.click('[data-talkto]'); await p.click('[data-ask=till]'); await p.click('[data-ask=busy]'); assert(!await vis('[data-ask]')); await p.click('[data-ev=hire1]'); await p.waitForSelector('[data-open=people]'); assert(await vis('#tomorrow')); assert.equal(await S(() => Object.keys(BB.sim.S.staff).length), 1);
+    await S(() => { while (BB.sim.learning()) BB.sim.nextStep(); BB.refresh(); }); assert(await vis('[data-open=deals]')); await p.click('[data-act=start]');
+  },
+  async 'opening the second shop is a day to remember'(p) {
+    const text = async q => (await p.textContent(q)).replace(/\s+/g, ' '), S = f => p.evaluate(f); await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');
+    await S(() => { const g = BB.sim, S = g.S; S.cash = 50000; S.day = 2; g.hire(S.pool[0].id, 'stand'); S.deals.bakery = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf('bakery'), build: 0, paid: true, met: 3 }; BB.refresh(); });
+    await p.click('[data-open=deals]'); await p.click('[data-openshop=bakery]'); await p.waitForSelector('#nm'); await p.click('[data-nm] >> nth=1'); await p.click('[data-way=taste]'); await p.fill('#nm', 'Bread & <i>Co'); await p.click('[data-ev=named]'); assert.equal(await S(() => BB.sim.shop('bakery').name), 'Bread & <i>Co');
+    const until = async q => { for (let i = 0; i < 90 && !await p.$(q); i++) { await S(() => { const g = BB.sim; if (g.S.events[0] && !['ribbon', 'opened'].includes(g.S.events[0].type)) g.S.events.shift(); else if (g.S.evening && !g.S.events.length) g.goOn(); else if (!g.S.events.length) BB.setSpeed(3); }); await p.waitForTimeout(80); } await p.waitForSelector(q); };
+    await until('[data-ev=cut]'); assert.match(await text('#modal'), /Bread & <i>Co/); await p.click('[data-ev=cut]'); await p.waitForFunction(() => document.getElementById('modal').hidden); await p.waitForFunction(() => /Bread & <i>Co₱\d/.test(document.getElementById('few').textContent.replace(/\s+/g, '')) || /Bread/.test(document.getElementById('few').textContent)); assert(await p.isVisible('#few'));
+    await until('.duo .new'); assert.match(await text('#modal'), /Two shops sold ₱/); await p.click('[data-ev=ok]'); await p.waitForSelector('#panel .duo');
+  },
+  async 'interviews, free days and leave'(p) {
+    const text = async q => (await p.textContent(q)).replace(/\s+/g, ' '), S = f => p.evaluate(f); await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]'); await p.click('[data-open=people]');
+    await p.click('[data-talkto]'); await p.click('[data-ask=learn]'); await p.click('[data-ev=ok]'); await p.waitForFunction(() => /Look at your notes/.test(document.getElementById('panel').textContent)); await p.click('[data-hire]'); assert.match(await text('#panel'), /Free on \w+days/);
+    const was = await S(() => Object.values(BB.sim.S.staff)[0].wd); await p.selectOption('[data-wd]', String((was + 2) % 7)); assert.equal(await S(() => Object.values(BB.sim.S.staff)[0].wd), (was + 2) % 7);
+    await S(() => { const g = BB.sim, q = Object.values(g.S.staff)[0]; g.S.cash = 9000; g.S.events.push({ type: 'leave', id: q.id, why: 'My mother is sick.', n: 2, from: g.S.day + 2, hard: true }); }); await p.waitForSelector('[data-ev=l2]'); assert.match(await text('#modal'), /asks for 2 days off/); await p.click('[data-ev=l2]'); assert.match(await text('#panel'), /Off from/);
   },
   async 'owners: offers, listing, rescue, abroad and the end'(p) {
     await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');

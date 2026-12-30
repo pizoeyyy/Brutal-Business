@@ -48,7 +48,7 @@ const T = {
   },
   'a trial takes three days, and going matters'() {
     const run = (go, seed) => { const g = make(seed), S = g.S; open(g, 'grill'); const [p] = staff(g, 'grill', 1, { honest: false }); g.makeHead(p.id); p.grab = 200000; p.skim = 1; p.proof = 2; assert(g.sue(p.id)); assert(!S.staff[p.id], 'they leave'); let v = null, came = 0; const was = g.court.bind(g); g.court = c => { came += c; was(c); }; let to = 0; while (!v && to++ < 40) { if (!go) for (const d in S.plan) if (S.plan[d].id === 'hearing') S.plan[d] = { k: 'rest' }; days(g, 1, e => { if (e.type === 'verdict') v = e; }); } assert(v, 'it ends'); assert.equal(came, go ? 3 : 0); assert(!S.case); assert.equal(S.errands.length, 0); return v.win ? 1 : 0; };
-    let a = 0, b = 0; for (let s = 1; s < 26; s++) { a += run(true, s); b += run(false, s); } assert(a > b + 4, a + ' wins when you go, ' + b + ' when you do not');
+    let a = 0, b = 0; for (let s = 1; s < 81; s++) { a += run(true, s); b += run(false, s); } assert(a > b + 12, a + ' wins when you go, ' + b + ' when you do not');
   },
   'living costs rise with time and with success, and fall again'() { const g = make(5, 0), a = g.living(); g.S.day = 200; const b = g.living(); assert(b > a * 1.15); g.S.ch = 1; assert.equal(g.living(), b, 'still two shops or fewer'); for (const k of ['canteen', 'milktea', 'bakery']) open(g, k); assert(g.living() > b * 1.4); },
   'tax: small businesses pay on sales, big ones on profit too'() { const g = make(), S = g.S; S.qSales = 1e5; S.qProfit = 1e5; assert.equal(g.taxDue(), 3000); S.qProfit = 1.2e6; assert.equal(g.taxDue(), 203000); },

@@ -15,6 +15,7 @@ function play(style, seed, days, watch, first) {
       }
       else if (e.type === 'gone') { S.events.shift(); log.gone = (log.gone || 0) + 1; }
       else if (e.type === 'thieves') { S.events.shift(); log.thieves = (log.thieves || 0) + 1; if (S.cash > g.camCost(g.shop(e.id)) * 5) g.addCams(e.id); }
+      else if (e.type === 'leave') { g.giveLeave(e, e.hard ? 2 : 1); log.leave = (log.leave || 0) + 1; }
       else if (e.type === 'rubbish') { S.events.shift(); S.rub = 1; }
       else if (e.type === 'resign') { const p = S.staff[e.id]; if (style.match && p.trained > .8) { if (g.offer(e, Math.round(e.rival * 1.05)) === 'think') g.offer(e, Math.round(e.rival * 1.1)); } else g.letGo(e); }
       else if (e.type === 'payday') { S.events.shift(); const n = g.payroll(); if (S.cash < n) { const a = [5000, 10000, 20000].find(a => S.cash + a >= n); if (a) g.borrow('56', a); log.late = (log.late || 0) + (S.cash < n ? 1 : 0); } g.payStaff(S.cash >= n ? 1 : Math.max(0, Math.min(.5, S.cash / n))); }
@@ -46,7 +47,7 @@ function play(style, seed, days, watch, first) {
   return { cash: Math.round(S.cash), perDay: Math.round(last), health: Math.round(S.health), rep: Math.round(S.shops[0].rep), staff: Object.keys(S.staff).length, office: Object.keys(S.office).join('+'), gear: S.shops.reduce((a, s) => a + Object.keys(s.gear).length, 0), busts: log.busts, late: log.late || 0, asks: log.asks || 0, sick: log.sick || 0, stolen: S.stolen || 0, grafted: Math.round(S.grafted || 0), caught: log.caught || 0, sued: log.sued || 0, won: log.won || 0, land: Object.keys(S.land).length, win: log.win || '-', ch: log.ch || [], cards: log.story || 0, storms: log.storms || 0, opened: JSON.stringify(log.opened).replace(/"/g, '') };
 }
 const best = (g, n) => g.S.pool.slice().sort((a, b) => b.trained - a.trained)[n || 0];
-const fill = (g, reserve) => { for (const s of g.S.shops) { const max = D.TYPES[s.type].slots, want = Math.min(max, g.needed(s)); while (s.staff.length < want && g.S.pool.length && g.S.cash > reserve) g.hire(best(g).id, s.id); } };
+const fill = (g, reserve) => { for (const s of g.S.shops) { const max = D.TYPES[s.type].slots, want = Math.min(max, Math.max(g.S.shops.length > 1 ? 2 : 1, g.needed(s))); while (s.staff.length < want && g.S.pool.length && g.S.cash > reserve) g.hire(best(g).id, s.id); } };
 let style0; const STY = {
   'solo, rests Sunday': { sign: () => false, plan(g) { const d = g.S.day + 1; if (g.dow(d) === 6 || g.S.health < 25) g.assign(d, { k: 'rest' }); } },
   'solo, never rests': { sign: () => false, plan() {} },
