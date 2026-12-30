@@ -37,7 +37,7 @@
       const S = this.S; if (!S.slump && S.day === S.nextSlump - 16 && S.day > 100) S.events.push({ type: 'slump', k: 'talk' });
       if (!S.slump && S.day >= S.nextSlump) {
         if (this.rnd() < .25) { this.say('The bad news on the radio came to nothing. People keep buying.', 'good'); S.nextSlump = S.day + 90 + Math.floor(this.rnd() * 120); }
-        else { S.slump = { from: S.day, until: S.day + 60 + Math.floor(this.rnd() * 36), deep: (S.slumps ? .8 : .6) + this.rnd() * .4 }; S.slumps = (S.slumps || 0) + 1; for (const k in S.landIx) S.landIx[k] *= .85; S.events.push({ type: 'slump', k: 'start' }); }
+        else { S.slump = { from: S.day, until: S.day + 60 + Math.floor(this.rnd() * 36), deep: (S.slumps ? .8 : .6) + this.rnd() * .4 }; S.slumps = (S.slumps || 0) + 1; for (const k in S.landIx) S.landIx[k] *= .85; S.eco.aim = -1; S.events.push({ type: 'slump', k: 'start' }); }
       } else if (S.slump && S.day >= S.slump.until) { S.slump = null; S.nextSlump = S.day + 360 + Math.floor(this.rnd() * 200); for (const k in S.landIx) S.landIx[k] *= 1.08; this.say('The hard times are over. Banks answer the phone again.', 'good'); }
     },
     // ---- one big customer: good money, later ----------------------------------------------
@@ -60,10 +60,10 @@
     // ---- company loans: only interest, then all of it at once --------------------------------
     rate(k) { return D.MONEY[k].peso * this.S.fx[k]; }, // pesos for one unit
     firmOffer(kind) { const S = this.S, m = this.month().profit; if (S.ch < (kind === 'dollar' ? 3 : 2) || S.records < 3 || S.slump || S.shield || m < 200000 || S.loans.some(l => l.kind === kind)) return null; return [3, 6].map(x => nice(m * x)); },
-    borrowFirm(kind, amt) { const S = this.S; if (!this.firmOffer(kind)) return false; const r = kind === 'dollar' ? .005 : .012, l = { kind, amt, left: amt, rate: r, pay: amt * r, every: 28, next: S.day + 28, due: S.day + 336 }; if (kind === 'dollar') l.usd = amt / this.rate('us'); S.loans.push(l); S.cash += amt; this.note('loanIn', amt); return true; },
+    borrowFirm(kind, amt) { const S = this.S; if (!this.firmOffer(kind)) return false; const r = kind === 'dollar' ? .005 : .012, l = { kind, amt, left: amt, rate: r, pay: amt * this.interest(r), every: 28, next: S.day + 28, due: S.day + 336 }; if (kind === 'dollar') l.usd = amt / this.rate('us'); S.loans.push(l); S.cash += amt; this.note('loanIn', amt); return true; },
     bankLikes() { const m = this.month().profit; return !this.S.slump && !this.S.shield && m > 0 && this.debt() < m * 10; },
     payFirm(l) { // called every evening
-      const S = this.S; if (l.usd) { l.left = l.usd * this.rate('us'); l.pay = l.left * l.rate; } if (l.kind === 'plan') { if (S.day >= l.next) { const p = Math.min(l.pay, l.left); S.cash -= p; this.note('loanOut', -p); l.left -= p; l.next = S.day + 28; if (l.left < 1) { S.loans = S.loans.filter(x => x !== l); this.say('The last payment of the court plan is made. You are free again.', 'good'); } } return; }
+      const S = this.S; if (l.usd) l.left = l.usd * this.rate('us'); if (l.rate) l.pay = l.left * this.interest(l.rate); if (l.kind === 'plan') { if (S.day >= l.next) { const p = Math.min(l.pay, l.left); S.cash -= p; this.note('loanOut', -p); l.left -= p; l.next = S.day + 28; if (l.left < 1) { S.loans = S.loans.filter(x => x !== l); this.say('The last payment of the court plan is made. You are free again.', 'good'); } } return; }
       if (S.day >= l.next) { this.book('interest', -l.pay); l.next = S.day + 28; }
       if (l.call && S.day >= l.call.day) { const c = Math.min(l.call.amt, l.left); this.payBack(l, c); delete l.call; }
       if (S.day >= l.due) { if (l.final) this.payBack(l, l.left); else if (!S.events.some(e => e.type === 'due')) { S.events.push({ type: 'due', kind: l.kind, likes: this.bankLikes() }); l.due = S.day + 1; } }
@@ -157,7 +157,7 @@
     goHome(c) { const S = this.S, x = D.ABROAD[c]; if (!S.abroad[c]) return false; this.book('abroad', -x.cost * .15); delete S.abroad[c]; return true; },
     fxWeek() {
       const S = this.S, F = S.fx; for (const k in F) F[k] = clamp(F[k] * (1 + (this.rnd() - .5) * .022) + (1.05 - F[k]) * .012, .6, 1.9);
-      if (S.ch > 2 && this.rnd() < .011 && S.day - (S.lastFall || -999) > 200) { S.lastFall = S.day; const by = .18 + this.rnd() * .14; for (const k in F) F[k] = Math.min(1.9, F[k] * (1 + by)); S.mods.push({ id: 'peso', on: 'all', cost: 1 + by * .3, until: S.day + 84, why: `The peso fell, so supplies cost ${Math.round(by * 30)}% more` }); S.events.push({ type: 'peso', by }); }
+      if (S.ch > 2 && this.rnd() < .011 && S.day - (S.lastFall || -999) > 200) { S.lastFall = S.day; const by = .18 + this.rnd() * .14; for (const k in F) F[k] = Math.min(1.9, F[k] * (1 + by)); this.shock('fuel', by * .9, 'The peso fell', true); this.shock('goods', by * .6, 'The peso fell', true); S.events.push({ type: 'peso', by }); }
     },
     // ---- called by the simulation -----------------------------------------------------------------------
     ownerMorning() { const S = this.S; this.slumpMorning(); this.shieldMorning(); this.bigMorning(); this.saleMorning(); if (S.float && S.day >= S.float.day && !S.events.some(e => e.type === 'ipo')) S.events.push({ type: 'ipo' }); if (this.dow(S.day) === 0) { this.fxWeek(); this.stockWeek(); if (S.shops.length > 2) { const say = S.riskSaid = S.riskSaid || {}, r = this.risks().find(r => r.lv > 1 && S.day - (say[r.id] || -99) > 70); if (r) { say[r.id] = S.day; this.say(`Danger sign: ${low(r.name)}. See Company, Risk.`, 'bad'); } } } },

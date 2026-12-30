@@ -367,6 +367,27 @@
   const FIESTA = { old: [8, 10], pier: [1, 10], up: [9, 17], coast: [4, 17], city: [10, 3] }; // month, first of three days
   const date = day => { const n = Math.floor((day - 1) / 28); return { m: (5 + n) % 12, d: (day - 1) % 28 + 1, y: 1 + Math.floor((5 + n) / 12) }; };
 
+  // Prices everyone pays. They go up and down by themselves, and 1 is normal.
+  const MARKETS = {
+    food: { name: 'Ingredients', info: 'Rice, oil, sugar, meat and fish' },
+    goods: { name: 'Shop goods', info: 'Everything that comes in a box: soap, noodles, screens, medicine' },
+    fuel: { name: 'Gasoline', info: 'Deliveries, vans, boats and trucks. It also pulls the other prices along' },
+    power: { name: 'Electricity', info: 'Aircon, freezers, washing machines and computers' },
+    build: { name: 'Building materials', info: 'Cement, steel and wood, for every new place you build' },
+  };
+  // How much of its supplies each kind of business spends on each of them. The rest does not move.
+  const USES = {
+    food: { food: .75, power: .08, fuel: .05 }, goods: { goods: .85, fuel: .08 }, hands: { goods: .5, power: .25 }, wheels: { fuel: .65, goods: .15 }, rooms: { power: .35, goods: .25, food: .15 }, clients: { power: .45, goods: .1 }, members: { goods: .4, power: .35 }, making: { goods: .5, power: .25 },
+    stand: { food: .6, power: .2 }, laundry: { power: .5, goods: .3, fuel: .1 }, phonefix: { goods: .85 }, ice: { power: .7, fuel: .1 }, eggs: { food: .7, fuel: .1 }, servers: { power: .8 }, builder: { build: .7, fuel: .1 }, hardware: { build: .6, goods: .25, fuel: .08 }, clinic: { goods: .6, power: .2 },
+  };
+  // What moves a price: which one, by how much, why, and in which months (0 is January).
+  const NEWS = [
+    { k: 'fuel', by: .36, why: 'War far away, and fewer oil ships' }, { k: 'fuel', by: .24, why: 'Oil producers pump less' }, { k: 'fuel', by: -.27, why: 'Too much oil on the world market' },
+    { k: 'food', by: .3, why: 'A bad harvest', months: [5, 6, 7, 8, 9] }, { k: 'food', by: .22, why: 'Pig disease on the farms' }, { k: 'food', by: -.23, why: 'A very good harvest', months: [9, 10, 11, 0, 1, 2] }, { k: 'food', by: -.18, why: 'Cheap rice from abroad' },
+    { k: 'goods', by: .22, why: 'Ships are stuck at the port' }, { k: 'goods', by: -.2, why: 'A new factory makes it cheaper' }, { k: 'goods', by: .18, why: 'Factories abroad closed for repairs' },
+    { k: 'power', by: .3, why: 'Two power plants are down', months: [1, 2, 3, 4, 5] }, { k: 'power', by: .2, why: 'Coal got dearer' }, { k: 'power', by: -.22, why: 'New solar fields' },
+    { k: 'build', by: .26, why: 'The government builds roads everywhere' }, { k: 'build', by: -.2, why: 'Few people are building' },
+  ];
   // Hard times: how much of its trade each kind of business keeps. Cheap food and basics suffer least.
   const SLUMP = { food: .88, goods: .93, hands: .84, wheels: .82, rooms: .6, clients: .66, members: .7, making: .74 };
   // Customers who buy a lot, and pay later.
@@ -406,6 +427,6 @@
     { id: 'house', name: 'A second floor', cost: 1200000, rest: 6, daily: 1, info: 'Your parents move in. It is loud, and you feel better.' },
   ];
   const isPayday = day => { const d = date(day).d; return d === 14 || d === 28; };
-  const D = { SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  const D = { MARKETS, USES, NEWS, SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
   if (typeof module !== 'undefined') module.exports = D; else root.DATA = D;
 })(this);

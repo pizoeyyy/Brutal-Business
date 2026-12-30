@@ -51,10 +51,10 @@
     vanned() { // the shops your vans reach: the ones that cost most to supply
       const S = this.S; if (!S.vans) return []; return S.shops.filter(s => D.HAUL[this.dist(s.id)]).sort((a, b) => this.haulWorth(b) - this.haulWorth(a)).slice(0, S.vans * D.VAN.shops).map(s => s.id);
     },
-    haulWorth(s) { return D.TYPES[s.type].cost * D.TYPES[s.type].demand * D.HAUL[this.dist(s.id)]; }, // extra paid for deliveries on an ordinary day
-    haul(s) { const k = D.HAUL[this.dist(s.id)]; return !k || this.perk('trucks') || this.S.vans && this.vanned().includes(s.id) ? 0 : k; },
+    haulWorth(s) { return D.TYPES[s.type].cost * D.TYPES[s.type].demand * D.HAUL[this.dist(s.id)] * this.fuel(); }, // extra paid for deliveries on an ordinary day
+    haul(s) { const k = D.HAUL[this.dist(s.id)]; return !k || this.perk('trucks') || this.S.vans && this.vanned().includes(s.id) ? 0 : k * this.fuel(); },
     haulBill() { return this.S.shops.reduce((a, s) => a + (this.haul(s) ? this.haulWorth(s) : 0), 0); },
-    vanSaves() { return this.S.shops.filter(s => this.haul(s)).map(s => this.haulWorth(s)).sort((a, b) => b - a).slice(0, D.VAN.shops).reduce((a, b) => a + b, 0) - D.VAN.day; }, // what one more van would save a day
+    vanSaves() { return this.S.shops.filter(s => this.haul(s)).map(s => this.haulWorth(s)).sort((a, b) => b - a).slice(0, D.VAN.shops).reduce((a, b) => a + b, 0) - this.vanDay(); }, // what one more van would save a day
     buyVan() { const S = this.S; if (S.cash < D.VAN.cost) return false; this.book('build', -D.VAN.cost); S.vans = (S.vans || 0) + 1; return true; },
     sellVan() { const S = this.S; if (!S.vans) return false; this.S.cash += D.VAN.cost * .5; this.note('build', D.VAN.cost * .5); S.vans--; return true; },
     lateTruck(s) { const p = (this.haul(s) ? .035 : 0) + this.supOf(s).late; if (!p || this.rnd() > p) return 1; this.S.lates = (this.S.lates || 0) + 1; this.say(`The delivery to the ${nameOf(s)} came late. Half the morning was lost.`, 'bad'); return .6; },
