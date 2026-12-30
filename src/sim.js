@@ -118,7 +118,7 @@
       let a = this.planFor(S.day);
       if (!this.valid(a, S.day)) { this.say('That plan was no longer possible, so you went to your first shop.'); a = { k: 'shop', id: 'stand' }; }
       if (S.sick > 0) a = { k: 'rest', sick: true };
-      S.act = a;
+      S.did = (this.actions(S.day).find(b => b.k === a.k && b.id === a.id && b.st === a.st) || {}).label || ''; S.act = a;
       S.wasOpen = S.shops.length; for (const s of S.shops) this.openShop(s, loaded); this.ribbon(); this.guestToday();
     }
     morning() {
@@ -323,12 +323,12 @@
     // ---- the calendar ------------------------------------------------------
     known(day) { return day - this.S.day < 7; } // the weather report covers one week
     busyOn(day) { // what anybody could know in advance about that day, against a normal one: weekday, paydays, fiestas, weather. 1 = normal
-      let n = 0, all = 0; for (const s of this.S.shops) { const t = D.TYPES[s.type], w = t.demand * t.price, wd = this.dow(day); all += w; if (this.idle(s, day) || this.works(s, day) && s.work.shut) continue;
-        let k = wd > 4 && t.wk ? t.wk : wd === 5 ? 1.12 : 1; if (this.payday(day)) k *= 1.18; if (this.fiesta(this.dist(s.id), day)) k *= 1.6; if (this.known(day)) k *= t.wx[this.forecast(day)] || 1; n += w * k; }
+      let n = 0, all = 0; for (const s of this.S.shops) { const t = D.TYPES[s.type], w = t.demand * t.price; all += w; if (this.idle(s, day) || this.works(s, day) && s.work.shut) continue;
+        n += w * this.busyK(s, day); }
       return all ? n / all : 1;
     }
     mayGo(x, day) { // could this meeting or errand be on that day, also if it is planned for another one
-      if (day <= this.S.day) return false; if (x.k === 'fest') return this.mayFest(x.id, x.f, day); const d = this.S.deals[x.id]; if (x.k === 'meet') return !!d && d.state === 'open' && !d.ready && day >= d.next && day <= d.until; if (x.k === 'step') return !!d && ['signed', 'running'].includes(d.state) && !d.steps[x.st]; const e = this.S.errands.find(e => e.id === x.id); return !!e && day >= e.from && day <= e.until;
+      if (day <= this.S.day) return false; if (x.k === 'work') return this.mayWork(x.id, x.g, day); if (x.k === 'fest') return this.mayFest(x.id, x.f, day); const d = this.S.deals[x.id]; if (x.k === 'meet') return !!d && d.state === 'open' && !d.ready && day >= d.next && day <= d.until; if (x.k === 'step') return !!d && ['signed', 'running'].includes(d.state) && !d.steps[x.st]; const e = this.S.errands.find(e => e.id === x.id); return !!e && day >= e.from && day <= e.until;
     }
     putOn(x, day) { // plan it, or move it there
       if (!this.mayGo(x, day)) return false; const was = this.planned(x.k, x.id, day, x.st); if (was) delete this.S.plan[was]; return this.assign(day, x);
@@ -508,11 +508,11 @@
           this.reviews(s, r);
           if (s.missing.permit && this.rnd() < .13) { s.closed = S.day + 3; this.book('fines', -3000); this.say('City hall shut the ' + t.name.toLowerCase() + ' for 2 days and fined you ₱3,000.', 'bad'); }
         }
-        else if (this.works(s, S.day)) for (const p of crew) { this.earn(p); costs += p.wage; } // people are still paid while the builders are in
+        else if (this.works(s, S.day) && !this.idle(s, S.day)) for (const p of crew) { this.earn(p); costs += p.wage; } // people are still paid while the builders are in
         if (s.asking && r.owner && r.sold > 4) { delete s.asking; this.learn(s, 'ask'); this.say('Customers told you what they think of your price. See Research in your shop.', 'good'); S.events.push({ type: 'found', id: s.id, k: 'ask' }); }
         if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; { const m = `${t.payer} finally paid ₱${Math.round(s.owed).toLocaleString('en-US')}.`; if (S.guide && s.owed > 2000 && (S.paidIn = (S.paidIn || 0) + 1) < 3) S.events.push({ type: 'note', t: m, x: `Two weeks of work at the ${t.name.toLowerCase()}, all at once. You bought the supplies and paid the people long before this.`, cheer: true }); else this.say(m, 'good'); } s.owed = 0; s.payDay = S.day + s.creditDays; }
         const profit = r.rev - (r.costs || 0) - costs - r.short - (r.refund || 0); s.weekProfit += profit;
-        s.hist.push({ day: S.day, price: r.price || s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, want: (r.units || 0) + r.lost, units: r.units || 0, left: t.stock ? r.stock : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, by: r.by ? Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0] : '', rep: Math.round(s.rep), who: crew.map(p => p.name), sup: Math.round(r.costs || 0), rent: this.rentOf(s), wage: r.open ? crew.reduce((a, p) => a + p.wage, 0) : 0, refund: r.refund || 0, hi: r.hi || 0 }); if (s.hist.length > 60) s.hist.shift();
+        s.hist.push({ day: S.day, price: r.price || s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, want: (r.units || 0) + r.lost, units: r.units || 0, left: t.stock ? r.stock : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, by: r.by ? Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0] : '', rep: Math.round(s.rep), who: crew.map(p => p.name), sup: Math.round(r.costs || 0), rent: this.rentOf(s), wage: r.open ? crew.reduce((a, p) => a + p.wage, 0) : 0, refund: r.refund || 0, hi: r.hi || 0, off: r.open ? '' : this.idle(s, S.day) ? 'idle' : this.works(s, S.day) ? 'works' : 'nobody' }); if (s.hist.length > 60) s.hist.shift();
         { const c = this.wear(s, r) + this.nightCosts(s, r), h = s.hist[s.hist.length - 1]; h.profit -= c; s.weekProfit -= c; this.promoNight(s, r, h); }
         if (this.dow(S.day) === 6) { if (s.share && s.weekProfit > 0) { const c = Math.round(s.weekProfit * this.shareOf(s)); this.book('share', -c); s.lastShare = c; } s.lastWeek = s.weekProfit; s.weekProfit = 0; }
       }
@@ -690,12 +690,8 @@
       S.shops.push(s); d.state = 'running'; this.applyWays(s); this.openShop(s); this.T.shops[id].open = false; this.T.shops[id].arr = []; this.planOpening(s); this.T.shops[id].why = 'Opens soon'; return true;
     }
     fixFit(id) { const s = this.shop(id), c = Math.round(D.DEALS[id].cost * .12); if (!s.missing.fitout || this.S.cash < c) return false; this.book('build', -c); delete s.missing.fitout; return true; }
-    upgrade(id, kind, open) { const s = this.shop(id), c = s && D.FIX[kind] && D.gearCost(s.type, kind); if (!c || s.gear[kind] || s.work && D.FIX[kind].days || this.S.cash < c) return false; this.book('build', -c); if (s.work) { s.gear[kind] = this.S.day; return true; } /* a sign needs no builders */ s.work = { kind, days: D.workDays(s.type, kind, open), shut: !open, from: this.S.day + 1 }; return true; }
+    upgrade(id, kind, open, from) { const s = this.shop(id), c = s && D.FIX[kind] && D.gearCost(s.type, kind); if (!c || s.gear[kind] || s.work && D.FIX[kind].days || this.S.cash < c || from && D.FIX[kind].days && !this.mayWork(id, kind, from)) return false; this.book('build', -c); if (s.work) { s.gear[kind] = this.S.day; return true; } /* a sign needs no builders */ s.work = { kind, days: D.workDays(s.type, kind, open), shut: !open, from: D.FIX[kind].days && from || this.S.day + 1 }; return true; }
     works(s, day) { const w = s.work; return !!w && w.days > 0 && day >= w.from && day < w.from + w.days; } // are builders in the shop that day?
-    workLoss(s, kind, open) { // about what the works will cost in lost sales
-      const h = s.hist.filter(x => x.open && x.sold).slice(-7); if (!h.length) return 0; const gross = h.reduce((a, x) => a + x.profit, 0) / h.length + this.rentOf(s) + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0);
-      return Math.max(0, gross) * D.workDays(s.type, kind, open) * (open ? .45 : 1);
-    }
     buyRecords() { const r = D.RECORDS[this.S.records + 1]; if (!r || this.S.cash < r.cost) return false; this.book('other', -r.cost); this.S.records++; return true; }
 
     // ---- loans ----------------------------------------------------------
@@ -745,5 +741,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

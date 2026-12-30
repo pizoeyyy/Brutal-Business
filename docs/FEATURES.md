@@ -218,3 +218,18 @@ flowchart LR
 | 132 | Senior | People, Chart, Promote | The first step up, also in a single shop. New people beside them learn a third faster. People who were there longer notice when somebody else is chosen |
 | 133 | Raises and bonuses | People, Chart, Pay | What this work usually earns in town, three raises, a day or a week of extra pay, or a day for the whole team. Office people get them too, and now get offers from others. None of it makes a thief honest |
 | 134 | Move somebody back | People, Chart, Promote | Takes the job and its extra pay away. They may leave |
+
+## Added in version 11
+
+The evening was too busy. The report is now one page, without the Why, Money and Shops pages from version 9 and 10. Rows above that name those pages mean the places listed here.
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 135 | Where you were, where you will be | Evening, Reports and Where I'll be | Two boxes at the top. Tap the second one to choose tomorrow |
+| 136 | Every business on its own line | Evening Reports | Today's profit, the last seven days, who ran it, and Failing, Bad day, Closed, New or Doing well. The worst comes first. Tap a line for its reasons and every number |
+| 137 | Failing | Evening Reports | At least three days on record, a loss over the last seven days and over the last three. One bad day is not failing |
+| 138 | Do this first | Evening Reports | One problem and one button, not a list |
+| 139 | Not from a business | Evening Reports | Your own food and home, bets, office and loans, apart from the shops |
+| 140 | Who is where tomorrow | Where I'll be | After you choose, every shop shows who runs it, or that it is closed |
+| 141 | Closed days | Calendar, Closed days | Three weeks ahead for every shop: open, no customers, nobody there, or builders, and why |
+| 142 | Choose when the builders come | Shop, Things | Up to three weeks ahead. The calendar shows closed, quiet and busy days for that shop, what a start day costs in sales, and the cheapest one. You can move it for free until they start |
