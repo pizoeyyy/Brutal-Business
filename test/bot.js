@@ -62,6 +62,7 @@ let style0; const STY = {
     if (S.big && !S.big.stop && S.big.late > 1) g.stopBig();
     if (style0.list && g.listNeeds().every(x => x[1])) g.prepare(); if (style0.exit && S.day >= style0.exit) g.seekBuyer();
     if (style0.debt) { const o = g.firmOffer('firm'); if (o) g.borrowFirm('firm', o[1]); }
+    for (const x of g.tired(25)) if (S.cash > x.c * 2 + 1500 && (x.at > 0 || S.cash > x.c * 3)) g.again(x.s.id, x.k); for (const q of (S.req || []).slice()) if (q.kind === 'again' ? S.cash > q.cost * 2 + 1500 : S.cash > q.cost * 4 + keep) g.approve(q.n);
     if (S.day > 12 && !S.careAll) g.setCare('all', true); if (g.vanSaves() * 120 > D.VAN.cost && S.cash > D.VAN.cost * 3 + keep) g.buyVan();
     if (S.cash < 0) g.dumpLand();
     if (S.ch) for (const s of S.shops) { const ds = g.dist(s.id); if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).filter(p => p.days > 45 && !p.quit  && S.shops.filter(q => g.dist(q.id) === ds).length > 2).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.promote(c.id); } }

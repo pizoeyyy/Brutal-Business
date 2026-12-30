@@ -109,7 +109,7 @@
     pickUp(s) { return Math.max(40, Math.round(this.takings(s) * .006 * this.dirt(s))); },
     nightCosts(s, r) { // things that cost money every day, per shop
       const S = this.S, t = D.TYPES[s.type]; let c = 0;
-      if (t.stock) s.left = s.gear.keep && r.open ? Math.floor(r.stock * .66) : 0;
+      if (t.stock) s.left = r.open ? Math.floor(r.stock * .66 * this.works1(s, 'keep')) : 0;
       if (t.style === 'goods' && r.open && S.day > 20) { const x = Math.round(r.rev * .012 * (s.cam ? .45 : 1) * (this.guarded(s) ? .5 : 1)); if (x) { this.book('stolen', -x); S.lifted = (S.lifted || 0) + x; c += x; } }
       if (s.guard || (s.watch || 0) > S.day) { const g = this.guardCost(s); if (g) { this.book('guard', -g); c += g; } }
       if (S.rub === 1 && !this.perk('waste')) { const x = this.pickUp(s); this.book('waste', -x); c += x; }

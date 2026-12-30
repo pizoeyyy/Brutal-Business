@@ -185,3 +185,11 @@ flowchart LR
 | 104 | Your shop is ready | Card, Evening | When the building work ends, a card asks you to open it. No new callers while you are building your second shop |
 | 105 | Money is hard | Everywhere | Thinner profit, higher rent and living costs. Doing nothing earns almost nothing at the stand and the cart, and several bad days in a row chase customers away |
 | 106 | How long your money lasts | Evening | When you are losing money, the evening says how much a day and on which day it is gone |
+| 107 | Overcharging does not pay | Shops, Price | Above a fair price people walk away fast. A shop that decides by itself earns less than one you think about |
+| 108 | Evening tabs | Evening | Reports, Where I'll be, Business, Contacts. Tomorrow's weather and Start stay in view at the bottom of each one |
+| 109 | Less scrolling | All pages | People, Money, Deals, More, Company and Shops have tabs on top, and lists that open one row at a time |
+| 110 | Things wear out | Evening Business, Shops Things | Every item has a condition. Worn helps half, broken does nothing, and a mark shows on the map. Buying again costs 30 to 45% of the new price. Regular maintenance makes things last longer |
+| 111 | Approve instead of buying | Evening Businesses, Company Upkeep | With a store manager, operations manager or buyer, they ask and you approve or refuse. Some dishonest people ask too much and keep the rest |
+| 112 | Meeting someone | Map, cards | The person waits for you in town, then a small scene: you walk up, wave and talk. A signed deal ends with a handshake |
+| 113 | Calendar | Contacts, Deals, Where I'll be | Four weeks with weather for seven days, busy and quiet days, your plans, and who can run the shop while you are away. Move or cancel a meeting there |
+| 114 | Your tools stay | Going broke | The sign and what keeps your goods are not sold any more, so you can climb back |

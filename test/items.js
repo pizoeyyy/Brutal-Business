@@ -1,0 +1,31 @@
+// Checks that things wear out, that you buy them again, and who asks whom: node test/items.js
+const Sim = require('../src/sim.js'), D = require('../src/data.js'), assert = require('assert');
+const make = (seed, days) => { const g = new Sim(null, seed || 4); g.begin('stand'); g.beginSmall(); g.skipGuide(); g.S.cash = 1e5; g.S.stop = 'day'; Object.assign(g.S.shops[0].gear, { keep: 1, fast: 1, nice: 1 }); if (days) run(g, days); return g; };
+const run = (g, n, each) => { const S = g.S, to = S.day + n; let i = 0; while (S.day < to || !S.evening) { if (++i > 3e5) throw new Error('stuck'); if (S.events.length) { S.events.shift(); continue; } if (S.evening) { if (each) each(); g.S.plan = {}; S.habit = { k: 'shop', id: 'stand' }; S.health = 90; g.goOn(); } g.tick(.05); } };
+const T = {
+  'things wear down with use, a warning comes once, and in the end they break'() {
+    const g = make(3), s = g.S.shops[0], seen = {}; let last = 100;
+    run(g, 95, () => { const c = g.itemAt(s, 'fast'); assert(c <= last + 1e-9); last = c; seen[g.itemState(s, 'fast')] = 1; }); assert.deepEqual(Object.keys(seen), ['good', 'used', 'worn', 'broken']); assert(g.S.toldItem > 5);
+  },
+  'worn helps half, broken does nothing'() {
+    const g = make(4), s = g.S.shops[0], svc = () => g.svc(s), full = svc(); s.use = { fast: 20 }; const half = svc(); s.use = { fast: 0 }; const none = svc(); delete s.gear.fast; assert.equal(svc(), none); assert(full < half && half < none); assert(Math.abs((full + none) / 2 - half) < .01);
+  },
+  'buying again costs less than new, and nothing is lost by waiting'() {
+    const g = make(4), s = g.S.shops[0]; s.use = { keep: 0 }; const c = g.againCost(s, 'keep'), n = D.gearCost('stand', 'keep'); assert(c < n * .6 && c > n * .3); s.use.keep = 50; assert(g.againCost(s, 'keep') < c * .6); s.use.keep = 95; assert(!g.again('stand', 'keep'), 'not when it is new'); s.use.keep = 10; const was = g.S.cash, k = g.againCost(s, 'keep'); assert(g.again('stand', 'keep')); assert.equal(g.S.cash, was - k); assert.equal(g.itemAt(s, 'keep'), 100); s.use.keep = 0; g.S.cash = 10; assert(!g.again('stand', 'keep'));
+  },
+  'regular maintenance makes things last longer'() { const g = make(4), s = g.S.shops[0], a = g.itemDays(s, 'fast'); s.care = true; assert(g.itemDays(s, 'fast') > a * 1.4); },
+  'alone you decide, with somebody in charge they ask'() {
+    const g = make(4), S = g.S, s = S.shops[0]; s.use = { keep: 10, fast: 0 }; g.requests(); assert.equal(S.req.length, 0); S.office.ops = Object.assign(g.applicant(), { role: 'ops', honest: true }); g.requests(); assert.equal(S.req.length, 2); g.requests(); assert.equal(S.req.length, 2, 'asks once'); assert(S.events.some(e => e.type === 'asks'));
+    const q = S.req[0], c = S.cash; assert(g.approve(q.n)); assert.equal(S.cash, c - q.cost); assert.equal(g.itemAt(s, q.k), 100); const w = S.req[0]; assert(g.refuse(w.n)); g.requests(); assert.equal(S.req.length, 0, 'a no counts for a week'); S.day += 8; g.requests(); assert.equal(S.req.filter(x => x.kind === 'again').length, 1);
+  },
+  'honest people ask the real price, others sometimes more, and keep the rest'() {
+    let fat = 0, n = 0; for (let i = 1; i < 60; i++) for (const honest of [true, false]) { const g = make(i), S = g.S, s = S.shops[0]; s.use = { fast: 0 }; S.office.ops = Object.assign(g.applicant(), { role: 'ops', honest }); g.requests(); const q = S.req[0]; if (honest) assert.equal(q.cost, q.fair); else { n++; if (q.cost > q.fair * 1.2) { fat++; const c = S.cash; g.approve(q.n); assert.equal(S.cash, c - q.cost); assert.equal(S.office.ops.grab, q.cost - q.fair); } } } assert(fat > n * .3 && fat < n * .7, fat + ' of ' + n);
+  },
+  'going broke does not take the tools you work with'() { const g = make(4, 2), S = g.S, s = S.shops[0]; S.ch = 0; s.gear = { seen: 1, keep: 1, fast: 1, nice: 1 }; g.bust(); assert.deepEqual(Object.keys(S.shops[0].gear).sort(), ['keep', 'seen']); },
+  'the calendar: inside the window only, moving never doubles, and no storm is known too early'() {
+    const g = make(4, 2), S = g.S, x = { k: 'meet', id: 'canteen' }; Object.assign(S.deals.canteen, { state: 'open', next: S.day + 2, until: S.day + 8, met: 0 }); assert(!g.putOn(x, S.day + 1)); assert(!g.putOn(x, S.day + 9)); assert(g.putOn(x, S.day + 3)); assert(g.putOn(x, S.day + 5)); assert.equal(Object.values(S.plan).filter(p => p.k === 'meet').length, 1); assert.equal(g.planned('meet', 'canteen'), S.day + 5); assert(g.takeOff(S.day + 5)); assert.equal(g.planned('meet', 'canteen'), 0);
+    const n = Object.keys(S.wx).length; for (let i = 1; i < 28; i++) { assert(g.busyOn(S.day + i) >= 0); g.idle(S.shops[0], S.day + i); g.forecast(S.day + i); } assert(Object.keys(S.wx).length <= Math.max(n, 9), 'looking far ahead decides nothing'); S.wx[S.day + 6] = 'storm'; assert.notEqual(g.forecast(S.day + 6), 'storm'); assert(!g.idle(S.shops[0], S.day + 6));
+  },
+  'an old save opens with everything as new'() { const g = make(4), S = JSON.parse(JSON.stringify(g.S)); delete S.req; for (const s of S.shops) delete s.use; const q = new Sim(S, 5); assert.equal(q.itemAt(q.S.shops[0], 'keep'), 100); run(q, 3); assert(q.itemAt(q.S.shops[0], 'keep') < 100); },
+};
+let bad = 0; for (const k in T) { if (process.argv[2] && !k.includes(process.argv[2])) continue; try { T[k](); console.log('ok   ' + k); } catch (e) { bad++; console.log('FAIL ' + k + '\n     ' + e.stack.split('\n').slice(0, 3).join('\n     ')); } } process.exit(bad ? 1 : 0);

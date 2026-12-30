@@ -42,7 +42,7 @@
     setCare(id, on) { for (const s of this.S.shops) if (id === 'all' || s.id === id) s.care = on; if (id === 'all') this.S.careAll = on; },
     drag(s) { const c = this.cond(s); return { slow: 1 + Math.max(0, 70 - c) / 70 * .35, less: 1 - Math.max(0, 60 - c) / 60 * .25 }; }, // worn shops are slower and put people off
     wear(s, r) { // at closing time
-      const S = this.S, t = D.TYPES[s.type]; s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand)) * (this.how(s).wear || 1); let cost = this.chances(s, r);
+      this.itemsNight(s, r); const S = this.S, t = D.TYPES[s.type]; s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand)) * (this.how(s).wear || 1); let cost = this.chances(s, r);
       if (s.care) { const c = this.careCost(s); cost += c; this.book('repair', -c); s.cond = Math.min(96, s.cond + 1.8); }
       else if (r.open && s.cond < 55 && this.rnd() < (55 - s.cond) / 55 * .08) { const c = Math.round(this.worth0(s) * .8 / 50) * 50; cost += c; this.book('repair', -c); s.cond += 22; S.mods.push({ on: s.id, demand: .45, days: 2, until: S.day + 2, why: 'Something broke' }); this.say(`Something broke at the ${nameOf(s)}. The repair cost ${peso(c)}, and it runs at half speed for two days.`, 'bad'); }
       s.cond = clamp(s.cond, 5, 100); if (s.cond < 68 && !s.care && !S.toldWorn) { S.toldWorn = true; S.events.push({ type: 'worn', id: s.id }); } return cost;
@@ -136,7 +136,7 @@
     operate() { // the operations person spends within a budget
       const S = this.S, p = S.office.ops; if (!p) return;
       if (S.day % 3 === 0) for (const id in S.deals) { const d = S.deals[id]; if (d.state !== 'signed' && d.state !== 'running') continue; const st = Object.keys(D.STEPS).find(k => !d.steps[k] && !this.planned('step', id, 0, k)), s = this.shop(id); if (st) { d.steps[st] = true; if (s) delete s.missing[st]; this.say(`${p.name}: ${low(D.STEPS[st].label)}, done for the ${low(D.TYPES[id].name)}.`, 'good'); break; } }
-      const free = (S.cash - this.payGuess() - 5000) * (S.spend || 0); if (free <= 0) return;
+      const free = (S.cash - this.payGuess() - 5000) * (S.spend || 0); if (free <= 0) return; this.onBudget(free);
       for (const s of S.shops) if (this.stale(s) > 0 && this.versionCost(s) < free) { this.release(s.id); this.say(`${p.name} brought out a new version for the ${nameOf(s)}.`, 'good'); return; }
       for (const s of S.shops) if (!s.polling && this.unsure(s) > .2 && this.surveyCost(s) < free) { this.survey(s); return; }
       const w = []; for (const s of S.shops) if (!s.work && !this.idle(s, S.day + 1)) for (const k in D.FIX) if (!s.gear[k]) w.push([D.gearCost(s.type, k), s, k]);
@@ -195,7 +195,7 @@
       if (win) S.fear = S.day + 150; for (const s of S.shops) s.rep = clamp(s.rep + (win ? 3 : -5), 3, 100); if (!win) Object.values(S.staff).forEach(p => this.warm(p, -.25)); S.case = null; S.events.push({ type: 'verdict', win, got, name: C.name, look: C.look, went: C.went });
     },
     // ---- called by the simulation ------------------------------------------------
-    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.operate(); this.graftMorning(); const S = this.S, r = D.RECORDS[S.records + 1]; if (S.office.accountant && r && S.cash > r.cost * 4 + 5000) { this.buyRecords(); this.say(`${S.office.accountant.name} set up better records: ${low(r.name)}.`, 'good'); } },
+    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.requests(); this.operate(); this.graftMorning(); const S = this.S, r = D.RECORDS[S.records + 1]; if (S.office.accountant && r && S.cash > r.cost * 4 + 5000) { this.buyRecords(); this.say(`${S.office.accountant.name} set up better records: ${low(r.name)}.`, 'good'); } },
   };
   const add = Sim => { for (const k in more) Sim.prototype[k] = more[k]; };
   if (node) module.exports = add; else add(root.Sim);

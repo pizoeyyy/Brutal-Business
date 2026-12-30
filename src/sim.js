@@ -67,7 +67,7 @@
       }
       return S.wx[day];
     }
-    forecast(day) { const w = this.weather(day); if (w === 'storm') return day - this.S.day <= 3 ? w : 'rain'; return day - this.S.day <= 1 ? w : this.S.fc[day]; }
+    forecast(day) { if (!this.known(day)) return 'cloud'; const w = this.weather(day); if (w === 'storm') return day - this.S.day <= 3 ? w : 'rain'; return day - this.S.day <= 1 ? w : this.S.fc[day]; }
     shop(id) { return this.S.shops.find(s => s.id === id); }
     staffOf(shop) { return this.staffOn(shop, this.S.day); }
     book(cat, amt) { // positive = money in
@@ -244,11 +244,11 @@
       const L = this.S.ledger.slice(-7), avg = k => L.reduce((a, l) => a + (l[k] || 0), 0) / (L.length || 1), sales = avg('sales'), sup = -avg('supplies'), lost = -avg('mistakes');
       return Math.max(0, { marketing: (sales - sup) * .1, buyer: sup * .06, accountant: sales * .01 + lost * .25, trainer: (lost - avg('refund')) * .4 }[role] || 0);
     }
-    svc(s) { const t = D.TYPES[s.type], g = s.gear; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (g.fast ? .76 : 1) * (g.big ? .86 : 1) * this.drag(s).slow * (this.how(s).svc || 1); }
+    svc(s) { const t = D.TYPES[s.type]; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (1 - .24 * this.works1(s, 'fast')) * (1 - .14 * this.works1(s, 'big')) * this.drag(s).slow * (this.how(s).svc || 1); }
     served(s, want, crew) { // people come in rushes, so a line grows long before everyone is busy all day
       const v = this.svc(s), cap = LAST_ARRIVAL / (v * 1.05) * crew; if (!cap) return 0; const r = Math.min(.97, want / cap); return Math.min(want, cap * r * (1 - (v < 1 ? .37 : .1) * Math.pow(r, 1.6)));
     }
-    guess(s) { const day = this.S.day + 1, p = this.planFor(day), me = p.k === 'shop' && p.id === s.id; return Math.round(this.served(s, this.demand(s, day, me) / this.deaf(s, day), this.staffOn(s, day).length + (me ? 1 : 0)) * (s.gear.more ? 1.26 : 1.13)); } // what it will make tomorrow
+    guess(s) { const day = this.S.day + 1, p = this.planFor(day), me = p.k === 'shop' && p.id === s.id; return Math.round(this.served(s, this.demand(s, day, me) / this.deaf(s, day), this.staffOn(s, day).length + (me ? 1 : 0)) * (1.13 + .13 * this.works1(s, 'more'))); } // what it will make tomorrow
     handWorth(s) { const H = s.hist.filter(h => h.open).slice(-5), n = H.reduce((a, h) => a + (h.why && h.why.long || 0), 0) / (H.length || 1); return { lost: Math.round(n), gain: Math.round(n * .8 * (s.price - this.unitCost(s)) / 10) * 10, full: s.staff.length >= D.TYPES[s.type].slots }; } // what the line costs you a day
     promise(id) { // a sober guess at a new shop, after its first month
       const t = D.TYPES[id], s = Sim.shop(id, this.S.day, {}); s.rep = 60; s.mk = { fair: 1, e: 1.6 }; let n = 0, k = 0; for (let d = this.S.day + 1; d < this.S.day + 15; d++) if (this.weather(d) !== 'storm') { n += this.demand(s, d, false); k++; }
@@ -284,7 +284,7 @@
       const t = D.TYPES[s.type], S = this.S;
       if (this.idle(s, day)) return 0; const dust = this.works(s, day); if (dust && s.work.shut) return 0;
       const dt = D.date(day), m = dt.m, sea = t.sea || {}, hub = t.food && this.perk('hub'); let wx = t.wx[this.weather(day)]; if (hub && this.weather(day) === 'rain') wx = (wx + 1) / 2;
-      let n = t.demand * wx * (0.5 + s.rep / 100) * this.pull(s, s.price) * (1 + (s.gear.seen ? .1 : 0) + (s.gear.big ? .12 : 0) + (s.gear.nice ? .04 : 0)) * (1 + .1 * this.power('marketing')) * (owner ? 1 : 0.94) * (dust ? .55 : 1);
+      let n = t.demand * wx * (0.5 + s.rep / 100) * this.pull(s, s.price) * (1 + this.works1(s, 'seen') * .1 + this.works1(s, 'big') * .12 + this.works1(s, 'nice') * .04) * (1 + .1 * this.power('marketing')) * (owner ? 1 : 0.94) * (dust ? .55 : 1);
       if (s.missing.lot) n *= 0.68;
       if (t.trend) n *= this.trend(day);
       if (this.dow(day) > 4 && t.wk) n *= t.wk; else if (this.dow(day) === 5) n *= 1.12;
@@ -320,14 +320,28 @@
     trend(day) { const a = day - (this.S.deals.milktea.trend || day); return a < 20 ? 1.75 : a < 95 ? lerp(1.75, 0.8, (a - 20) / 75) : 0.8; }
     payday(day) { const d = D.date(day).d; return d === 14 || d === 15 || d === 28 || d === 1; }
     fiesta(dist, day) { const f = D.FIESTA[dist], x = D.date(day); return x.m === f[0] && x.d >= f[1] && x.d < f[1] + 3; }
+    // ---- the calendar ------------------------------------------------------
+    known(day) { return day - this.S.day < 7; } // the weather report covers one week
+    busyOn(day) { // what anybody could know in advance about that day, against a normal one: weekday, paydays, fiestas, weather. 1 = normal
+      let n = 0, all = 0; for (const s of this.S.shops) { const t = D.TYPES[s.type], w = t.demand * t.price, wd = this.dow(day); all += w; if (this.idle(s, day) || this.works(s, day) && s.work.shut) continue;
+        let k = wd > 4 && t.wk ? t.wk : wd === 5 ? 1.12 : 1; if (this.payday(day)) k *= 1.18; if (this.fiesta(this.dist(s.id), day)) k *= 1.6; if (this.known(day)) k *= t.wx[this.forecast(day)] || 1; n += w * k; }
+      return all ? n / all : 1;
+    }
+    mayGo(x, day) { // could this meeting or errand be on that day, also if it is planned for another one
+      if (day <= this.S.day) return false; const d = this.S.deals[x.id]; if (x.k === 'meet') return !!d && d.state === 'open' && !d.ready && day >= d.next && day <= d.until; if (x.k === 'step') return !!d && ['signed', 'running'].includes(d.state) && !d.steps[x.st]; const e = this.S.errands.find(e => e.id === x.id); return !!e && day >= e.from && day <= e.until;
+    }
+    putOn(x, day) { // plan it, or move it there
+      if (!this.mayGo(x, day)) return false; const was = this.planned(x.k, x.id, day, x.st); if (was) delete this.S.plan[was]; return this.assign(day, x);
+    }
+    takeOff(day) { if (day <= this.S.day || !this.S.plan[day]) return false; delete this.S.plan[day]; return true; }
     idle(s, day) { // why a shop has no customers at all
-      const t = D.TYPES[s.type]; if (this.weather(day) === 'storm') return 'Storm. Everyone is inside.';
+      const t = D.TYPES[s.type]; if (day - this.S.day <= 3 && this.weather(day) === 'storm') return 'Storm. Everyone is inside.'; // nobody knows about a storm earlier
       if (t.weekdays && (D.date(day).m === 3 || D.date(day).m === 4)) return 'School break'; if (t.weekdays && this.dow(day) > 4) return 'No classes today'; return '';
     }
     unitCost(s) {
       const t = D.TYPES[s.type]; let c = t.cost * (s.missing.supply ? 1.32 : 1) * this.basket(s);
       if (t.cool && this.perk('ice')) c *= .85; if (s.id !== 'wholesale' && this.perk('wholesale')) c *= .92;
-      if (s.gear.keep && !t.stock) c *= .92; if (t.tech && s.id !== 'servers' && this.perk('servers')) c *= .75; if (t.food && this.perk('eggs')) c *= .95; c *= (this.how(s).cost || 1) * (1 + this.smallBuyer() * (1 - this.supOf(s).tie / 4)) * this.supOf(s).rate * (1 + this.haul(s)); c *= 1 - .06 * this.power('buyer');
+      if (!t.stock) c *= 1 - .08 * this.works1(s, 'keep'); if (t.tech && s.id !== 'servers' && this.perk('servers')) c *= .75; if (t.food && this.perk('eggs')) c *= .95; c *= (this.how(s).cost || 1) * (1 + this.smallBuyer() * (1 - this.supOf(s).tie / 4)) * this.supOf(s).rate * (1 + this.haul(s)); c *= 1 - .06 * this.power('buyer');
       for (const m of this.S.mods) if ((m.on === 'all' || m.on === s.id) && m.cost) c *= m.cost; return c;
     }
     openShop(s, loaded) {
@@ -344,11 +358,11 @@
       r.arr.sort((a, b) => a - b);
       if (t.stock) {
         let b = s.batch;
-        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books()]; b = Math.round(this.served(s, want / this.deaf(s, S.day), serv.length) * (s.gear.more ? 1.26 : 1.13) * (s.gear.keep ? 1.05 : 1) * (1 + (this.rnd() * 2 - 1) * err)); s.batch = b; }
+        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books()]; b = Math.round(this.served(s, want / this.deaf(s, S.day), serv.length) * (1.13 + .13 * this.works1(s, 'more')) * (1 + .05 * this.works1(s, 'keep')) * (1 + (this.rnd() * 2 - 1) * err)); s.batch = b; }
         const c = this.unitCost(s);
         if (S.cash < b * c) b = Math.max(Math.round(want * 0.75), Math.floor(Math.max(0, S.cash) / c));
         if (s.missing.supply && this.rnd() < 0.2) { b = Math.round(b * 0.55); this.say(t.name + ': the delivery came up short.', 'bad'); }
-        const old = s.gear.keep ? Math.min(b, s.left || 0) : 0; r.stock = r.made = b; r.old = old; this.buy((b - old) * c); r.costs = (b - old) * c;
+        const old = Math.min(b, s.left || 0); r.stock = r.made = b; r.old = old; this.buy((b - old) * c); r.costs = (b - old) * c;
       } else { r.stock = r.made = 1e9; r.costs = 0; }
       // seconds per customer so one able person can just keep up with an ordinary day
       r.price = s.price; // the price tag stays for the whole day: people came for this one
@@ -403,7 +417,7 @@
         const w = T.walkers[i]; w.age += dt;
         if (w.st === 'go') {
           const r = T.shops[w.shop];
-          if (this.follow(w, this.field(w.shop), dt) <= 1) { if (r.queue.length > (this.shop(w.shop).gear.nice ? 9 : 7)) { this.leave(w, 'long'); } else { w.st = 'q'; w.wait = 0; r.queue.push(w); } }
+          if (this.follow(w, this.field(w.shop), dt) <= 1) { if (r.queue.length > (this.works1(this.shop(w.shop), 'nice') ? 9 : 7)) { this.leave(w, 'long'); } else { w.st = 'q'; w.wait = 0; r.queue.push(w); } }
         } else if (w.st === 'out') { w.life -= dt; this.follow(w, this.field(w.shop), dt, true); if (w.life <= 0) T.walkers.splice(i, 1); }
       }
       if (S.t >= DAY) this.endDay();
@@ -424,7 +438,7 @@
       }
       const n = r.serv.length;
       r.queue.forEach((w, i) => { const p = this.slot(s.id, i + n - r.serv.filter(v => !v.cur).length); w.wait += dt; w.sp = 3; this.move(w, p[0], p[1], dt); });
-      for (let i = r.queue.length - 1; i >= 0; i--) if (r.queue[i].wait > (s.gear.nice ? 12.5 : 9.5)) this.leave(r.queue.splice(i, 1)[0], 'long');
+      for (let i = r.queue.length - 1; i >= 0; i--) if (r.queue[i].wait > 9.5 + 3 * this.works1(s, 'nice')) this.leave(r.queue.splice(i, 1)[0], 'long');
       r.serv.forEach((v, i) => {
         if (v.cur) {
           const p = this.slot(s.id, i); this.move(v.cur, p[0], p[1], dt); v.busy -= dt;
@@ -438,8 +452,8 @@
       const S = this.S, t = D.TYPES[s.type], w = v.cur;
       if (r.stock <= 0) { r.soldout = true; this.leave(w, 'soldout'); return; }
       const own = v.who === 'owner', p = own ? null : S.staff[v.who];
-      const tag = r.price || s.price, price = r.sale || tag; let amt = Math.round(price * (this.rnd() < (own ? .12 : Math.max(0, p.skill - .45) * .32) + (s.gear.more ? .14 : 0) ? 2 : 1)), sat = 0.8 + (own ? .12 : (p.skill - .5) * .3);
-      sat -= clamp((w.wait - 2.5) * .06, 0, .4); sat -= clamp((tag / this.fair(s) - 1.1) * 1.1, 0, .5); if (s.missing.fitout) sat -= .22; if (s.gear.nice) sat += .06; sat += (this.how(s).sat || 0) - this.smell(s);
+      const tag = r.price || s.price, price = r.sale || tag; let amt = Math.round(price * (this.rnd() < (own ? .12 : Math.max(0, p.skill - .45) * .32) + this.works1(s, 'more') * .14 ? 2 : 1)), sat = 0.8 + (own ? .12 : (p.skill - .5) * .3);
+      sat -= clamp((w.wait - 2.5) * .06, 0, .4); sat -= clamp((tag / this.fair(s) - 1.1) * 1.1, 0, .5); if (s.missing.fitout) sat -= .22; sat += this.works1(s, 'nice') * .06; sat += (this.how(s).sat || 0) - this.smell(s);
       { const n = Math.round(amt / price); r.stock -= Math.min(r.stock, n); r.units = (r.units || 0) + (r.sale ? 0 : n); } r.sold++;
       let bad = 0;
       if (p) { bad = .004 + .17 * Math.pow(1 - p.trained, 1.3) * (1.25 - p.skill * .5); if (this.mentor(s, r, p)) bad *= .12; else if (S.office.trainer) bad *= .5; } else if (S.health < 25) bad = .02; bad *= this.how(s).bad || 1;
@@ -464,7 +478,7 @@
       if (a.k === 'meet') {
         const d = S.deals[a.id], def = D.DEALS[a.id]; if (d.state !== 'open') return;
         d.met++; d.known = d.met;
-        if (d.met >= def.meets) S.events.push({ type: 'terms', id: a.id });
+        if (d.met >= def.meets) S.events.push({ type: 'terms', id: a.id, scene: true });
         else { d.next = S.day + 2; d.until = S.day + 9; S.events.push({ type: 'met', id: a.id, fact: def.facts[d.met - 1], left: def.meets - d.met }); }
       }
       if (a.k === 'step') {
@@ -719,7 +733,8 @@
       S.events = [{ type: 'bust', only: S.shops.length < 2, sales: sum.sales || 0, why, thieves }];
       for (const s of S.shops) if (s.id !== 'stand') { S.deals[s.id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[s.id].trend }; }
       for (const id in S.deals) if (S.deals[id].state === 'signed') S.deals[id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[id].trend };
-      const st = this.shop('stand'); S.shops = [st]; const keep = {}; st.staff.forEach(i => keep[i] = S.staff[i]); S.staff = keep; st.level = 0; st.gear = {}; S.office = {}; S.smallFrom = S.day;
+      const st = this.shop('stand'); S.shops = [st]; const keep = {}; st.staff.forEach(i => keep[i] = S.staff[i]); S.staff = keep; { // the court may not take the tools you work with: the sign and what keeps your goods stay
+        const g = {}; for (const k of ['seen', 'keep']) if (st.gear[k]) g[k] = st.gear[k]; st.gear = g; delete st.work; } st.level = 0; S.office = {}; S.smallFrom = S.day;
       S.loans = S.loans.filter(l => l.kind === 'family'); S.tab = null; S.cash = 3000; this.payees().forEach(p => { p.due = 0; p.shifts = 0; }); S.broke = 0; S.plan = {}; S.busts = (S.busts || 0) + 1;
       this.endOutside(); this.T.shops = { stand: this.T.shops.stand }; S.mods = []; S.errands = []; S.managers = {}; S.case = null; for (const p of Object.values(S.staff)) delete p.head;
     }
@@ -730,5 +745,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

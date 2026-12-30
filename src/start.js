@@ -44,10 +44,10 @@
     // ---- the lesson of the day: one sentence, the biggest thing first ---------------------
     lesson(s = this.shop('stand')) {
       const S = this.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
-      const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = s.gear.keep ? Math.round(left * .34) : left, long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
+      const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = Math.round(left * (1 - .66 * this.works1(s, 'keep'))), long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
       const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > Math.max(15, h.want * .25) ? 2 : 3), away = Math.max(out, h.lost || 0); let text;
       if (t.stock && out > left && off >= .08) text = `You ran out. ${away} people went home without one, about ${peso(away * s.price)} you could have sold.`;
-      else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
+      else if (t.stock && off >= .08) text = this.works1(s, 'keep') === 1 ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
       else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
       else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
       else text = t.stock ? out > 5 ? `Almost exactly right. Only ${out} people went home without one.` : 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
