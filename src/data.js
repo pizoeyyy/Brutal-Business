@@ -38,6 +38,11 @@
     wholesale:  { dist: 'pier', x: 21,   y: 31.5, w: 5,   d: 5,   face: 'x' },
     eggs:       { dist: 'pier', x: 21.8, y: 17,   w: 4.2, d: 4,   face: 'x' },
     trucks:     { dist: 'pier', x: 36.4, y: 7.5,  w: 4.8, d: 4.5, face: 'y' },
+    waste:      { dist: 'pier', x: 21.5, y: 2,   w: 4.5, d: 5,   face: 'x' },
+    fastfood:   { dist: 'up', x: 21.5, y: 1.5,  w: 4.5, d: 4.5, face: 'x' },
+    agency:     { dist: 'up', x: 21.5, y: 16.6, w: 4.5, d: 4.5, face: 'x' },
+    solar:      { dist: 'coast', x: 35.5, y: 21, w: 6,   d: 5,   face: 'y' },
+    power:      { dist: 'city', x: 1.2, y: 21,  w: 5.8, d: 5,   face: 'y' },
     coffee:     { dist: 'up', x: 20.5, y: 22.5, w: 3.5, d: 3.5, face: 'y' },
     salon:      { dist: 'up', x: 8.5,  y: 31,   w: 3.5, d: 3.5, face: 'x' },
     print:      { dist: 'up', x: 31,   y: 8.5,  w: 4,   d: 3.5, face: 'y' },
@@ -72,16 +77,21 @@
     market:  { dist: 'pier', x: 32, y: 16.2, w: 8, d: 4, name: 'Public market' },
     cora:    { dist: 'pier', x: 4, y: 6.5, w: 3.4, d: 3.4, name: 'Manang Cora', wall: '#ffd1c2', roof: '#d9583f' },
     tonyo:   { dist: 'pier', x: 32.5, y: 6, w: 3.4, d: 3.4, name: 'Mang Tonyo', wall: '#cfe3ff', roof: '#2f8f83' },
-    ising:   { dist: 'pier', x: 4, y: 23, w: 3.2, d: 3.2, name: 'Aling Ising', wall: '#ffeeb0', roof: '#b0567d' },
+    ising:   { dist: 'pier', x: 4, y: 22.6, w: 3.2, d: 3.2, name: 'Aling Ising', wall: '#ffeeb0', roof: '#b0567d' },
     chua:    { dist: 'pier', x: 8, y: 31, w: 3.6, d: 3.6, name: 'Mr. Chua', wall: '#e6dcff', roof: '#4b63b8' },
     vic:     { dist: 'pier', x: 16.5, y: 36, w: 3.4, d: 3.4, name: 'Vic', wall: '#d6f0e2', roof: '#c9793a' },
     rey:     { dist: 'pier', x: 3.6, y: 36, w: 3.6, d: 3.6, name: 'Boss Rey', wall: '#ffe9b0', roof: '#3b4568' },
     nene:    { dist: 'pier', x: 3.2, y: 16.8, w: 3.2, d: 3.2, name: 'Aling Nene', wall: '#fff3d6', roof: '#c9793a' },
+    sion:    { dist: 'pier', x: 16.4, y: 2.4, w: 3.4, d: 3.4, name: 'Nanay Sion', wall: '#d6f0e2', roof: '#5b8a3c' },
+    bing:    { dist: 'up', x: 16.6, y: 2, w: 3.4, d: 3.4, name: 'Bing', tall: 96, wall: '#ffe9d6', roof: '#e8343f' },
+    cruz:    { dist: 'up', x: 3, y: 30.6, w: 3.4, d: 3.4, name: 'Major Cruz', tall: 84, wall: '#e3e8f7', roof: '#3b4568' },
+    lani:    { dist: 'coast', x: 36.6, y: 30.4, w: 3.4, d: 3.4, name: 'Engr. Lani', wall: '#fff3d6', roof: '#2f6fd6' },
+    cely:    { dist: 'city', x: 37.4, y: 31, w: 3.6, d: 3.6, name: 'Madam Cely', tall: 150, wall: '#fff9ec', roof: '#8c4bb0' },
     marco:   { dist: 'up', x: 4, y: 35.5, w: 3.6, d: 3.6, name: 'Coach Marco', tall: 96, wall: '#ffd9b8', roof: '#2b2440' },
     mila:    { dist: 'up', x: 2.6, y: 16.6, w: 3.2, d: 3.2, name: 'Mila', tall: 88, wall: '#e6dcff', roof: '#8c4bb0' },
     ramon:   { dist: 'coast', x: 3.4, y: 36, w: 3.6, d: 3.6, name: 'Engr. Ramon', wall: '#ffe9b0', roof: '#c98a10' },
     luz:     { dist: 'city', x: 3.4, y: 36, w: 3.6, d: 3.6, name: 'Dr. Luz', tall: 124, wall: '#ffffff', roof: '#24945a' },
-    mall:    { dist: 'up', x: 31.5, y: 15.9, w: 9, d: 4.4, name: 'The mall' },
+    mall:    { dist: 'up', x: 31.5, y: 16, w: 9, d: 4.4, name: 'The mall' },
     iris:    { dist: 'up', x: 16.5, y: 16.6, w: 3.3, d: 3.3, name: 'Iris', tall: 118, wall: '#ffe9d6', roof: '#c44a72' },
     jojo:    { dist: 'up', x: 4, y: 6, w: 3.6, d: 3.6, name: 'Jojo', tall: 104, wall: '#fbe3ff', roof: '#8c4bb0' },
     mel:     { dist: 'up', x: 37.5, y: 6.5, w: 3.4, d: 3.4, name: 'Mel', tall: 90, wall: '#d5e8ff', roof: '#2f6fd6' },
@@ -89,7 +99,7 @@
     kim:     { dist: 'up', x: 17, y: 33, w: 3.6, d: 3.6, name: 'Kim', tall: 140, wall: '#e3e8f7', roof: '#3b4568' },
     light:   { dist: 'coast', x: 36.5, y: 36.5, w: 2.6, d: 2.6, name: 'Lighthouse' },
     pilar:   { dist: 'coast', x: 4, y: 6, w: 3.4, d: 3.4, name: 'Lola Pilar', wall: '#fff3d6', roof: '#b0567d' },
-    berto:   { dist: 'coast', x: 4, y: 24, w: 3.4, d: 3.4, name: 'Chef Berto', wall: '#ffd9b8', roof: '#e8343f' },
+    berto:   { dist: 'coast', x: 4, y: 22.2, w: 3.4, d: 3.4, name: 'Chef Berto', wall: '#ffd9b8', roof: '#e8343f' },
     dindo:   { dist: 'coast', x: 33, y: 16.8, w: 3.2, d: 3.2, name: 'Captain Dindo', wall: '#cfe3ff', roof: '#1f8a9a' },
     aida:    { dist: 'coast', x: 8, y: 33, w: 3.4, d: 3.4, name: 'Aida', wall: '#ffe9b0', roof: '#5b8a3c' },
     reyes:   { dist: 'coast', x: 17.5, y: 33, w: 4, d: 4, name: 'Mrs. Reyes', tall: 84, wall: '#ffffff', roof: '#e0a51f' },
@@ -127,6 +137,11 @@
     wholesale:  { name: 'Wholesale grocery', item: 'box', price: 900, min: 740, max: 1200, cost: 690, demand: 54, wx: { sun: 1, cloud: 1, rain: 0.85 }, rent: 2600, slots: 4, stock: false, sea: { xmas: 1.4 }, creditDays: 28, creditShare: 0.3, payer: 'Your sari-sari stores', up: [130000, 280000], color: '#7a5cc4', perk: 'Supplies cost 8% less in every shop.' },
     eggs:       { name: 'Egg farm', tag: 'Eggs', item: 'tray', price: 240, min: 170, max: 340, cost: 128, demand: 76, wx: { sun: 1, cloud: 1, rain: 0.95 }, rent: 1400, slots: 3, stock: false, peak: 'early', sea: { hot: 0.8, xmas: 1.35 }, up: [70000, 160000], color: '#c9793a', perk: 'Your food shops cost 5% less to supply.' },
     trucks:     { name: 'Trucking company', tag: 'Trucks', service: true, item: 'load', price: 1500, min: 1200, max: 2100, cost: 1060, demand: 40, wx: { sun: 1, cloud: 1, rain: 0.85 }, rent: 2800, slots: 4, stock: false, wk: 0.7, peak: 'early', sea: { xmas: 1.35 }, creditDays: 28, creditShare: 0.4, payer: 'Your cargo clients', up: [150000, 320000], color: '#4b63b8', perk: 'Every delivery to your own shops is free and on time.' },
+    waste:      { name: 'Waste company', tag: 'Waste', service: true, item: 'pick-up', price: 650, min: 480, max: 920, cost: 425, demand: 72, wx: { sun: 1, cloud: 1, rain: 0.92 }, rent: 2600, slots: 4, stock: false, peak: 'early', sea: { xmas: 1.2 }, creditDays: 28, creditShare: 0.5, payer: 'Your pick-up clients', up: [140000, 300000], color: '#5b8a3c', perk: 'Rubbish from all your own shops is taken away for free, and nothing smells.' },
+    fastfood:   { name: 'Fast-food restaurant', tag: 'Fast food', item: 'meal', price: 165, min: 110, max: 245, cost: 72, demand: 185, wx: { sun: 1, cloud: 1, rain: 0.9 }, rent: 4800, slots: 5, stock: true, wk: 1.25, peak: 'noon', sea: { xmas: 1.25 }, food: true, up: [230000, 480000], color: '#e8343f' },
+    agency:     { name: 'Security agency', tag: 'Security', service: true, item: 'guard day', price: 980, min: 760, max: 1400, cost: 690, demand: 68, wx: { sun: 1, cloud: 1, rain: 1 }, rent: 3600, slots: 4, stock: false, sea: { xmas: 1.25 }, creditDays: 28, creditShare: 0.6, payer: 'Your guarded clients', up: [210000, 440000], color: '#2f4f8f', perk: 'Every shop of yours has guards, for free.' },
+    solar:      { name: 'Solar farm', tag: 'Solar', service: true, item: 'MWh', price: 5200, min: 4200, max: 6600, cost: 900, demand: 17, wx: { sun: 1.35, cloud: 0.8, rain: 0.35 }, rent: 8000, slots: 2, stock: false, sea: { hot: 1.25, wet: 0.9 }, creditDays: 28, creditShare: 0.8, payer: 'The power company', up: [1300000, 2600000], color: '#2f6fd6', perk: 'Your own shops pay 18% less for electricity, and an electric company of yours buys cheaper.' },
+    power:      { name: 'Electric company', tag: 'Power', service: true, item: 'street', price: 8800, min: 7800, max: 9900, cost: 5600, demand: 68, wx: { sun: 1.08, cloud: 1, rain: 0.97 }, rent: 60000, slots: 6, stock: false, sea: { hot: 1.2, xmas: 1.1 }, creditDays: 28, creditShare: 0.7, payer: 'Homes and offices', up: [12000000, 23000000], color: '#e0a51f', perk: 'Your own shops pay 30% less for electricity.' },
     coffee:     { name: 'Coffee bar', item: 'coffee', price: 150, min: 100, max: 230, cost: 47, demand: 98, wx: { sun: 1, cloud: 1.05, rain: 0.95 }, rent: 3200, slots: 3, stock: true, wk: 0.45, peak: 'early', sea: { xmas: 1.2 }, food: true, up: [140000, 300000], color: '#8a5a3c' },
     salon:      { name: 'Salon', service: true, item: 'visit', price: 450, min: 300, max: 680, cost: 125, demand: 46, wx: { sun: 1, cloud: 1, rain: 0.85 }, rent: 3000, slots: 4, stock: false, wk: 1.4, sea: { xmas: 1.5 }, loyal: true, up: [170000, 360000], color: '#d65a9b' },
     print:      { name: 'Print shop', service: true, item: 'job', price: 620, min: 450, max: 900, cost: 300, demand: 54, wx: { sun: 1, cloud: 1, rain: 1 }, rent: 3400, slots: 3, stock: false, wk: 0.4, monthEnd: true, creditDays: 28, creditShare: 0.5, payer: 'Your office clients', up: [200000, 420000], color: '#3a62ad' },
@@ -150,24 +165,25 @@
     servers:    { name: 'Data centre', tag: 'Servers', service: true, tech: true, item: 'rack', price: 21000, min: 15000, max: 30000, cost: 8200, demand: 17, wx: { sun: 0.95, cloud: 1, rain: 1 }, rent: 90000, slots: 4, stock: false, up: [11000000, 20000000], color: '#3b4568', tall: 40, perk: 'Your software studio and shopping app cost 25% less to run.' },
   };
 
-  // Eight ways to run a business. Everything else (staff, prices, upkeep, records) works the same everywhere.
+  // Nine ways to run a business. Everything else (staff, prices, upkeep, records) works the same everywhere.
   // Each has one decision with three answers. dem: customers, cost: supplies, svc: time per customer, bad: mistakes, sat: how happy people leave, wear: how fast it wears down.
   const STYLES = {
-    food:    { name: 'Food', ids: 'stand fishball canteen milktea bakery grill fish carinderia coffee seafood dining', watch: 'Taste and leftovers', q: 'What do you cook with?', opts: [['The cheapest', 'Cheaper to make. People taste it, and slowly stop coming.', { cost: .88, sat: -.18 }], ['Good enough', 'The usual.', {}], ['The best', 'Costs more. Your name grows.', { cost: 1.1, sat: .1 }]] },
+    food:    { name: 'Food', ids: 'stand fishball canteen milktea bakery grill fish carinderia coffee fastfood seafood dining', watch: 'Taste and leftovers', q: 'What do you cook with?', opts: [['The cheapest', 'Cheaper to make. People taste it, and slowly stop coming.', { cost: .88, sat: -.18 }], ['Good enough', 'The usual.', {}], ['The best', 'Costs more. Your name grows.', { cost: 1.1, sat: .1 }]] },
     goods:   { name: 'Shops', ids: 'sarisari hardware wholesale pharmacy gifts', watch: 'Thin profit on every item', q: 'How full are the shelves?', opts: [['Only what sells', 'Little money stands still, but some people leave without buying.', { dem: .9, cost: .95 }], ['Normal', 'The usual.', {}], ['Everything', 'More people find what they want. Some of it gets old on the shelf.', { dem: 1.1, cost: 1.035 }]] },
     hands:   { name: 'Hands-on work', ids: 'barber phonefix laundry salon print', watch: 'How much your people can do in a day', q: 'How fast do they work?', opts: [['With care', 'Fewer mistakes and happy customers, but the line is longer.', { svc: 1.18, bad: .5, sat: .05 }], ['Normal', 'The usual.', {}], ['Fast', 'Short lines. More mistakes, and people feel rushed.', { svc: .82, bad: 1.7, sat: -.06 }]] },
-    wheels:  { name: 'Transport', ids: 'trucks hub boats', watch: 'Repairs and the weather', q: 'How much do they carry?', opts: [['Light', 'Everything lasts longer, and you earn less.', { dem: .93, wear: .5, sat: .06 }], ['Full', 'The usual.', {}], ['Too much', 'More money per trip. It wears out twice as fast, and there are fines.', { dem: 1.14, wear: 2.2, sat: -.04, risk: 'fine' }]] },
+    wheels:  { name: 'Transport', ids: 'trucks waste hub boats', watch: 'Repairs and the weather', q: 'How much do they carry?', opts: [['Light', 'Everything lasts longer, and you earn less.', { dem: .93, wear: .5, sat: .06 }], ['Full', 'The usual.', {}], ['Too much', 'More money per trip. It wears out twice as fast, and there are fines.', { dem: 1.14, wear: 2.2, sat: -.04, risk: 'fine' }]] },
     rooms:   { name: 'Rooms', ids: 'inn resort hotel', watch: 'Seasons and empty rooms', q: 'How many rooms are kept ready?', opts: [['Only booked ones', 'Cheaper. People who walk in are sent away.', { dem: .93, cost: .9 }], ['Most', 'The usual.', {}], ['All of them', 'Nobody is sent away. Clean sheets for empty beds cost money.', { dem: 1.07, cost: 1.12, sat: .04 }]] },
-    clients: { name: 'Clients', ids: 'calls studio app servers builder', watch: 'Who pays you, and when', q: 'Who do you work for?', opts: [['Many small ones', 'A little less work. Nobody can hurt you by leaving.', { dem: .94, sat: .04 }], ['A mix', 'The usual.', {}], ['A few big ones', 'A lot more work, until one of them leaves.', { dem: 1.18, risk: 'client' }]] },
+    clients: { name: 'Clients', ids: 'calls studio app servers builder agency', watch: 'Who pays you, and when', q: 'Who do you work for?', opts: [['Many small ones', 'A little less work. Nobody can hurt you by leaving.', { dem: .94, sat: .04 }], ['A mix', 'The usual.', {}], ['A few big ones', 'A lot more work, until one of them leaves.', { dem: 1.18, risk: 'client' }]] },
     members: { name: 'Members', ids: 'gym clinic', watch: 'People who come back, in any weather', q: 'How many do you let in?', opts: [['A small group', 'Fewer people, and every one is known by name.', { dem: .9, sat: .11 }], ['Normal', 'The usual.', {}], ['Everyone', 'Full every day. People notice.', { dem: 1.14, cost: 1.02, sat: -.13 }]] },
     making:  { name: 'Making', ids: 'ice eggs garments', watch: 'Machines, and the people beside them', q: 'How hard do you push?', opts: [['Slow and sure', 'Machines last, mistakes are rare.', { dem: .93, wear: .5, bad: .5, sat: .06 }], ['Normal', 'The usual.', {}], ['Extra shift', 'More every day. Machines wear out, and people get tired of you.', { dem: 1.14, cost: 1.05, wear: 1.8, bad: 1.3, risk: 'tired' }]] },
+    energy:  { name: 'Power', ids: 'solar power', watch: 'The weather, and what you may charge', q: 'How hard do the machines work?', opts: [['With spares ready', 'Costs a little more. Less breaks.', { cost: 1.06, wear: .5, sat: .06 }], ['Normal', 'The usual.', {}], ['At the limit', 'You sell more. Things burn out, and lights flicker.', { dem: 1.1, wear: 1.9, sat: -.06 }]] }
   };
   for (const k in STYLES) for (const id of STYLES[k].ids.split(' ')) TYPES[id].style = k;
 
   // Who you buy from. One group of suppliers for each way of running a business: a fair one, a cheap one and a loyal one.
   const SUPPLIERS = {
     food: ['Aling Bebang', 'Mang Kardo', 'Santa Rosa Farm'], goods: ['Lim Trading', 'Jun’s Warehouse', 'Ong and Sons'], hands: ['Rosal Supply', 'Bodega 88', 'Mrs. Tan'], wheels: ['Petra Fuel', 'Boy Gasolina', 'Delos Santos Motors'],
-    rooms: ['Clean Linen Co.', 'Cousin Totoy', 'Casa Lina'], clients: ['Bright Office', 'Parts Direct', 'Villa Systems'], members: ['Mediline', 'Cheap and Good', 'House of Reyes'], making: ['Uno Materials', 'Bagsak Presyo', 'Old Mill'],
+    rooms: ['Clean Linen Co.', 'Cousin Totoy', 'Casa Lina'], clients: ['Bright Office', 'Parts Direct', 'Villa Systems'], members: ['Mediline', 'Cheap and Good', 'House of Reyes'], making: ['Uno Materials', 'Bagsak Presyo', 'Old Mill'], energy: ['Volt Supply', 'Cable King', 'Solis Works'],
   };
   const SELLER = [{ base: 1, max: .12, late: 0, info: 'Fair prices, always on time.' }, { base: .95, max: .04, late: .05, info: 'Low prices from the first day, but often late, and not much of a friend.' }, { base: 1.04, max: .2, late: 0, info: 'Dear at first. Gives a lot to people they trust.' }];
   const TIES = [[0, 'Strangers'], [20, 'They know you'], [45, 'You are a regular'], [70, 'Friends'], [90, 'Like family']];
@@ -225,6 +241,16 @@
       facts: ['A hen eats every day, also on the days you sell nothing.', 'In the hot months they lay less.'], cost: 340000, fund: 0, share: 0.12, terms: 'Nene takes 12% of profit.', better: 'Nene takes 7% of profit.', betterShare: 0.07, look: ['#c9793a', '#b97a50', '#c9d0dc', 'bun'] },
     trucks: { who: 'Boss Rey', place: 'rey', from: 66, needs: 200000, meets: 3, window: 14, build: 12, pitch: 'Rey has six trucks, one good mechanic and too many cousins.',
       facts: ['Everything the islands eat comes off a boat and onto a truck.', 'Cargo clients pay four weeks late, and still complain.', 'A truck that stands still costs as much as one that drives.'], cost: 760000, fund: 0, share: 0.15, terms: 'Rey takes 15% of profit.', better: 'Rey takes 9% of profit.', betterShare: 0.09, look: ['#4b63b8', '#a96c45', '#2b1b2e', 'cap'] },
+    waste: { who: 'Nanay Sion', place: 'sion', from: 84, needs: 190000, meets: 3, window: 14, build: 11, pitch: 'Nanay Sion has sorted rubbish since she was nine. She knows what every bag is worth.',
+      facts: ['The city truck comes twice a week. The flies come every day.', 'Restaurants pay late, but they always pay. The smell sees to that.', 'Half of what people throw away can be sold.'], cost: 690000, fund: 0, share: 0.15, terms: 'She takes 15% of profit.', better: 'She takes 9% of profit.', betterShare: 0.09, look: ['#5b8a3c', '#a96c45', '#c9d0dc', 'bun'] },
+    fastfood: { who: 'Bing', place: 'bing', from: 28, needs: 380000, meets: 3, window: 14, build: 13, pitch: 'Bing ran eleven branches for a big chain, and was thanked with a mug.',
+      facts: ['Children decide where the family eats.', 'Four minutes is normal. Nine minutes is a complaint.', 'Most new people leave within a year.'], cost: 1200000, fund: 0, share: 0.18, terms: 'Bing takes 18% of profit.', better: 'Bing takes 11% of profit.', betterShare: 0.11, look: ['#e8343f', '#c98a5e', '#2b1b2e', 'cap'] },
+    agency: { who: 'Major Cruz', place: 'cruz', from: 78, needs: 360000, meets: 3, window: 14, build: 10, pitch: 'The Major left the police with clean hands and a small pension.',
+      facts: ['A guard is paid to be bored.', 'In hard times everyone wants one.', 'Banks pay late, and nobody dares to ask them why.'], cost: 1100000, fund: 0, share: 0.15, terms: 'The Major takes 15% of profit.', better: 'The Major takes 9% of profit.', betterShare: 0.09, look: ['#2f4f8f', '#a96c45', '#5b5b66', 'short'] },
+    solar: { who: 'Engr. Lani', place: 'lani', from: 84, needs: 1900000, meets: 3, window: 18, build: 20, pitch: 'Lani has a field nobody can farm, and a plan nobody at the bank understood.',
+      facts: ['The sun sends no bill. The lender does.', 'From June to October you will hate clouds.', 'When electricity gets dear, everyone complains except you.'], cost: 7800000, fund: 0, share: 0.15, terms: 'Lani takes 15% of profit.', better: 'Lani takes 9% of profit.', betterShare: 0.09, look: ['#2f6fd6', '#d99a6c', '#2b1b2e', 'long'] },
+    power: { who: 'Madam Cely', place: 'cely', from: 140, needs: 26000000, meets: 4, window: 20, build: 32, pitch: 'Her family has had the right to sell electricity in the City for forty years.',
+      facts: ['City hall decides what you may charge. You may only ask.', 'After a typhoon nobody asks when. They ask why not yet.', 'Everyone pays the power bill, a month late.', 'Her brothers want to sell to strangers. She would rather not.'], cost: 80000000, fund: 15000000, share: 0.2, terms: 'She pays ₱15,000,000 and takes 20% of profit.', better: 'She pays ₱15,000,000 and takes 14% of profit.', betterShare: 0.14, look: ['#8c4bb0', '#e0a878', '#c9d0dc', 'bun'] },
     coffee: { who: 'Iris', place: 'iris', from: 3, needs: 200000, meets: 2, window: 14, build: 10, pitch: 'Iris roasts her own beans and knows every office in Uptown.',
       facts: ['Offices are empty on weekends, and so is every café.', 'People want it in two minutes at eight in the morning.'], cost: 560000, fund: 60000, share: 0.2, terms: 'Iris takes 20% of profit.', better: 'Iris takes 12% of profit.', betterShare: 0.12, look: ['#8a5a3c', '#e0a878', '#2b1b2e', 'long'] },
     salon: { who: 'Jojo', place: 'jojo', from: 20, needs: 260000, meets: 3, window: 14, build: 10, pitch: 'Jojo is the best stylist in town and is sick of the boss.',
@@ -296,6 +322,11 @@
     wholesale: [['seen', 'Price banner', 'board'], ['keep', 'Pallet rack', 'rack'], ['fast', 'Hand trucks', 'trolley'], ['nice', 'Help desk', 'till'], ['more', 'Repacking scale', 'scale'], ['big', 'Delivery truck', 'truck']],
     eggs: [['seen', 'Road sign', 'board'], ['keep', 'Feed store', 'tank'], ['fast', 'Egg trolleys', 'trolley'], ['nice', 'Cooling fans', 'fan'], ['more', 'Dressed chicken', 'fridge'], ['big', 'Second hen house', 'hen']],
     trucks: [['seen', 'Painted trucks', 'board'], ['keep', 'Fuel tank', 'tank'], ['fast', 'Loading trolleys', 'trolley'], ['nice', 'Drivers’ beds', 'bed'], ['more', 'Moving crates', 'bags'], ['big', 'Two more trucks', 'truck']],
+    waste: [['seen', 'Painted trucks', 'board'], ['keep', 'Sorting tables', 'table'], ['fast', 'Rolling bins', 'trolley'], ['nice', 'Washing area', 'sink'], ['more', 'Scrap press', 'bags'], ['big', 'Second truck', 'truck']],
+    fastfood: [['seen', 'Neon burger', 'neon'], ['keep', 'Walk-in fridge', 'fridge'], ['fast', 'Double fryer', 'stove'], ['nice', 'Family tables', 'table'], ['more', 'Ice cream machine', 'dessert'], ['big', 'Second kitchen line', 'grill']],
+    agency: [['seen', 'Badge on the door', 'board'], ['keep', 'Uniform lockers', 'locker'], ['fast', 'Radios', 'phone'], ['nice', 'Quiet meeting room', 'sofa'], ['more', 'Camera room', 'cctv'], ['big', 'Training yard', 'weights']],
+    solar: [['seen', 'Open day', 'board'], ['keep', 'Panel washing', 'tank'], ['fast', 'New inverters', 'locker'], ['nice', 'Backup battery', 'fridge'], ['more', 'Roof panels for homes', 'solar'], ['big', 'Second field', 'solar']],
+    power: [['seen', 'Bill by phone', 'phone'], ['keep', 'Better meters', 'till'], ['fast', 'Repair trucks', 'truck'], ['nice', 'Storm team', 'vest'], ['more', 'Street lights', 'neon'], ['big', 'Second station', 'pylon']],
     coffee: [['seen', 'Neon sign', 'neon'], ['keep', 'Milk fridge', 'fridge'], ['fast', 'Fast grinder', 'grinder'], ['nice', 'Soft sofa', 'sofa'], ['more', 'Pastry display', 'cake'], ['big', 'Espresso machine', 'espresso']],
     salon: [['seen', 'Neon mirror', 'neon'], ['keep', 'Colour shelf', 'jars'], ['fast', 'Hood dryer', 'hood'], ['nice', 'Waiting sofa', 'sofa'], ['more', 'Nail table', 'nails'], ['big', 'Styling chairs', 'chair']],
     print: [['seen', 'Poster stand', 'board'], ['keep', 'Paper store', 'rack'], ['fast', 'Paper cutter', 'saw'], ['nice', 'Waiting bench', 'bench'], ['more', 'Mug press', 'mug'], ['big', 'Large printer', 'printer']],
@@ -321,6 +352,9 @@
     seen: { does: '10% more customers', days: 0, part: .07, cut: 'More customers' }, keep: { does: 'Supplies cost 8% less', days: 0, part: .11, cut: 'Less waste' }, nice: { does: 'People wait longer and leave happier', days: 2, part: .13, cut: 'Happier customers' },
     fast: { does: 'Every order is 14% quicker', days: 1, part: .17, cut: 'Shorter lines' }, more: { does: '1 in 7 customers buys something extra', days: 2, part: .21, cut: 'Bigger orders' }, big: { does: '12% more customers, and orders are 14% quicker', days: 4, part: .31, cut: 'Room to grow' },
   };
+  // Why storing things better saves money. Shops that make things ahead keep the rest for tomorrow, the others lose less.
+  const KEEPS = { sarisari: 'Less gets crushed or out of date', barber: 'Fewer towels and blades are thrown away', phonefix: 'Fewer parts get lost or broken', laundry: 'Rain water does the first wash', hardware: 'Cement stays dry and nothing gets bent', ice: 'Clean water, so fewer blocks crack', wholesale: 'Nothing is crushed at the bottom of the pile', eggs: 'Feed bought in bulk, and no rats in it', trucks: 'Diesel bought by the tank, not at the pump', waste: 'Less goes to the paid dump', salon: 'No half-empty tubes thrown away', print: 'Paper stays dry and flat', pharmacy: 'Medicine does not spoil', hub: 'Fewer parcels go to the wrong door', gym: 'The sun pays part of the power bill', garments: 'Cloth bought by the roll, and kept dry', agency: 'Uniforms and radios do not get lost', seafood: 'Fish stay alive until someone orders', boats: 'Diesel bought by the tank, not at the pump', inn: 'The sun pays part of the power bill', resort: 'The sun pays part of the power bill', builder: 'Cement and steel bought early, and kept dry', solar: 'Clean panels make more from the same sun', clinic: 'Medicine does not spoil', dining: 'Wine bought by the crate, and kept well', calls: 'No work is lost when the power goes', studio: 'No rented computers', app: 'Fewer fake orders to pay back', hotel: 'The sun pays part of the power bill', servers: 'Cooling takes less electricity', power: 'Less power disappears on the way' };
+  const does = (type, kind) => kind !== 'keep' ? FIX[kind].does : TYPES[type].stock ? 'Two thirds of what you do not sell is still good tomorrow' : `${KEEPS[type]}. Supplies cost 8% less`;
   const workDays = (type, kind, open) => Math.ceil(FIX[kind].days * (START[type] ? .5 : 1)) * (open ? 2 : 1); // staying open takes twice as long
   const STANDCOST = { seen: 1200, keep: 2500, nice: 3500, fast: 4500, more: 6000, big: 9000 };
   const gearCost = (type, kind) => START[type] ? STANDCOST[kind] : Math.round((TYPES[type].up[0] + TYPES[type].up[1]) * FIX[kind].part / 100) * 100;
@@ -338,6 +372,7 @@
   };
   // What people with power can do with it. cut: share of the money that passes them, once they are bold. cat: the cost it hides in.
   const GRAFT = {
+    partner: { cat: 'supplies', cut: .09, how: 'buys for your shop from their own family, at a high price', find: 'The supplier on the bills lives at your partner’s address.', job: 'Partner' },
     head: { cat: 'wages', cut: .045, how: 'pays a worker who does not exist', find: 'The pay list has one name more than the shop has people.', job: 'Store manager' },
     area: { cat: 'wages', cut: .028, how: 'pays workers who do not exist', find: 'Two people on the pay list have never been seen by anyone.', job: 'Island manager' },
     buyer: { cat: 'supplies', cut: .07, how: 'takes money from suppliers for paying too much', find: 'The supplier’s own price list is lower than what you pay.', at: 'supplier', job: 'Buyer' },
@@ -377,7 +412,7 @@
   };
   // How much of its supplies each kind of business spends on each of them. The rest does not move.
   const USES = {
-    food: { food: .75, power: .08, fuel: .05 }, goods: { goods: .85, fuel: .08 }, hands: { goods: .5, power: .25 }, wheels: { fuel: .65, goods: .15 }, rooms: { power: .35, goods: .25, food: .15 }, clients: { power: .45, goods: .1 }, members: { goods: .4, power: .35 }, making: { goods: .5, power: .25 },
+    food: { food: .75, power: .08, fuel: .05 }, goods: { goods: .85, fuel: .08 }, energy: { goods: .4 }, power: { fuel: .35, power: .2 }, waste: { fuel: .4 }, agency: { goods: .3, fuel: .05 }, hands: { goods: .5, power: .25 }, wheels: { fuel: .65, goods: .15 }, rooms: { power: .35, goods: .25, food: .15 }, clients: { power: .45, goods: .1 }, members: { goods: .4, power: .35 }, making: { goods: .5, power: .25 },
     stand: { food: .6, power: .2 }, laundry: { power: .5, goods: .3, fuel: .1 }, phonefix: { goods: .85 }, ice: { power: .7, fuel: .1 }, eggs: { food: .7, fuel: .1 }, servers: { power: .8 }, builder: { build: .7, fuel: .1 }, hardware: { build: .6, goods: .25, fuel: .08 }, clinic: { goods: .6, power: .2 },
   };
   // What moves a price: which one, by how much, why, and in which months (0 is January).
@@ -389,7 +424,19 @@
     { k: 'build', by: .26, why: 'The government builds roads everywhere' }, { k: 'build', by: -.2, why: 'Few people are building' },
   ];
   // Hard times: how much of its trade each kind of business keeps. Cheap food and basics suffer least.
-  const SLUMP = { food: .88, goods: .93, hands: .84, wheels: .82, rooms: .6, clients: .66, members: .7, making: .74 };
+  const SLUMP = { food: .88, goods: .93, hands: .84, wheels: .82, rooms: .6, energy: .95, agency: 1.12, waste: .96, fastfood: .95, clients: .66, members: .7, making: .74 };
+  // Rubbish: how much each kind of business makes, and how much people mind when it stays.
+  const RUBBISH = { food: 1, rooms: .8, making: .7, goods: .5, hands: .35, members: .35, wheels: .4, clients: .1, energy: .15 };
+  // Other people for a partnership, when the first one is not right. [name, looks]
+  const OTHERS = [['Lorna', ['#e0705a', '#c98a5e', '#2b1b2e', 'long']], ['Mang Isko', ['#4b63b8', '#a96c45', '#6b6b74', 'cap']], ['Divina', ['#1ba39a', '#d99a6c', '#4a2333', 'bun']], ['Rommel', ['#3b4568', '#b97a50', '#2b1b2e', 'short']], ['Ate Fe', ['#d65a9b', '#e0a878', '#5a3a22', 'bun']], ['Mr. Uy', ['#3a4468', '#e0a878', '#c9d0dc', 'short']], ['Sonny', ['#2fa866', '#a96c45', '#2b1b2e', 'cap']], ['Mrs. Abad', ['#ffffff', '#c98a5e', '#c9d0dc', 'bun']], ['Greg', ['#e0a51f', '#d99a6c', '#5a3a22', 'short']], ['Teresa', ['#8c4bb0', '#b97a50', '#2b1b2e', 'long']]];
+  // Four ways to find out who somebody is. runs: chance to find someone who disappears with money. skims: someone who takes a little every day.
+  const VET = {
+    ask:  { name: 'Ring people you know', info: 'Free, right now. It works better the more people know you well.', good: ['Two people you know would lend them money.', 'Someone you trust worked with them for years.'],
+      runs: 'Someone you know is still waiting for money from them.', skims: 'A friend says: count everything twice with that one.' },
+    hall: { name: 'Read the papers at city hall', info: 'Takes one of your days, or none if you have a lawyer.', runs: .65, skims: .4, good: ['No closed companies, no court cases, nothing unpaid.'], bad: { runs: 'Three companies in their name were closed, each in less than a year.', skims: 'An old partner took them to court, then dropped the case.' } },
+    last: { name: 'Visit their last business', info: 'Takes one of your days.', runs: .5, skims: .65, good: ['The old landlord says the rent always came on time.', 'Their last partner would do it again.'], bad: { runs: 'The address they gave you has been an empty shop for two years.', skims: 'Their last partner says the numbers never matched.' } },
+    pro:  { name: 'Pay someone to look', info: 'Four days, and it costs money.', runs: .8, skims: .7, good: ['A thick folder, with nothing bad in it.'], bad: { runs: 'They took money for a restaurant that was never built. Nobody went to court.', skims: 'They secretly own the company they used to buy supplies from.' } },
+  };
   // Customers who buy a lot, and pay later.
   const BIGS = ['Sampaguita Hotels', 'Bayani Supermarkets', 'Northline Bus', 'Luntian Hospitals', 'Matatag Builders', 'Perlas Airlines', 'Dalisay Schools'];
   // Money of other countries: pesos for one unit when the game starts.
@@ -427,6 +474,6 @@
     { id: 'house', name: 'A second floor', cost: 1200000, rest: 6, daily: 1, info: 'Your parents move in. It is loud, and you feel better.' },
   ];
   const isPayday = day => { const d = date(day).d; return d === 14 || d === 28; };
-  const D = { MARKETS, USES, NEWS, SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  const D = { does, KEEPS, RUBBISH, OTHERS, VET, MARKETS, USES, NEWS, SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
   if (typeof module !== 'undefined') module.exports = D; else root.DATA = D;
 })(this);

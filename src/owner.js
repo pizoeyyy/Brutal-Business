@@ -27,7 +27,7 @@
       if (S.shops.length > 1) add('fast', 'Growing too fast', sp > .4 && runs < 14 && S.shops.length > 3 ? 2 : sp > .3 && runs < 25 ? 1 : 0, young ? `${young} of your ${S.shops.length} businesses ${young === 1 ? 'is' : 'are'} new or being built.` : 'Nothing new in four weeks.', 'New shops cost money first and earn it later. A full order book and an empty till have killed many good companies.', 'Let the last one earn before you build the next.');
       const alone = S.shops.filter(s => !this.managerOf(s.id)).length / S.shops.length;
       if (S.shops.length > 1) add('you', 'It only works with you', alone > .7 ? 2 : alone > .3 ? 1 : 0, alone ? `${Math.round(alone * S.shops.length)} of ${S.shops.length} shops have no manager.` : 'Every shop has a manager.', 'When the owner is ill, so is the company. Nobody pays well for it either.', 'Make store managers of people you have known for 20 days.');
-      const B = this.bosses(); if (B.length > 1) { const lv = B.length > 5 && !S.office.auditor ? 2 : B.length > 2 && !S.office.auditor || this.odd().length ? 1 : 0; add('trust', 'Nobody checks the bosses', lv, `${B.length} people decide about your money. ${S.office.auditor ? S.office.auditor.name + ' checks them.' : 'No auditor.'}`, 'In large companies the loss is hidden inside normal costs, and later inside the reports.', 'Hire an auditor, and look at Trust when a cost looks odd.'); }
+      const B = this.bosses(); if (B.length > 1) { const lv = B.length > 8 && !S.office.auditor ? 2 : B.length > 4 && !S.office.auditor || this.odd().length ? 1 : 0; add('trust', 'Nobody checks the bosses', lv, `${B.length} people decide about your money. ${S.office.auditor ? S.office.auditor.name + ' checks them.' : 'No auditor.'}`, 'In large companies the loss is hidden inside normal costs, and later inside the reports.', 'Hire an auditor, and look at Trust when a cost looks odd.'); }
       const usd = S.loans.find(l => l.kind === 'dollar'), ab = Object.values(S.abroad).filter(a => a.open); if (usd || ab.length || S.ch > 3) add('money', 'Foreign money', usd && !ab.length ? 2 : usd ? 1 : 0, usd ? `You owe dollars and earn ${ab.length ? 'partly in other money' : 'only pesos'}. A dollar is ₱${this.rate('us').toFixed(1)}.` : 'You owe no dollars.', 'If the peso falls by a quarter, a dollar loan grows by a third overnight. Your prices do not.', 'Borrow in the money you earn.');
       return out;
     },
@@ -50,7 +50,7 @@
     mayHire(s) { return this.S.day >= (this.S.noHire || 0) || s.staff.length < s.cap; }, // after a cut, managers replace who leaves, but do not grow a shop again
     tight() { const M = this.month(), r = this.risks(); return !!(this.S.slump || this.S.shield || this.S.cash < 0 || M.n > 6 && M.profit < 0 || r[0].lv > 1); }, // time to look at what can be cut
     // ---- hard times: every year or so, everyone buys less -------------------------------
-    mildness(s) { const x = this.S.slump; if (!x) return 1; const k = D.SLUMP[D.TYPES[s.type].style], w = clamp((this.S.day - x.from) / 10, 0, 1) * clamp((x.until - this.S.day) / 14 + .2, 0, 1); return 1 - (1 - k) * x.deep * w; },
+    mildness(s) { const x = this.S.slump; if (!x) return 1; const k = D.SLUMP[s.type] || D.SLUMP[D.TYPES[s.type].style], w = clamp((this.S.day - x.from) / 10, 0, 1) * clamp((x.until - this.S.day) / 14 + .2, 0, 1); return 1 - (1 - k) * x.deep * w; },
     slumpMorning() {
       const S = this.S; if (!S.slump && S.day === S.nextSlump - 16 && S.day > 100) S.events.push({ type: 'slump', k: 'talk' });
       if (!S.slump && S.day >= S.nextSlump) {

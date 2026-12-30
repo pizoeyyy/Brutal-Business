@@ -142,3 +142,26 @@ flowchart LR
 | 76 | Abroad | Company, Abroad | From The City on. Singapore, Dubai, Osaka. Three days to look first, fixed costs in their money, alone or with a partner |
 | 77 | Falling peso | Card | Supplies and dollar loans cost more, foreign income is worth more |
 | 78 | What you built before | First screen | The last five companies you sold or lost |
+
+## Added in version 5
+
+| # | Feature | Where | Works when |
+|---|---|---|---|
+| 79 | Prices that move | Company, Prices | Fuel, flour, meat, power and others go up and down. News says why. You can fix a price for a while |
+| 80 | Good and slow years | Company, Prices | Customers spend more or less, and it hits each kind of business differently |
+| 81 | Laying people off | People | You pay what the law asks. The others notice |
+| 82 | Look for a cheaper supplier | Company, Suppliers | Again and again, and your old one may fight for you |
+| 83 | Fixes from a first-time player | Everywhere | Limits shown early, evening cash line, honest guesses for the first morning, later positions folded away |
+
+## Added in version 6
+
+| # | Feature | Where | Works when |
+|---|---|---|---|
+| 84 | Who is this partner? | Deals, and the terms card | Four checks: people you know, city hall, their last business, a paid check. Each can miss. People who know you well tell you more. Being friendly never makes a cheat honest |
+| 85 | Partners who run | Card, Deals | They take part of the building money after you pay. Pay again, stop, or sue. A contract from a lawyer saves most of it |
+| 86 | Partners who skim | Company, Trust | They hide it in supplies. Found the same ways as corruption |
+| 87 | Break-ins | Card, Company, Security | From the second month. Cameras scare some thieves and help the police, a guard stops most. Three-week waves are announced |
+| 88 | Rubbish | Card, Company, Upkeep | From the third shop. City truck, a company, or the river |
+| 89 | Five businesses | Deals | Waste company, fast food, security agency, solar farm, electric company. Three of them help your other shops |
+| 90 | Things that keep | Shops, Upgrades | The ice box and similar keep two thirds of the leftovers for tomorrow. Before, it wrongly made supplies cheaper |
+| 91 | Research tab | Shops, Research | Results come as a card, and stand next to the price |

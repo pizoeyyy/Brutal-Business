@@ -7,7 +7,15 @@ function play(style, seed, days, watch, first) {
     if (++guard > 4e6) throw new Error('stuck');
     while (g.S.events.length) {
       const e = g.S.events[0];
-      if (e.type === 'terms') { style.sign(g, e.id) ? g.sign(e.id, g.haggle(e.id)) : g.walkAway(e.id); }
+      if (e.type === 'terms') {
+        const d = S.deals[e.id]; if (!style.sign(g, e.id)) { g.walkAway(e.id); continue; } if (style.trusting) { g.sign(e.id, g.haggle(e.id)); continue; }
+        if (d.nat && !d.ready && !g.clues(e.id).bad) { g.vet(e.id, 'ask'); if (g.vetCost(e.id) * 8 < S.cash) g.vet(e.id, 'pro'); g.later(e.id); d.talkOn = S.day + 5; continue; }
+        if (g.clues(e.id).bad && (d.swaps || 0) < 4) { d.swaps = (d.swaps || 0) + 1; g.other(e.id); continue; }
+        d.swaps = 0; const b = g.haggle(e.id); if (!g.signSafe(e.id, b)) g.sign(e.id, b);
+      }
+      else if (e.type === 'gone') { S.events.shift(); log.gone = (log.gone || 0) + 1; }
+      else if (e.type === 'thieves') { S.events.shift(); log.thieves = (log.thieves || 0) + 1; if (S.cash > g.camCost(g.shop(e.id)) * 5) g.addCams(e.id); }
+      else if (e.type === 'rubbish') { S.events.shift(); S.rub = 1; }
       else if (e.type === 'resign') { const p = S.staff[e.id]; if (style.match && p.trained > .8) { if (g.offer(e, Math.round(e.rival * 1.05)) === 'think') g.offer(e, Math.round(e.rival * 1.1)); } else g.letGo(e); }
       else if (e.type === 'payday') { S.events.shift(); const n = g.payroll(); if (S.cash < n) { const a = [5000, 10000, 20000].find(a => S.cash + a >= n); if (a) g.borrow('56', a); log.late = (log.late || 0) + (S.cash < n ? 1 : 0); } g.payStaff(S.cash >= n ? 1 : Math.max(0, Math.min(.5, S.cash / n))); }
       else if (e.type === 'advance') { log.asks = (log.asks || 0) + 1; if (!g.replyAdvance(e, style.lend === undefined ? .5 : style.lend)) g.replyAdvance(e, 0); }
@@ -57,6 +65,8 @@ let style0; const STY = {
     if (S.cash < 0) g.dumpLand();
     if (S.ch) for (const s of S.shops) { const ds = g.dist(s.id); if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).filter(p => p.days > 45 && !p.quit  && S.shops.filter(q => g.dist(q.id) === ds).length > 2).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.promote(c.id); } }
     if (S.ch === D.CHAPTERS.length - 1) for (const ds in D.DISTRICTS) if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).find(p => p.days >= 30 && !p.quit); if (c) g.promote(c.id); }
+    for (const id in S.deals) { const x = S.deals[id]; if (x.ready && x.state === 'open' && S.day >= x.talkOn) g.talk(id); if (x.hole && S.cash > x.hole * 1.1) g.fillHole(id); }
+    for (const s of S.shops) { if (!s.cam && S.cash > g.camCost(s) * 12 + keep) g.addCams(s.id); s.guard = g.guardCost(s) * 60 < S.cash && g.takings(s) > g.guardCost(s) * 40; }
     for (const id in S.deals) { const x = S.deals[id]; if (x.state === 'signed') { if (!x.paid && S.cash > g.ownCost(id) * 1.12 + keep) g.startBuild(id); if (x.paid && !x.build && Object.keys(x.steps).length === 3) { g.openNow(id); fill(g, 0); } } }
     const waiting = Object.values(S.deals).some(x => x.state === 'signed' && !x.paid);
     for (const s of S.shops) for (const k of ['seen', 'fast', 'keep', 'big', 'more', 'nice']) if (!s.gear[k] && !s.work && S.cash > D.gearCost(s.type, k) * (waiting ? 6 : 3) + keep) g.upgrade(s.id, k, g.workLoss(s, k, true) < g.workLoss(s, k, false));

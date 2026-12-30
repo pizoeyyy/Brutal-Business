@@ -66,15 +66,15 @@
     supRate(k, i) { const p = this.sup(k), n = i === undefined ? p.at : i, x = D.SELLER[n]; return x.base * (1 - x.max * this.tie(p.warm[n]) / 4) * (p.deal && p.deal.i === n && this.S.day < p.deal.until ? 1 - p.deal.cut : 1); },
     supOf(s) { const k = D.TYPES[s.type].style, p = this.S.sup[k]; return p ? { rate: this.supRate(k), tie: this.tie(p.warm[p.at]), late: D.SELLER[p.at].late } : { rate: 1, tie: 0, late: 0 }; },
     supSpend(k) { return this.S.shops.filter(s => D.TYPES[s.type].style === k).reduce((a, s) => a + D.TYPES[s.type].cost * D.TYPES[s.type].demand, 0); }, // on an ordinary day
-    partners() { return this.S.shops.filter(s => D.DEALS[s.id]).map(s => s.id); },
+    partners() { return this.S.shops.filter(s => D.DEALS[s.id] && !this.S.deals[s.id].out).map(s => s.id); },
     shareOf(s) { return s.share && this.S.pal[s.id] ? s.share * (1 - this.tie(this.S.pal[s.id].warm) * .125) : s.share; }, // a friend takes a smaller part, down to half
     friendly(s) { return !s.share && this.S.pal[s.id] ? 1 + this.tie(this.S.pal[s.id].warm) * .015 : 1; }, // partners without a part send you customers
     ties() { // every morning
       const S = this.S, buyer = !!S.office.buyer, step = (who, get, set, up, seen, grow) => { const a = get(), t = this.tie(a); let w = a; if (a < 45) w += grow; else if (buyer && up && a < 72) w += .3; else if (S.day - seen > 28 && !(buyer && up)) w -= .35; w = clamp(w, 0, 100); set(w); const n = this.tie(w); if (n !== t && (n > 1 || n < t)) this.say(n > t ? `${who} sees you as a ${n > 2 ? 'friend' : 'regular'} now.${up ? ' Your price went down.' : ''}` : `You have not visited ${who} for a while. ${up ? 'Your price went up a little.' : 'You are less close now.'}`, n > t ? 'good' : 'bad'); };
       for (const k in D.STYLES) if (this.supSpend(k)) { const p = this.sup(k); if (p.deal && S.day >= p.deal.until) { if (p.deal.i === p.at) this.say(`${D.SUPPLIERS[k][p.at]} wanted you as a customer, and has you now. The discount is over.`, 'bad'); p.deal = null; } step(D.SUPPLIERS[k][p.at], () => p.warm[p.at], w => p.warm[p.at] = w, true, p.seen, .55); p.warm.forEach((w, i) => { if (i !== p.at) p.warm[i] = Math.max(0, w - .2); }); }
-      for (const id of this.partners()) { const p = this.pal(id); step(D.DEALS[id].who, () => p.warm, w => p.warm = w, false, p.seen, .12); }
+      for (const id of this.partners()) { const p = this.pal(id); step(this.who(id), () => p.warm, w => p.warm = w, false, p.seen, .12); }
     },
-    visitName(k) { const [t, id] = k.split('-'); return t === 'sup' ? D.SUPPLIERS[id][this.sup(id).at] : D.DEALS[id].who; },
+    visitName(k) { const [t, id] = k.split('-'); return t === 'sup' ? D.SUPPLIERS[id][this.sup(id).at] : this.who(id); },
     visit(k) { // k: sup-food, pal-bakery or find-food. Takes one of your days
       const S = this.S, e = 'tie-' + k, [t, id] = k.split('-'); if (S.errands.some(x => x.id === e)) return false;
       S.errands.push({ id: e, label: t === 'find' ? `Look for other suppliers for ${low(D.STYLES[id].name)}` : `Visit ${this.visitName(k)}`, short: t === 'find' ? 'Search' : 'Visit', place: t === 'pal' ? D.DEALS[id].place : 'supplier', from: S.day + 1, until: S.day + 12, ok: { visit: k } }); return true;
@@ -118,15 +118,16 @@
     // ---- positions ---------------------------------------------------------
     headOf(id) { const s = this.shop(id); return s && s.staff.map(i => this.S.staff[i]).find(p => p && p.head === id && !p.quit); },
     makeHead(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.quit || p.days < 20 || this.S.shops.length < 2 || this.headOf(s.id)) return false; p.head = s.id; p.wage += 200; p.asked = p.since = this.S.day; this.warm(p, .6); return true; },
-    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 7, ops: S.shops.length > 4, auditor: this.bosses().length > 3, lawyer: !!S.case }[role]; },
+    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 7, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case }[role]; },
     bosses() { // everyone who decides something for you
       const S = this.S, out = []; for (const p of Object.values(S.staff)) if (p.manager) out.push({ p, role: 'area', at: p.manager }); else if (p.head) out.push({ p, role: 'head', at: p.head });
+      for (const b of this.mates()) out.push(b);
       for (const k in S.office) if (D.GRAFT[k]) out.push({ p: S.office[k], role: k }); return out;
     },
     boss(id) { return this.bosses().find(b => b.p.id === id); },
     bossFlow(b) { // money that passed this person today
       const S = this.S, L = this.today(), rev = f => S.shops.filter(f).reduce((a, s) => a + this.T.shops[s.id].rev, 0);
-      return b.role === 'head' ? rev(s => s.id === b.at) : b.role === 'area' ? rev(s => this.dist(s.id) === b.at) : b.role === 'buyer' ? -(L.supplies || 0) : L.sales || 0;
+      return b.role === 'head' || b.role === 'partner' ? rev(s => s.id === b.at) : b.role === 'area' ? rev(s => this.dist(s.id) === b.at) : b.role === 'buyer' ? -(L.supplies || 0) : L.sales || 0;
     },
     staffing() { // store managers and the people manager keep every place filled
       const S = this.S; if (S.cash <= 0) return;
@@ -146,9 +147,9 @@
     graftDay() {
       const S = this.S; if (Object.keys(S.office).length) this.book('bills', -Math.round((this.today().sales || 0) * .005 * (.85 + this.rnd() * .3)));
       for (const b of this.bosses()) {
-        const p = b.p, g = D.GRAFT[b.role], flow = this.bossFlow(b); if (!p.skim) { const wait = S.day - (p.since || p.hired || S.day); if (wait > 12 && this.rnd() < (p.honest ? .0004 : p.warned ? .007 : .02) * (S.fear > S.day ? .3 : 1) * (S.office.auditor ? .7 : 1)) p.skim = .3; continue; }
-        p.skim = Math.min(1, p.skim + .012); const x = Math.round(flow * g.cut * p.skim * (.6 + this.rnd() * .8)); if (x < 10) continue;
-        this.book(g.cat, -x); p.grab = (p.grab || 0) + x; S.grafted = (S.grafted || 0) + x; const s = b.role === 'head' && this.shop(b.at), h = s && s.hist[s.hist.length - 1]; if (h && h.day === S.day) { h.profit -= x; s.weekProfit -= x; }
+        const p = b.p, g = D.GRAFT[b.role], flow = this.bossFlow(b); if (!p.skim) { const wait = S.day - (p.since || p.hired || S.day); if (wait > 12 && this.rnd() < (p.honest ? .0004 : p.warned ? .007 : .02) * (b.role === 'partner' && p.honest ? 0 : 1) * (S.fear > S.day ? .3 : 1) * (S.office.auditor ? .7 : 1)) p.skim = .3; continue; }
+        p.skim = Math.min(1, p.skim + .012); const x = Math.round(flow * g.cut * (p.half ? .5 : 1) * p.skim * (.6 + this.rnd() * .8)); if (x < 10) continue;
+        this.book(g.cat, -x); p.grab = (p.grab || 0) + x; S.grafted = (S.grafted || 0) + x; const s = (b.role === 'head' || b.role === 'partner') && this.shop(b.at), h = s && s.hist[s.hist.length - 1]; if (h && h.day === S.day) { h.profit -= x; s.weekProfit -= x; }
       }
     },
     odd() { // costs that grew faster than sales: a reason to look, not proof
@@ -166,14 +167,14 @@
     auditCost() { return Math.max(8000, Math.round(this.S.ledger.slice(-28).reduce((a, l) => a + (l.sales || 0), 0) * .004 / 500) * 500); },
     orderAudit() { const S = this.S, c = this.auditCost(); if (S.audit || S.cash < c) return false; this.book('bills', -c); S.audit = S.day + 6; return true; },
     snoop(id) { // a day spent checking one person
-      const S = this.S, b = this.boss(id), e = 'snoop-' + id; if (!b || S.errands.some(x => x.id === e)) return false; const lot = b.role === 'head' ? b.at : b.role === 'area' ? (S.shops.find(s => this.dist(s.id) === b.at) || S.shops[0]).id : null;
+      const S = this.S, b = this.boss(id), e = 'snoop-' + id; if (!b || S.errands.some(x => x.id === e)) return false; const lot = b.role === 'head' || b.role === 'partner' ? b.at : b.role === 'area' ? (S.shops.find(s => this.dist(s.id) === b.at) || S.shops[0]).id : null;
       S.errands.push({ id: e, label: lot ? `Visit ${b.p.name} without warning` : `Check ${b.p.name}’s papers`, short: 'Check', lot, place: lot ? null : D.GRAFT[b.role].at, from: S.day + 1, until: S.day + 10, ok: { snoop: id } }); return true;
     },
     snooped(id) {
       const b = this.boss(id); if (!b) return; if (b.p.skim && this.rnd() < .65) return this.evidence(b, 1, 'You');
       const seen = this.rnd() < .3; if (seen) this.warm(b.p, -.5); this.say(`You found nothing wrong with ${b.p.name}’s work. ${seen ? 'They noticed you looking, and did not like it.' : 'That is not proof that nothing is wrong.'}`);
     },
-    outWith(id) { const S = this.S, k = Object.keys(S.office).find(r => S.office[r].id === id); if (k) this.fireOffice(k); else this.remove(id); S.events = S.events.filter(e => !(['graft', 'tip'].includes(e.type) && e.id === id)); },
+    outWith(id) { const S = this.S, k = Object.keys(S.office).find(r => S.office[r].id === id); if (/^m-/.test(id)) this.mateOut(id.slice(2)); else if (k) this.fireOffice(k); else this.remove(id); S.events = S.events.filter(e => !(['graft', 'tip'].includes(e.type) && e.id === id)); },
     forgive(id) { const b = this.boss(id), p = b.p, n = Math.round((p.grab || 0) * .25); this.S.cash += n; this.note('other', n); p.skim = 0; p.grab = p.proof = p.tips = 0; p.warned = p.since = this.S.day; return n; },
     // ---- court: three hearings, and each one takes your day ------------------------
     sueCost(id) { const b = this.boss(id); return Math.round((8000 + (b.p.grab || 0) * .03) / 100) * 100; },

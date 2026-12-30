@@ -9,11 +9,11 @@
     // ---- what a business feels ------------------------------------------------------
     uses(s) { const t = D.TYPES[s.type]; return D.USES[s.type] || D.USES[t.style]; }, // how much of its supplies is food, gasoline and so on
     lockOf(s) { const L = this.S.eco.lock[D.TYPES[s.type].style]; return L && this.S.day < L.until ? L : null; },
-    basket(s) { const E = this.S.eco, L = this.lockOf(s), ix = L ? L.at : E.ix, U = this.uses(s); let n = 1; for (const k in U) n += U[k] * (ix[k] - 1); return L ? n * 1.02 : n; }, // 1 is the normal price of its supplies
+    basket(s) { const E = this.S.eco, L = this.lockOf(s), ix = L ? L.at : E.ix, U = this.uses(s); let n = 1; for (const k in U) n += U[k] * (ix[k] - 1); n -= (U.power || 0) * this.ownPower(s); return L ? n * 1.02 : n; }, // 1 is the normal price of its supplies
     fuel() { return this.S.eco.ix.fuel; },
     vanDay() { return Math.round(D.VAN.day * (.5 + .5 * this.fuel())); },
-    accepts(s) { return this.S.eco.ok[s.type] || 1; }, // when everyone's costs rise, customers slowly get used to higher prices
-    boom(s) { const x = this.S.eco.temp, k = 1 - D.SLUMP[D.TYPES[s.type].style]; return this.S.slump ? 1 : 1 + x * k * (x > 0 ? .5 : .25); },
+    accepts(s) { const n = this.S.eco.ok[s.type] || 1; return D.TYPES[s.type].style === 'energy' ? n * (.35 + .65 * this.S.eco.ix.power) : n; }, // when everyone's costs rise, customers slowly get used to higher prices
+    boom(s) { const x = this.S.eco.temp, k = 1 - (D.SLUMP[s.type] || D.SLUMP[D.TYPES[s.type].style]); return this.S.slump ? 1 : 1 + x * k * (x > 0 ? .5 : .25); },
     wages() { return 1 + this.S.eco.temp * .1; }, // what new people ask for
     interest(base) { return base * this.S.eco.rate; },
     extra(k) { // what this price costs (or saves) you on an ordinary day, against normal

@@ -20,6 +20,8 @@ Open `index.html` in a browser.
 - `src/sim.js`: the rules. No drawing, runs in Node.
 - `src/company.js`: the bigger business: rivals and suppliers, relationships, upkeep, deliveries, land, positions, corruption, court. Also runs in Node.
 - `src/owner.js`: how companies die and how owners leave: danger signs, hard times, big customers, company loans, court protection, selling, the stock market, other countries. Also runs in Node.
+- `src/economy.js`: prices that move, news, good and bad years, layoffs, looking for suppliers. Also runs in Node.
+- `src/safety.js`: partners who cheat and how to check them, thieves, cameras and guards, rubbish. Also runs in Node.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
@@ -32,5 +34,7 @@ Open `index.html` in a browser.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
 - `node test/company.js` checks the rules in `src/company.js`: land, upkeep, suppliers, corruption, trials, tax, living costs.
 - `node test/owner.js` checks the rules in `src/owner.js`.
+- `node test/economy.js` checks the rules in `src/economy.js`.
+- `node test/safety.js` checks the rules in `src/safety.js`, and that the newest businesses earn money.
 - `node test/broke.js` checks that every surprise can be answered with no money.
 - `node test/story.js` reads every surprise card and looks for holes in the text.
