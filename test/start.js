@@ -41,6 +41,17 @@ const T = {
       const seen = {}; let cash; while (S.day < p.day + 1) { const e = S.events[0]; if (e) { if (e.type === 'ribbon') { seen.ribbon = S.day; cash = S.cash; assert(g.T.shops[id].open); } if (e.type === 'opened') { seen.opened = S.day; assert(e.came > 40 && S.cash > cash + 500, 'paid in cash'); } S.events.shift(); continue; } if (S.evening) g.goOn(); g.tick(.1); }
       assert.equal(seen.ribbon, p.day); assert.equal(seen.opened, p.day); assert(g.buzz(s, p.day) > g.buzz(s, p.day + 2) && g.buzz(s, p.day + 4) === 1); S.day = p.day + 8; assert(!g.inCash(s)); }
   },
+  'money is not free: pressing only the green button earns almost nothing, and careful guessing earns'() {
+    const run = (type, wise) => { let sum = 0; for (let k = 1; k <= 10; k++) { const g = small(k, type), S = g.S; let est = 0, was = 1; while (S.day < 30) { if (S.events.length) { S.events.shift(); continue; }
+      if (S.evening) { const s = S.shops[0], t = D.TYPES[type], h = s.hist[s.hist.length - 1], w = (g.word(S.day + 1) || [0, 1])[1]; if (h && h.open) { const b = h.want / (t.wx[g.weather(S.day)] * was); est = est ? est * .6 + b * .4 : b; }
+        if (wise) s.batch = Math.round((est || t.demand) * t.wx[g.forecast(S.day + 1)] * (w > 1 ? 1.5 : w < 1 ? .5 : 1) / 5) * 5; if (S.health < 20) g.assign(S.day + 1, { k: 'rest' }); was = w; g.goOn(); } g.tick(.1); } sum += S.cash / 10; } return Math.round(sum); };
+    for (const type of ['stand', 'fishball']) { const from = D.CAPITAL - D.START[type].cost, a = run(type, false), b = run(type, true); assert(a < from * 2, `${type}: doing nothing turned ${from} into ${a}`); assert(b > a * 1.8 && b > from * 2, `${type}: guessing well made ${b}, doing nothing ${a}`); }
+  },
+  'a warning says how long the money lasts'() { const g = small(1), S = g.S; S.day = 5; S.cash = 3000; S.ledger = [3, 4, 5].map(d => ({ day: d, sales: 500, supplies: -1100 })); assert.deepEqual(g.runway(), { days: 5, lose: 600 }); S.ledger.forEach(l => { l.sales = 2000; }); assert.equal(g.runway(), 0); },
+  'the news does not repeat itself, and long lines cost a star'() {
+    for (let k = 1; k < 9; k++) { const g = small(k), S = g.S, c = {}; for (S.day = 1; S.day < 24; S.day++) { g.newWord(); if (S.word) c[S.word.k] = (c[S.word.k] || 0) + 1; } assert(Math.max(...Object.values(c)) < 4, JSON.stringify(c)); }
+    const g = small(2), s = g.S.shops[0]; g.S.day = 3; s.hist = [{ day: 3, open: true, owner: true, want: 200, sold: 100, units: 100, lost: 90, left: 0, profit: 900, why: { long: 90 } }]; assert(g.lesson().stars < 3); s.hist[0].why = { long: 10 }; assert.equal(g.lesson().stars, 3);
+  },
   'big moments get a card: the first day away, and the truth after letting someone go'() {
     const g = small(5), S = g.S; g.skipGuide(); S.cash = 30000; g.hire(S.pool[0].id, 'stand'); const p = Object.values(S.staff)[0]; Object.assign(p, { trained: 1, skill: .9, honest: false, wd: 6 }); const seen = []; S.day = 2; S.plan[3] = S.plan[4] = { k: 'rest' };
     const go = to => { while (S.day < to) { const e = S.events.shift(); if (e) { if (e.type === 'note') seen.push(e.t); continue; } if (S.evening) g.goOn(); g.tick(.1); } }; go(6); assert.equal(seen.filter(x => x === 'It ran without you').length, 1);

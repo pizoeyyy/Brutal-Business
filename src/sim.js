@@ -57,6 +57,7 @@
     dow(day) { return (day - 1) % 7; }
     weather(day) {
       const S = this.S;
+      if (day < S.day && !S.wx[day]) return 'cloud'; // long past, and forgotten
       while (!S.wx[day]) {
         let d = S.day; while (S.wx[d]) d++;
         const m = D.date(d).m, wet = D.WET[m];

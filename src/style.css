@@ -137,3 +137,4 @@ label.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointe
 .opts.ways{display:grid;max-height:none}.ways button{padding-top:9px;padding-bottom:9px}.small #speed{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr)}#goal{min-height:44px}
 .each{display:grid;gap:12px;margin:4px 0}.each .three{font-size:22px}.each p{font-size:15px;margin:3px 0 0}.bar2{height:10px;border-radius:6px;background:#e3e0ee;overflow:hidden;margin-top:3px}.bar2 i{display:block;height:100%;background:#2fa866}.bar2 i.neg{background:#c21f3a}.amt{border-top:2px solid #eceef6;margin-top:14px;padding-top:2px}.news .btn{justify-self:start;margin-top:6px}
 .nmr{display:flex;gap:8px;align-items:stretch}.nmr input{flex:1;min-width:0;margin:0}.nmr .btn{flex:none}#modal .ways button{padding-block:7px}#modal .who2{margin:6px 0}
+.slip.bad{background:#fde3e1}

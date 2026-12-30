@@ -183,3 +183,5 @@ flowchart LR
 | 102 | One price a day | Shops, Price | The price tag stays until the evening. Before, you could open cheap and raise the price at noon |
 | 103 | Guessing for every shop | Evening | With two to four shops, each has its own stars, sentence and amount for tomorrow. You can let a shop decide by itself |
 | 104 | Your shop is ready | Card, Evening | When the building work ends, a card asks you to open it. No new callers while you are building your second shop |
+| 105 | Money is hard | Everywhere | Thinner profit, higher rent and living costs. Doing nothing earns almost nothing at the stand and the cart, and several bad days in a row chase customers away |
+| 106 | How long your money lasts | Evening | When you are losing money, the evening says how much a day and on which day it is gone |

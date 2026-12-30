@@ -119,12 +119,12 @@
   // wk: weekend multiplier. peak: when people come. sea: season multipliers (hot Mar-May, wet Jun-Oct, xmas Dec).
   // demand = customers on an ordinary day at reputation 50 and the usual price.
   const TYPES = {
-    stand:    { name: 'Palamig stand', tag: 'Stand', item: 'cup', price: 45, min: 25, max: 80, cost: 19, demand: 76, wx: { sun: 1.3, cloud: 1, rain: 0.55 }, rent: 150, slots: 2, stock: true, up: [6000, 20000], sea: { hot: 1.35 }, cool: true, color: '#e8343f' },
+    stand:    { name: 'Palamig stand', tag: 'Stand', item: 'cup', price: 45, min: 25, max: 80, cost: 23, demand: 76, wx: { sun: 1.3, cloud: 1, rain: 0.55 }, rent: 430, slots: 2, stock: true, up: [6000, 20000], sea: { hot: 1.35 }, cool: true, color: '#e8343f' },
     // the other first businesses you can pick
-    fishball: { name: 'Fishball cart', tag: 'Cart', item: 'stick', price: 30, min: 18, max: 55, cost: 11, demand: 118, wx: { sun: 1.05, cloud: 1.1, rain: 0.6 }, rent: 120, slots: 2, stock: true, peak: 'late', food: true, sea: { xmas: 1.3 }, up: [6000, 20000], color: '#f2a01f' },
-    sarisari: { name: 'Sari-sari store', tag: 'Store', item: 'item', price: 55, min: 44, max: 75, cost: 38, demand: 135, wx: { sun: 1, cloud: 1, rain: 0.95 }, rent: 100, slots: 2, stock: false, creditDays: 14, creditShare: 0.25, payer: 'Your neighbours', sea: { xmas: 1.25 }, up: [6000, 20000], color: '#3f7be8' },
-    barber:   { name: 'Barber chair', tag: 'Barber', item: 'haircut', price: 120, min: 70, max: 220, cost: 14, demand: 14, wx: { sun: 1, cloud: 1, rain: 0.85 }, rent: 250, slots: 2, stock: false, service: true, wk: 1.3, loyal: true, sea: { xmas: 1.3 }, up: [6000, 20000], color: '#1ba39a' },
-    phonefix: { name: 'Phone repair kiosk', tag: 'Kiosk', item: 'repair', price: 380, min: 240, max: 620, cost: 215, demand: 9, wx: { sun: 1, cloud: 1, rain: 1.05 }, rent: 200, slots: 2, stock: false, service: true, sea: { xmas: 1.2 }, up: [6000, 20000], color: '#8c4bb0' },
+    fishball: { name: 'Fishball cart', tag: 'Cart', item: 'stick', price: 30, min: 18, max: 55, cost: 14, demand: 118, wx: { sun: 1.05, cloud: 1.1, rain: 0.6 }, rent: 460, slots: 2, stock: true, peak: 'late', food: true, sea: { xmas: 1.3 }, up: [6000, 20000], color: '#f2a01f' },
+    sarisari: { name: 'Sari-sari store', tag: 'Store', item: 'item', price: 55, min: 44, max: 75, cost: 42, demand: 110, wx: { sun: 1, cloud: 1, rain: 0.95 }, rent: 400, slots: 2, stock: false, creditDays: 7, creditShare: 0.14, payer: 'Your neighbours', sea: { xmas: 1.25 }, up: [6000, 20000], color: '#3f7be8' },
+    barber:   { name: 'Barber chair', tag: 'Barber', item: 'haircut', price: 120, min: 70, max: 220, cost: 25, demand: 14, wx: { sun: 1, cloud: 1, rain: 0.85 }, rent: 600, slots: 2, stock: false, service: true, wk: 1.3, loyal: true, sea: { xmas: 1.3 }, up: [6000, 20000], color: '#1ba39a' },
+    phonefix: { name: 'Phone repair kiosk', tag: 'Kiosk', item: 'repair', price: 380, min: 240, max: 620, cost: 255, demand: 9, wx: { sun: 1, cloud: 1, rain: 1.05 }, rent: 520, slots: 2, stock: false, service: true, sea: { xmas: 1.2 }, up: [6000, 20000], color: '#8c4bb0' },
     canteen:  { name: 'School canteen', item: 'snack', price: 40, min: 25, max: 65, cost: 18, demand: 92, wx: { sun: 1, cloud: 1, rain: 0.95 }, rent: 200, slots: 2, stock: true, weekdays: true, creditDays: 14, creditShare: 0.6, up: [9000, 26000], payer: 'The school', color: '#2fa866' },
     milktea:  { name: 'Milk tea shop', item: 'milk tea', price: 95, min: 60, max: 150, cost: 40, demand: 58, wx: { sun: 1.2, cloud: 1, rain: 0.7 }, rent: 600, slots: 2, stock: true, trend: true, up: [16000, 42000], sea: { hot: 1.2 }, cool: true, food: true, color: '#f26ca7' },
     bakery:   { name: 'Bakery', item: 'bread', price: 60, min: 35, max: 100, cost: 24, demand: 86, wx: { sun: 0.95, cloud: 1, rain: 1.05 }, rent: 500, slots: 3, stock: true, up: [18000, 48000], sea: { xmas: 1.5 }, food: true, color: '#f08a35' },
@@ -193,7 +193,7 @@
   const START = {
     stand: { cost: 4000, pic: 'juice', line: 'Cold drinks by the plaza.', level: 'Easy start', pros: ['Very busy on hot days', 'Cheap to open', 'Good profit on each cup'], cons: ['Rain keeps people away', 'Leftovers are thrown away'] },
     fishball: { cost: 3500, pic: 'grill', line: 'Fishballs on a stick, after school and work.', level: 'Easy start', pros: ['Cheapest to open', 'The most customers', 'Keeps most of each sale'], cons: ['Everyone comes at once, late in the day', 'Rain hurts, and leftovers are thrown away'] },
-    sarisari: { cost: 6500, pic: 'rack', line: 'Small goods for the whole street.', level: 'Steady', pros: ['Sells the same in any weather', 'Nothing spoils'], cons: ['Very thin profit on each item', 'Neighbours pay for a quarter of it two weeks later'] },
+    sarisari: { cost: 5000, pic: 'rack', line: 'Small goods for the whole street.', level: 'Steady', pros: ['Sells the same in any weather', 'Nothing spoils'], cons: ['Very thin profit on each item', 'Some neighbours pay a week later'] },
     barber: { cost: 5000, pic: 'chair', line: 'One chair, one mirror, your hands.', level: 'Hands on', pros: ['Almost all of each haircut is yours', 'Nothing to throw away', 'Strong weekends'], cons: ['You can only cut so much hair in a day', 'If a barber leaves you, their regulars follow'] },
     phonefix: { cost: 7500, pic: 'phone', line: 'Cracked screens and dead batteries.', level: 'Risky', pros: ['Every repair is worth a lot', 'Rain does not matter', 'Nothing to throw away'], cons: ['Few customers a day', 'One mistake costs a whole repair', 'Little cash left to start with'] },
   };
@@ -456,9 +456,9 @@
   ];
   // What you take from the business to live on, per day. body: health each day.
   const LIVING = [
-    { name: 'Tight', body: -1.5, info: 'A shared room, rice and eggs, long walks. It wears you down.', parts: [['Room', 90], ['Food', 120], ['Light and water', 30], ['Getting around', 20], ['Family', 20]] },
-    { name: 'Normal', body: 0, info: 'A small house and three meals.', parts: [['House rent', 120], ['Food', 170], ['Light and water', 40], ['Getting around', 40], ['Family', 30]] },
-    { name: 'Comfortable', body: 1.2, info: 'Good food, and aircon at night. You last a little longer.', parts: [['House rent', 220], ['Food', 280], ['Light and water', 90], ['Getting around', 80], ['Family', 80]] },
+    { name: 'Tight', body: -1.5, info: 'A shared room, rice and eggs, long walks. It wears you down.', parts: [['Room', 120], ['Food', 160], ['Light and water', 40], ['Getting around', 30], ['Family', 30]] },
+    { name: 'Normal', body: 0, info: 'A small house and three meals.', parts: [['House rent', 190], ['Food', 170], ['Light and water', 50], ['Getting around', 50], ['Family', 50]] },
+    { name: 'Comfortable', body: 1.2, info: 'Good food, and aircon at night. You last a little longer.', parts: [['House rent', 260], ['Food', 280], ['Light and water', 90], ['Getting around', 80], ['Family', 80]] },
     { name: 'Generous', body: 2.5, info: 'You eat well, sleep well, and send money to your parents.', parts: [['House rent', 450], ['Food', 450], ['Light and water', 200], ['Getting around', 200], ['Family', 300]] },
   ];
   // Why staff ask for money early: [days of pay, serious?, words]

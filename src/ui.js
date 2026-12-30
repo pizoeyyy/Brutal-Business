@@ -75,8 +75,8 @@
   // what a small shop needs to see. Everything else appears when it is useful
   // ---- opening day -----------------------------------------------------
   const openList = e => { const S = sim.S, s = sim.shop(e.id), d = s.party.day; return S.shops.filter(x => x !== s).slice(0, 3).map(x => { const c = sim.staffOn(x, d); return `<li>${esc(x.name || tname(x.id))}: ${c.length ? c.map(p => esc(p.name)).join(' and ') : '<span class="badt">closed that day, nobody is there</span>'}</li>`; }).join(''); };
-  const LATER = { deals: 1, money: 1, home: 1, goals: 1 };
-  const shows = k => { const S = sim.S, G = S.guide; if (!G || !k || k === 'more' || k === 'evening') return true; if (sim.learning()) return k === 'shops' ? sim.can('price') : k === 'people' ? Object.keys(S.staff).length > 0 : false; return LATER[k] || k === 'shops' || k === 'people' || (k === 'book' ? Object.keys(S.staff).length > 0 || S.records > 0 : S.shops.length > 1 || Object.keys(S.deals).some(x => S.deals[x].state === 'signed') || S.day > 70); };
+  const LATER = { deals: 1, home: 1, goals: 1 }; // one new button at a time: the others come when there is a reason for them
+  const shows = k => { const S = sim.S, G = S.guide; if (!G || !k || k === 'more' || k === 'evening') return true; if (k === 'money' && (S.cash < 3000 || S.loans.length)) return true; if (sim.learning()) return k === 'shops' ? sim.can('price') : k === 'people' ? Object.keys(S.staff).length > 0 : false; return LATER[k] || k === 'shops' || k === 'people' || (k === 'book' ? S.shops.length > 1 || S.records > 0 || S.stolen > 0 || S.day > 60 : k === 'money' ? S.shops.length > 1 || Object.keys(S.deals).some(x => S.deals[x].state === 'signed') || S.day > 40 : S.shops.length > 1 || S.day > 70); };
   function menu() {
     document.body.classList.toggle('small', sim.learning()); document.body.classList.toggle('nohp', sim.learning() && !sim.can('gear'));
     const b = badge(); $('menu').innerHTML = [['shops', 'Shops', I.shop], ['people', 'People', I.people], ['deals', 'Deals', I.deal], ['money', 'Money', I.money], ['company', 'Company', I.firm], ['book', 'Records', I.book], ['more', 'More', I.more]].filter(x => shows(x[0])).map(([k, n, p]) => `<button type="button" data-open="${k}" aria-pressed="${open === k}">${ic(p)}${n}${b[k] ? `<span>${b[k]}</span>` : ''}</button>`).join('');
@@ -85,6 +85,7 @@
     const S = sim.S, el = $('isles'); el.hidden = !S.ch; if (!S.ch) return; const h = to || view.here();
     const html = D.CHAPTERS.slice(0, S.ch + 1).map(c => `<button type="button" data-isle="${c.dist}" aria-pressed="${h === c.dist}">${c.name}</button>`).join(''); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  let momentAt = 0;
   function daily() { // one small shop: how the day is going, and now and then something to do about it
     const S = sim.S, one = !!S.guide && S.shops.length === 1, r = sim.T.shops.stand, on = one && S.phase === 'day' && r && r.open, t = D.TYPES[typeOf('stand')], m = sim.moment(), el = $('moment');
     const few = !sim.learning() && S.shops.length > 1 && S.shops.length < 5 && S.phase === 'day'; // see all your shops earn at the same time
@@ -92,7 +93,7 @@
     $('today').hidden = !on; if (on) { $('today').firstElementChild.textContent = `${r.sold} served${t.stock ? `, ${num(r.stock)} left` : ''}`; $('today').querySelector('b').style.width = Math.min(100, S.t / Sim.DAY * 100) + '%'; }
     if (!m || open && innerWidth < 761 || speed === 3) { el.hidden = true; el.dataset.k = ''; return; }
     const x = m.k === 'topped' ? [m.left ? `Only ${m.left} ${m.item}${m.left > 1 ? 's' : ''} left!` : 'Sold out, and people still come!', `Make ${m.n} more for ₱${num(m.cost)}`] : m.k === 'sale' ? [`${m.n} ${m.item}s left, and it is getting late`, `Sell them for ₱${m.price} each`] : ['People are losing patience', 'Talk to them, so they stay'];
-    el.innerHTML = `<b>${x[0]}</b><span>${x[1]}</span>`; if (el.dataset.k !== m.k) { el.dataset.k = m.k; Sound.ding(); } el.hidden = false;
+    el.innerHTML = `<b>${x[0]}</b><span>${x[1]}</span>`; if (el.dataset.k !== m.k) { el.dataset.k = m.k; momentAt = performance.now(); Sound.ding(); } el.hidden = false;
   }
   const early3 = () => sim.learning() && sim.S.day < 4; // the first days are short, and worth watching
   function confetti() {
@@ -198,7 +199,7 @@
     return one ? o : `<div class="amt">${o}</div>`;
   }
   function gearP(s, learn, one) { // what would help this shop most
-    const S = sim.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1], y = h && h.why || {}, fix = (y.long || 0) > 8 ? 'fast' : (h && h.left || 0) > 15 && t.stock ? 'keep' : '', cards = D.GEAR[s.type].filter(x => !s.gear[x[0]] && !D.FIX[x[0]].days).map(x => [...x, D.gearCost(s.type, x[0])]).sort((a, b) => (b[0] === fix) - (a[0] === fix) || a[3] - b[3]).slice(0, fix && !s.gear[fix] || !one ? 1 : learn ? 2 : 3);
+    const S = sim.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1], y = h && h.why || {}, fix = (y.long || 0) > 8 ? 'fast' : (h && h.left || 0) > 15 && t.stock ? 'keep' : '', crowd = (y.long || 0) > 8 || (y.soldout || 0) > 8, cards = D.GEAR[s.type].filter(x => !s.gear[x[0]] && !D.FIX[x[0]].days && !(crowd && x[0] === 'seen')).map(x => [...x, D.gearCost(s.type, x[0])]).sort((a, b) => (b[0] === fix) - (a[0] === fix) || a[3] - b[3]).slice(0, fix && !s.gear[fix] || !one ? 1 : learn ? 2 : 3);
     const body = s.work ? `<p class="goodt">${gearOf(s.type, s.work.kind)[1]}: ready ${when(s.work.from + s.work.days)}.</p>` : cards.map(([k, n, pic, c]) => `<div class="buy">${PIC(pic, 52)}<span><b>${n}</b>${k === fix ? ` <span class="goodt">${fix === 'fast' ? `${y.long} left the line today` : `${h.left} left over today`}</span>` : ''}<br><span class="dim">${D.does(s.type, k)}</span></span><button type="button" class="btn ${S.cash < c ? 'soft' : ''}" data-sgear="${s.id}:${k}" ${S.cash < c ? 'disabled' : ''}>₱${num(c)}</button></div>`).join('');
     return body && (one ? body : `<h4>${esc(tname(s.id))}</h4>${body}`);
   }
@@ -214,6 +215,8 @@
     else if (L) o += `<div class="res"><div class="row"><b class="big ${p < 0 ? 'badt' : 'goodt'}">${sgn(p)}</b>${threeS(L.stars)}</div><p>${G.record ? '<b class="goodt">Your best day so far.</b> ' : ''}${L.free ? `<b class="goodt">${esc(L.free)}</b> ` : ''}${esc(L.text)}</p>${L.stars === 3 ? `<p class="dim">${h.tip ? `Happy customers left ₱${num(h.tip)} in tips. ` : ''}Word gets around, and more people will come.</p>` : L.stars === 1 ? `<p class="dim">${h.lost > 15 ? 'Some of them will not come back.' : 'Try to come closer tomorrow.'}</p>` : ''}${flow}</div>`;
     if (!S.day) o += `<p>This is your ${low(t.name)}. You do everything yourself: ${t.stock ? `every evening you decide how many ${t.item}s to make for the next day` : 'every evening you decide your price for the next day'}, then you watch it sell.</p>`;
     for (const id in S.deals) { const d = S.deals[id]; if (ready(d) && d.state === 'signed') o += `<div class="news"><b>The ${low(D.TYPES[id].name)} is ready to open</b><button type="button" class="btn go" data-openshop="${id}">Open it</button></div>`; }
+    { const R = S.day ? sim.runway() : 0; if (R && R.days < 25) o += `<div class="slip bad"><span><b>You are losing about ₱${num(R.lose)} a day.</b> ${S.cash <= 0 ? 'You already owe money.' : `At this rate, your money is gone in ${R.days} day${R.days > 1 ? 's' : ''}.`}</span>${shows('money') ? '<button type="button" class="btn soft" data-go="money">See loans</button>' : ''}</div>`; }
+    if (learn && S.health < 30 && !tired) o += '<p class="badt">You are worn out. When the heart is empty, you collapse and lose two days.</p>';
     if (G.fresh) o += `<div class="news"><b>New: ${low(G.fresh[0])}</b><span>${esc(G.fresh[1])}</span></div>`;
     const need = sim.can('gear') && S.shops.find(x => !x.staff.length); if (need && learn && G.at === 3) o += hireP(need);
     { const a = advice(S); if (!learn && a[0]) o += `<div class="slip"><span>${esc(a[0])}</span>${a[1] ? `<button type="button" class="btn soft" data-go="${a[2]}">${a[1]}</button>` : ''}</div>`; }
@@ -806,7 +809,8 @@
   // ---- loop ------------------------------------------------------------
   let last = 0, hudT = 0; for (const k of ['pointerdown', 'wheel', 'keydown', 'touchmove']) $('panel').addEventListener(k, () => { touched = performance.now(); }, { passive: true }); // the evening waits while you are reading something else
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const x = paused || sim.S.events.length || (open && innerWidth < 761 && !sim.S.evening) ? 0 : pace[speed] * (speed === 0 && sim.learning() ? 2 : 1);
+    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; let x = paused || sim.S.events.length || (open && innerWidth < 761 && !sim.S.evening) ? 0 : pace[speed] * (speed === 0 && sim.learning() ? 2 : 1);
+    if (!$('moment').hidden && performance.now() - momentAt < 9000) x = Math.min(x, .7); // give the player time to tap it
     let left = dt * x; const step = x > 10 ? .1 : .05; while (left > 0 && !sim.S.events.length) { sim.tick(Math.min(step, left)); left -= step; }
     if (speed === 3 && sim.S.events.length) { speed = 0; speeds(); } // skipping ends when something needs you
     const f0 = sim.T.fx.length ? sim.T.fx[sim.T.fx.length - 1] : null; if (f0) f0.bad ? Sound.oops() : Sound.coin();

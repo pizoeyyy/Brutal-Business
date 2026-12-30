@@ -5,8 +5,8 @@
   const many = (t, n) => n + ' ' + t.item + (n === 1 ? '' : 's');
   // what people say about tomorrow, and how much it changes the day
   const WORDS = {
-    game: ['There is a basketball game on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65],
-    road: ['The road in front is closed for repairs.', .38], tv: ['Everyone stays home for the boxing match on TV.', .35], free: ['A new stall gives away free samples.', .45], school: ['There is no school, and the market is closed.', .4], water: ['The street has no water, so people stay away.', .38],
+    game: ['There is a basketball game on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65], market: ['The big Sunday market is on the plaza this time.', 1.7], exams: ['The college has its last exam, and everyone comes out at noon.', 1.75], parade: ['A small parade goes down this street.', 1.6],
+    road: ['The road in front is closed for repairs.', .38], tv: ['Everyone stays home for the boxing match on TV.', .35], free: ['A new stall gives away free samples.', .45], school: ['There is no school, and the market is closed.', .4], water: ['The street has no water, so people stay away.', .38], power: ['The power is cut on the whole street.', .42], police: ['Police are checking every car, so people go around.', .4],
   };
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
   const STEPS = [
@@ -39,13 +39,13 @@
     },
     newWord() {
       const S = this.S, G = S.guide, day = S.day + 1; if (!this.few()) { delete S.word; return; } const old = G.said = G.said || [];
-      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick(Object.keys(WORDS).filter(k => !old.includes(k) && !(wet && WORDS[k][1] < 1))) }; old.push(S.word.k); if (old.length > 4) old.shift();
+      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick((L => L.filter(k => !old.slice(-9).includes(k)).length ? L.filter(k => !old.slice(-9).includes(k)) : L.sort((a, b) => old.lastIndexOf(a) - old.lastIndexOf(b)).slice(0, 2))(Object.keys(WORDS).filter(k => !(wet && WORDS[k][1] < 1)))) }; old.push(S.word.k); if (old.length > 30) old.shift();
     },
     // ---- the lesson of the day: one sentence, the biggest thing first ---------------------
     lesson(s = this.shop('stand')) {
       const S = this.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
       const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = s.gear.keep ? Math.round(left * .34) : left, long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
-      const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > h.want * .4 ? 2 : 3), away = Math.max(out, h.lost || 0); let text;
+      const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > Math.max(15, h.want * .25) ? 2 : 3), away = Math.max(out, h.lost || 0); let text;
       if (t.stock && out > left && off >= .08) text = `You ran out. ${away} people went home without one, about ${peso(away * s.price)} you could have sold.`;
       else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
       else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
@@ -58,15 +58,19 @@
     },
     guideNight() { // after closing
       const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(); for (const x of S.shops) if (this.few() && x !== s) this.starNight(x);
-      h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); if (h.open && L && L.stars === 3 && h.owner) this.tips(h); const p = Math.round(this.constructor.profit(this.today()));
-      if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + [0, -4, .5, 3][G.stars], 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
+      h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); if (h.open && L && L.stars === 3 && h.owner && D.TYPES[s.type].stock) this.tips(h); const p = Math.round(this.constructor.profit(this.today()));
+      if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + this.streak(s, G.stars), 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
       if (h.price !== G.was) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
       delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
       this.newWord();
     },
     tips(h) { h.tip = Math.max(10, Math.round(h.rev * .015) * 10); this.book('sales', h.tip); h.profit += h.tip; },
+    runway() { // how many days the money lasts if the coming days are like the last ones
+      const L = this.S.ledger.slice(-5); if (L.length < 3) return 0; const p = L.reduce((a, l) => a + this.constructor.profit(l), 0) / L.length; return p < -40 ? { days: Math.max(1, Math.floor(Math.max(0, this.S.cash) / -p)), lose: Math.round(-p / 10) * 10 } : 0;
+    },
+    streak(s, stars) { s.bad = stars === 1 ? (s.bad || 0) + 1 : 0; return stars === 1 ? -Math.min(9, 2 + s.bad * 2) : D.TYPES[s.type].stock ? [0, 0, .5, 3][stars] : [0, 0, 0, .4][stars]; }, // without an amount to guess, stars come easily, so they are worth less. One bad day is forgiven, a week of them is not
     starNight(s) { // the other shops get stars too
-      const S = this.S, h = s.hist[s.hist.length - 1]; if (!h || h.day !== S.day) return; h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); const L = this.lesson(s); if (!L) return; h.stars = L.stars; s.rep = clamp(s.rep + [0, -2, .5, 3][L.stars], 3, 100); if (L.stars === 3 && h.owner) this.tips(h);
+      const S = this.S, h = s.hist[s.hist.length - 1]; if (!h || h.day !== S.day) return; h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); const L = this.lesson(s); if (!L) return; h.stars = L.stars; s.rep = clamp(s.rep + this.streak(s, L.stars), 3, 100); if (L.stars === 3 && h.owner && D.TYPES[s.type].stock) this.tips(h);
     },
     checkStep() { // hiring or buying counts at once, not only at night
       const G = this.S.guide; if (this.learning() && G.at > 1 && G.at < 4 && this.step().done(this, this.shop('stand'))) { this.nextStep(); return true; } return false;
