@@ -27,7 +27,7 @@ const T = {
     assert(await p.isDisabled('[data-ev=offer]')); await p.fill('#f-offer', '650'); await p.click('[data-ev=offer]'); assert.match(await p.textContent('.card'), /best/); await p.fill('#f-offer', '730'); await p.click('[data-ev=offer]'); assert.equal(await p.evaluate(() => Object.values(BB.sim.S.staff)[0].wage), 730);
   },
   async 'copy, new game, paste, bad code'(p) {
-    await start(p); await p.evaluate(() => { BB.sim.S.day = 77; }); await p.click('[data-open=more]'); await p.click('[data-act=copy]'); const c = await p.inputValue('#f-code');
+    await start(p); await p.evaluate(() => { BB.sim.S.day = 77; BB.sim.onSave(); }); await p.click('[data-open=more]'); await p.click('[data-act=copy]'); const c = await p.inputValue('#f-code');
     await p.click('[data-act=new]'); await p.click('[data-act=new]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 1); await start(p);
     await p.click('[data-open=more]'); await p.fill('#f-code', 'nonsense'); await p.click('[data-act=paste]'); assert.match(await p.textContent('#codemsg'), /does not work/);
     await p.fill('#f-code', c); await p.click('[data-act=paste]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 77);
@@ -66,11 +66,20 @@ const T = {
     await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');
     await p.evaluate(() => { const g = BB.sim, S = g.S; g.hire(S.pool[0].id, 'stand'); const q = Object.values(S.staff)[0]; q.wage = 500; for (let i = 0; i < 10; i++) g.earn(q); S.cash = 9000; S.events.push({ type: 'advance', id: q.id, amt: 2000, serious: 1, why: 'My child needs medicine.' }); });
     await p.click('[data-ev=a1]'); assert.deepEqual(await p.evaluate(() => [BB.sim.S.cash, BB.sim.payroll()]), [7000, 3000]); await p.waitForFunction(() => /Salaries 14 Jun: ₱3,000/.test(document.querySelector('#due').textContent));
+    await p.evaluate(() => { const S = BB.sim.S; S.cash = -500; S.events.push({ type: 'advance', id: +Object.keys(S.staff)[0], amt: 2000, serious: 0, why: 'School shoes.' }); }); await p.click('[data-ev=a0]'); await p.waitForFunction(() => !BB.sim.S.events.length); await p.evaluate(() => { BB.sim.S.cash = 7000; });
     await p.click('[data-open=people]'); assert.match(await p.textContent('#pay'), /2,000/); await p.selectOption('#f-lend', 'no'); assert.equal(await p.evaluate(() => BB.sim.S.lendRule), 'no');
     await p.evaluate(() => { BB.sim.S.cash = 1000; BB.sim.payTime(); }); assert.match(await p.textContent('.card'), /short/); await p.click('[data-ev=pl]'); assert.deepEqual(await p.evaluate(() => [BB.sim.S.cash, BB.sim.payroll(), BB.sim.S.loans.length]), [3000, 0, 1]);
     await p.evaluate(() => { const g = BB.sim, q = Object.values(g.S.staff)[0]; q.loyal = 0; q.honest = true; g.rnd = () => .99; g.earn(q); g.S.cash = 9000; g.payTime(); }); await p.click('[data-hold]'); await p.click('[data-hold]'); await p.click('[data-hold]'); assert.equal(await p.locator('[data-ev=p1]').count(), 0); await p.click('[data-ev=p0]');
     assert.deepEqual(await p.evaluate(() => { const g = BB.sim, q = Object.values(g.S.staff)[0]; return [q.loyal, q.due, g.S.cash]; }), [-1, 500, 9000]); assert.match(await p.textContent('#panel'), /Paid late once/); await p.click('[data-act=paynow]'); await p.click('[data-gift]'); assert.equal(await p.evaluate(() => Object.values(BB.sim.S.staff)[0].loyal), -.5);
     await p.click('[data-open=money]'); await p.click('#panel [data-open=home]'); await p.click('[data-living="2"]'); assert.match(await p.textContent('#panel'), /₱750/); await p.click('[data-speed="3"]'); await p.waitForSelector('[data-act=start]', { timeout: 20000 }); assert.equal(await p.evaluate(() => BB.sim.today().home), -750);
+  },
+  async 'saves cannot be used to make or lose money'(p) {
+    const cash = () => p.evaluate(() => Math.round(BB.sim.S.cash)), re = async () => { await p.reload(); await p.waitForFunction(() => window.BB); };
+    await start(p, 'fishball'); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]'); const spent = 6500 - await cash(); assert(spent > 500); await re(); assert(Math.abs(6500 - await cash() - spent) < 500, 'supplies bought once');
+    await p.evaluate(() => BB.setSpeed(2)); await p.waitForFunction(() => BB.sim.T.shops.stand.sold > 25); await p.click('[data-speed="-1"]'); await p.click('[data-open=more]'); await p.click('[data-act=copy]'); await p.click('[data-act=paste]'); await p.waitForFunction(() => BB.sim.S.t < 1); assert(await cash() < 6500 - spent + 500, 'half a day of sales is not kept'); assert.equal(await p.evaluate(() => BB.sim.S.day), 1);
+    await p.keyboard.press('Escape'); await p.click('[data-day="3"]'); await p.click('[data-speed="3"]'); await p.waitForSelector('[data-act=start]', { timeout: 20000 }); assert(await p.isHidden('#choose')); // the evening wins over an open chooser
+    const c = await cash(); await p.click('[data-buy="gear:stand:seen"]'); await p.click('[data-gear]'); const d = await cash(); assert(d < c); await re(); await p.waitForSelector('[data-act=start]'); assert.equal(await cash(), d, 'the evening is saved'); assert(await p.evaluate(() => !!BB.sim.shop('stand').work));
+    await p.click('[data-act=close]'); await p.waitForFunction(() => /^Plan/.test(document.querySelector('#goal').textContent)); await p.click('[data-speed="3"]'); await p.waitForSelector('[data-act=start]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 1); await p.click('[data-act=start]'); await p.waitForFunction(() => BB.sim.S.day === 2);
   },
   async 'research, team and records'(p) {
     await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]'); await p.evaluate(() => { BB.sim.S.cash = 90000; }); await p.click('[data-open=shops]'); assert.match(await p.textContent('#fc'), /maybe/);

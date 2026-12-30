@@ -24,7 +24,7 @@ flowchart LR
 | # | Feature | Where | Works when |
 |---|---|---|---|
 | 1 | Watch the day | Town | Customers walk up, queue, pay (`+45`) or leave with `!` |
-| 2 | Speed | Pause, Play, Fast (8x), End day | Space also pauses. End day goes to the next evening |
+| 2 | Speed | Pause, Play, Fast (8x), End day | Space also pauses. End day goes to the next evening. At night it becomes Evening, which opens the evening card again |
 | 3 | Evening stop | Opens after closing | Shows profit, where money went, one piece of advice, tomorrow, upgrades |
 | 4 | Plan tomorrow | Evening, or tap a day on the week board, or tap a place in town | The red figure on that day changes name and colour |
 | 5 | Plan ahead | Week board, 7 days | Weather, payday, fiesta, tax and typhoon show on the day |
@@ -84,7 +84,7 @@ flowchart LR
 | 33 | 27 surprises | Cards, about every week | Choices with later consequences |
 | 34 | Your house | Tap your red-roofed house, or You in People | Better rest, fewer calls, easier travel |
 | 35 | Ending | Card | A whole month of rest that still earns |
-| 36 | Saves | More | Every morning in the browser, plus a code to copy |
+| 36 | Saves | More | Every morning and evening in the browser, plus a code to copy |
 
 ## Added in version 2
 
