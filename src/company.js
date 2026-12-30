@@ -71,7 +71,7 @@
     friendly(s) { return !s.share && this.S.pal[s.id] ? 1 + this.tie(this.S.pal[s.id].warm) * .015 : 1; }, // partners without a part send you customers
     ties() { // every morning
       const S = this.S, buyer = !!S.office.buyer, step = (who, get, set, up, seen, grow) => { const a = get(), t = this.tie(a); let w = a; if (a < 45) w += grow; else if (buyer && up && a < 72) w += .3; else if (S.day - seen > 28 && !(buyer && up)) w -= .35; w = clamp(w, 0, 100); set(w); const n = this.tie(w); if (n !== t && (n > 1 || n < t)) this.say(n > t ? `${who} sees you as a ${n > 2 ? 'friend' : 'regular'} now.${up ? ' Your price went down.' : ''}` : `You have not visited ${who} for a while. ${up ? 'Your price went up a little.' : 'You are less close now.'}`, n > t ? 'good' : 'bad'); };
-      for (const k in D.STYLES) if (this.supSpend(k)) { const p = this.sup(k); if (p.deal && S.day >= p.deal.until) { if (p.deal.i === p.at) this.say(`${D.SUPPLIERS[k][p.at]} wanted you as a customer, and has you now. The discount is over.`, 'bad'); p.deal = null; } step(D.SUPPLIERS[k][p.at], () => p.warm[p.at], w => p.warm[p.at] = w, true, p.seen, .3); p.warm.forEach((w, i) => { if (i !== p.at) p.warm[i] = Math.max(0, w - .2); }); }
+      for (const k in D.STYLES) if (this.supSpend(k)) { const p = this.sup(k); if (p.deal && S.day >= p.deal.until) { if (p.deal.i === p.at) this.say(`${D.SUPPLIERS[k][p.at]} wanted you as a customer, and has you now. The discount is over.`, 'bad'); p.deal = null; } step(D.SUPPLIERS[k][p.at], () => p.warm[p.at], w => p.warm[p.at] = w, true, p.seen, .55); p.warm.forEach((w, i) => { if (i !== p.at) p.warm[i] = Math.max(0, w - .2); }); }
       for (const id of this.partners()) { const p = this.pal(id); step(D.DEALS[id].who, () => p.warm, w => p.warm = w, false, p.seen, .12); }
     },
     visitName(k) { const [t, id] = k.split('-'); return t === 'sup' ? D.SUPPLIERS[id][this.sup(id).at] : D.DEALS[id].who; },
@@ -82,8 +82,8 @@
     visited(k) {
       const S = this.S, [t, id] = k.split('-'); if (t === 'find') { // in hard times suppliers fight for customers too
         const p = this.sup(id), first = !p.found, hard = S.slump || this.S.shops.some(s => D.TYPES[s.type].style === id && this.basket(s) > 1.06); p.found = true; p.asked = S.day; const o = [0, 1, 2].filter(i => i !== p.at), i = this.pick(o), r = this.rnd(), cut = Math.round((.06 + this.rnd() * .06 + (S.slump ? .04 : 0)) * 100) / 100;
-        if (hard || r < .4) { p.deal = { i, cut, until: S.day + 56 }; return this.say(`${D.SUPPLIERS[id][i]} wants you as a customer: ${Math.round(cut * 100)}% off for eight weeks. See Company, Contacts.`, 'good'); }
-        return this.say(first ? `You talked to ${o.map(i => D.SUPPLIERS[id][i]).join(' and ')}. Compare them under Company, Contacts.` : 'You asked around. Nobody offers a better price this month.', first ? 'good' : 'info'); }
+        if (hard || r < .4) { p.deal = { i, cut, until: S.day + 56 }; return this.say(`${D.SUPPLIERS[id][i]} wants you as a customer: ${Math.round(cut * 100)}% off for eight weeks. See Company, Suppliers.`, 'good'); }
+        return this.say(first ? `You talked to ${o.map(i => D.SUPPLIERS[id][i]).join(' and ')}. Compare them under Company, Suppliers.` : 'You asked around. Nobody offers a better price this month.', first ? 'good' : 'info'); }
       const p = t === 'sup' ? this.sup(id) : this.pal(id), n = S.day - p.seen < 8 && p.went ? 7 : 20, a = t === 'sup' ? p.warm[p.at] : p.warm, b = Math.min(100, a + n); p.went = true; p.seen = S.day; if (t === 'sup') p.warm[p.at] = b; else p.warm = b;
       const up = this.tie(b) > this.tie(a); this.say(`${this.visitName(k)} was happy to see you.${up ? ` ${D.TIES[this.tie(b)][1]} now.${t === 'sup' ? ' Your price goes down.' : ''}` : n < 10 ? ' You were there only last week, though.' : ''}`, 'good');
     },

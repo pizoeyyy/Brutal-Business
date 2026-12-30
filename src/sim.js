@@ -108,6 +108,7 @@
 
     // ---- a day ----------------------------------------------------------
     startDay(loaded) {
+      if (!loaded || this.S.dawn === undefined) this.S.dawn = this.S.cash;
       const S = this.S, T = this.T;
       S.phase = 'day'; S.t = 0; T.walkers = []; T.fx = []; T.acted = false; this.weather(S.day + 7);
       for (const d in S.wx) if (+d < S.day - 1) { delete S.wx[d]; delete S.fc[d]; }
@@ -148,7 +149,7 @@
       if (dt.m === 11 && dt.d === 20 && S.paid13 !== S.day) { S.paid13 = S.day; const due = this.bonusDue(); if (due) { this.book('wages', -due); S.events.push({ type: 'bonus', amt: due }); } for (const p of Object.values(S.staff)) { p.sinceBonus = 0; this.warm(p, .3); } for (const k in S.office) S.office[k].sinceBonus = 0; }
       for (const k in D.FIESTA) if (D.FIESTA[k][0] === dt.m && D.FIESTA[k][1] === dt.d && this.unlocked(k)) this.say('Three days of fiesta in ' + D.DISTRICTS[k].name + '. Everyone is outside.', 'good');
       { const say = { 5: 'June. School starts, and so does the rain.', 11: 'December. Lanterns are up, and people are spending.', 2: 'March. The heat is here.', 3: 'April. School is out until June.', 6: 'July. Storm season.' }[dt.m]; if (dt.d === 1 && S.day > 1 && say) this.say(say); }
-      if (S.day > 1 && (S.day - 1) % 56 === 0) this.say('Prices went up. You now live on ₱' + this.living().toLocaleString('en-US') + ' a day.');
+      if (S.day > 7 && (S.day + 6) % 56 === 0) this.say('In a week everything at home costs 7% more.'); if (S.day > 1 && (S.day - 1) % 56 === 0) this.say('Prices went up. You now live on ₱' + this.living().toLocaleString('en-US') + ' a day.');
       if (S.insured && dt.d === 1) this.book('other', -this.premium());
       this.goals();
       if (S.bankOk && S.bankOk === S.day) S.events.push({ type: 'bank' });
@@ -184,7 +185,7 @@
       if (f.seen && S.staff[f.seen]) S.staff[f.seen].seenGood = true;
       if (f.inspect) { const p = S.staff[f.inspect]; if (p) { if (!p.honest && this.rnd() < .85) { p.caught = true; this.say(p.name + ' put a sale in a pocket while you watched. You know now.', 'bad'); } else this.say('Every sale by ' + p.name + ' went in the till today.', 'good'); } }
       if (f.quitAsk) { const p = S.staff[f.quitAsk]; if (p && !p.quit) { const rival = Math.round(p.wage * 1.3 / 10) * 10; S.events.push({ type: 'resign', id: p.id, rival, need: rival, round: 0 }); } }
-      if (f.errand && !S.errands.some(e => e.id === f.errand.id)) S.errands.push(f.errand);
+      if (f.errand && !S.errands.some(e => e.id === f.errand.id)) { const e = f.errand, p = S.plan[e.from]; S.errands.push(e); if (e.from === e.until && e.from > S.day) { if (!p || p.k === 'shop' || p.k === 'rest') this.assign(e.from, { k: 'errand', id: e.id }); else this.say('You already have plans that day. Choose on the week board.', 'bad'); } } // a promise for one day goes on the board by itself
       if (f.know && this.shop(f.know[0])) this.learn(this.shop(f.know[0]), f.know[1]);
       if (f.care && this.shop(f.care[0])) this.shop(f.care[0]).cond = Math.min(100, this.cond(this.shop(f.care[0])) + f.care[1]);
       if (f.flag) S[f.flag] = true;
@@ -243,12 +244,21 @@
       return Math.max(0, { marketing: (sales - sup) * .1, buyer: sup * .06, accountant: sales * .01 + lost * .25, trainer: (lost - avg('refund')) * .4 }[role] || 0);
     }
     svc(s) { const t = D.TYPES[s.type], g = s.gear; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (g.fast ? .86 : 1) * (g.big ? .86 : 1) * this.drag(s).slow * (this.how(s).svc || 1); }
+    served(s, want, crew) { // people come in rushes, so a line grows long before everyone is busy all day
+      const v = this.svc(s), cap = LAST_ARRIVAL / (v * 1.05) * crew; if (!cap) return 0; const r = Math.min(.97, want / cap); return Math.min(want, cap * r * (1 - (v < 1 ? .37 : .1) * Math.pow(r, 1.6)));
+    }
+    guess(s) { const day = this.S.day + 1, p = this.planFor(day), me = p.k === 'shop' && p.id === s.id; return Math.round(this.served(s, this.demand(s, day, me), s.staff.length + (me ? 1 : 0)) * (s.gear.more ? 1.26 : 1.13)); } // what it will make tomorrow
+    handWorth(s) { const H = s.hist.filter(h => h.open).slice(-5), n = H.reduce((a, h) => a + (h.why && h.why.long || 0), 0) / (H.length || 1); return { lost: Math.round(n), gain: Math.round(n * .8 * (s.price - this.unitCost(s)) / 10) * 10, full: s.staff.length >= D.TYPES[s.type].slots }; } // what the line costs you a day
+    promise(id) { // a sober guess at a new shop, after its first month
+      const t = D.TYPES[id], s = Sim.shop(id, this.S.day, {}); s.rep = 60; s.mk = { fair: 1, e: 1.6 }; let n = 0, k = 0; for (let d = this.S.day + 1; d < this.S.day + 15; d++) if (this.weather(d) !== 'storm') { n += this.demand(s, d, false); k++; }
+      const crew = this.needed(s); n = this.served(s, n / (k || 1), crew); return { n: Math.round(n), crew, left: Math.round((n * (t.price - this.unitCost(s)) - s.rent - crew * 540) / 100) * 100 };
+    }
     needed(s) { // how many people this shop needs on an ordinary day
       const day = this.S.day + 1, t = D.TYPES[s.type]; let n = 0, k = 0; for (let d = day; d < day + 7; d++) { const x = this.weather(d) === 'storm' ? 0 : this.demand(s, d, false); if (x) { n += x; k++; } }
       return k ? clamp(Math.ceil(n / k * this.svc(s) * 1.2 / LAST_ARRIVAL - .15), 1, t.slots) : 1;
     }
     expect(s, day, owner) { // a fair guess at one day
-      const t = D.TYPES[s.type], crew = s.staff.length + (owner ? 1 : 0), want = this.demand(s, day, owner), n = Math.round(crew ? Math.min(want, LAST_ARRIVAL / (this.svc(s) * 1.05) * crew) : 0);
+      const t = D.TYPES[s.type], crew = s.staff.length + (owner ? 1 : 0), want = this.demand(s, day, owner), n = Math.round(this.served(s, want, crew));
       return { want: Math.round(want), n, left: n * 1.07 * (s.price - this.unitCost(s)) - this.rentOf(s) - s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0) };
     }
     buyHome(id) { const h = D.HOME.find(x => x.id === id), S = this.S; if (!h || S.home[id] || S.cash < h.cost) return false; this.book('other', -h.cost); S.home[id] = S.day; if (id === 'college') S.famLate = false; return true; }
@@ -297,8 +307,8 @@
     }
     curve(s) { // customers and profit on an ordinary day, at each price
       const t = D.TYPES[s.type], f = this.fair(s), e = (s.mk || Sim.MK).e, was = s.price; s.price = f; let base = 0, k = 0; for (let d = this.S.day + 1; d < this.S.day + 8; d++) { const x = this.weather(d) === 'storm' ? 0 : this.demand(s, d, false); if (x) { base += x; k++; } } s.price = was; base = k ? base / k : t.demand;
-      const crew = Math.max(1, s.staff.length + (s.staff.length ? 0 : 1)), cap = LAST_ARRIVAL / (this.svc(s) * 1.05) * crew, u = this.unitCost(s), fixed = this.rentOf(s) + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0), round = f > 200 ? 10 : f > 60 ? 5 : 2, pts = [];
-      for (let i = 0; i < 9; i++) { const p = Math.round(f * (.7 + i * .09) / round) * round; if (p < t.min || p > t.max || pts.some(x => x.p === p)) continue; const n = Math.min(base * Math.pow(f / p, e), cap); pts.push({ p, n: Math.round(n), left: Math.round(n * 1.07 * (p - u) - fixed), full: base * Math.pow(f / p, e) > cap * 1.05, sour: p > f * 1.13 }); }
+      const crew = Math.max(1, s.staff.length + (s.staff.length ? 0 : 1)), u = this.unitCost(s), fixed = this.rentOf(s) + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0), round = f > 200 ? 10 : f > 60 ? 5 : 2, pts = [];
+      for (let i = 0; i < 9; i++) { const p = Math.round(f * (.7 + i * .09) / round) * round; if (p < t.min || p > t.max || pts.some(x => x.p === p)) continue; const come = base * Math.pow(f / p, e), n = this.served(s, come, crew); pts.push({ p, n: Math.round(n), left: Math.round(n * 1.07 * (p - u) - fixed), full: n < come * .85, sour: p > f * 1.13 }); }
       const ok = pts.filter(x => !x.sour), best = (ok.length ? ok : pts).slice().sort((a, b) => b.left - a.left)[0]; return { pts, best: best ? best.p : t.price };
     }
     trend(day) { const a = day - (this.S.deals.milktea.trend || day); return a < 20 ? 1.75 : a < 95 ? lerp(1.75, 0.8, (a - 20) / 75) : 0.8; }
@@ -328,7 +338,7 @@
       r.arr.sort((a, b) => a - b);
       if (t.stock) {
         let b = s.batch;
-        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books()]; b = Math.round(want * (s.gear.more ? 1.26 : 1.13) * (1 + (this.rnd() * 2 - 1) * err)); s.batch = b; }
+        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books()]; b = Math.round(this.served(s, want, serv.length) * (s.gear.more ? 1.26 : 1.13) * (1 + (this.rnd() * 2 - 1) * err)); s.batch = b; }
         const c = this.unitCost(s);
         if (S.cash < b * c) b = Math.max(Math.round(want * 0.75), Math.floor(Math.max(0, S.cash) / c));
         if (s.missing.supply && this.rnd() < 0.2) { b = Math.round(b * 0.55); this.say(t.name + ': the delivery came up short.', 'bad'); }
@@ -400,7 +410,7 @@
       const F = this.field(s.id);
       while (r.ai < r.arr.length && r.arr[r.ai] <= S.t + 1) {
         r.ai++;
-        if (r.stock <= 0) { r.lost++; if (this.rnd() < .5) { r.oops.soldout = (r.oops.soldout || 0) + 1; continue; } }
+        if (r.stock <= 0) { if (this.rnd() < .5) { r.lost++; r.oops.soldout = (r.oops.soldout || 0) + 1; continue; } }
         const c = this.pick(F.starts);
         const ox = (this.rnd() - .5) * .5, oy = (this.rnd() - .5) * .5;
         T.walkers.push({ x: c[0] + .5 + ox, y: c[1] + .5 + oy, ox, oy, st: 'go', shop: s.id, sp: 2.3 + this.rnd() * .7, age: 0, look: Math.floor(this.rnd() * 12), mood: '' });
@@ -428,7 +438,7 @@
       if (p) { bad = .004 + .17 * Math.pow(1 - p.trained, 1.3) * (1.25 - p.skill * .5); if (this.mentor(s, r, p)) bad *= .12; else if (S.office.trainer) bad *= .5; } else if (S.health < 25) bad = .02; bad *= this.how(s).bad || 1;
       let kind = '';
       if (this.rnd() < bad) {
-        kind = this.pick(['change', 'wrong', 'spill']); sat = .05; r.nOops++; r.oops[kind] = (r.oops[kind] || 0) + 1;
+        kind = this.pick(['change', 'wrong', 'spill']); sat = .05; r.nOops++; if (p) { r.by = r.by || {}; r.by[p.name] = (r.by[p.name] || 0) + 1; } r.oops[kind] = (r.oops[kind] || 0) + 1;
         if (kind === 'change') { const x = Math.min(amt, Math.round(this.pick([20, 50, 100]) * Math.max(1, t.price / 90))); r.short += x; if (p) p.short += x; this.book('mistakes', -x); }
         if (kind === 'wrong') { this.book('refund', -amt); r.refund = (r.refund || 0) + amt; }
         if (kind === 'spill' && t.stock) { r.stock = Math.max(0, r.stock - 5); r.spilled = S.t; }
@@ -473,7 +483,7 @@
             if (!p.honest && !r.owner && this.rnd() < [.6, .4, .16, .05, .02][this.books()] * (S.ewallet ? .65 : 1)) stolen += Math.round(Math.min(r.rev, 9000 + r.rev * .3) * (.05 + this.rnd() * .1));
           }
           if (stolen) { this.book('mistakes', -stolen); r.short += stolen; S.stolen = (S.stolen || 0) + stolen; crew.forEach(p => { if (!r.owner) p.short += Math.round(stolen / crew.length); if (!p.honest) p.took = (p.took || 0) + stolen; }); }
-          if (!r.owner && r.nOops > calls && !this.managerOf(s.id) && !this.has('phone')) { calls = r.nOops; worst = crew[0]; }
+          if (!r.owner && r.nOops > calls && !this.managerOf(s.id) && !this.has('phone')) { calls = r.nOops; worst = crew.find(p => r.by && p.name === Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0]) || crew[0]; }
           this.reviews(s, r);
           if (s.missing.permit && this.rnd() < .13) { s.closed = S.day + 3; this.book('fines', -3000); this.say('City hall shut the ' + t.name.toLowerCase() + ' for 2 days and fined you ₱3,000.', 'bad'); }
         }
@@ -481,7 +491,7 @@
         if (s.asking && r.owner && r.sold > 4) { delete s.asking; this.learn(s, 'ask'); this.say('Customers told you what they think of your price. See Market research.', 'good'); }
         if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; this.say(t.payer + ' finally paid ₱' + Math.round(s.owed).toLocaleString('en-US') + '.', 'good'); s.owed = 0; s.payDay = S.day + s.creditDays; }
         const profit = r.rev - (r.costs || 0) - costs - r.short - (r.refund || 0); s.weekProfit += profit;
-        s.hist.push({ day: S.day, price: s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, rep: Math.round(s.rep), who: crew.map(p => p.name) }); if (s.hist.length > 60) s.hist.shift();
+        s.hist.push({ day: S.day, price: s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, by: r.by ? Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0] : '', rep: Math.round(s.rep), who: crew.map(p => p.name) }); if (s.hist.length > 60) s.hist.shift();
         { const c = this.wear(s, r), h = s.hist[s.hist.length - 1]; h.profit -= c; s.weekProfit -= c; }
         if (this.dow(S.day) === 6) { if (s.share && s.weekProfit > 0) { const c = Math.round(s.weekProfit * this.shareOf(s)); this.book('share', -c); s.lastShare = c; } s.lastWeek = s.weekProfit; s.weekProfit = 0; }
       }
