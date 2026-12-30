@@ -31,10 +31,10 @@
     queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); S.nextStory = Math.max(S.nextStory, S.day + 4); },
     // ---- tomorrow ----------------------------------------------------------------------
     word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
-    wordOf(s, day) { const w = s.id === 'stand' && this.word(day); return w ? w[1] : 1; },
+    wordOf(s, day) { const w = s.id === 'stand' && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
     hurry(s) { if (s.party && s.party.day === this.S.day) return .34; // everyone is on their toes on opening day
       // the line is a problem for later: first learn to guess, then find out that two hands are not enough
-      if (!this.S.guide || s.id !== 'stand') return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
+      if (!this.S.guide || s.id !== 'stand') return 1; if (!D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
     },
     newWord() {
       const S = this.S, G = S.guide, day = S.day + 1; if (!G || S.shops.length > 1) { delete S.word; return; } const last = S.word && S.word.k;
