@@ -39,7 +39,7 @@ flowchart LR
 | 9 | How many to make | Shops, Price | Sold out or thrown away. Automatic by default |
 | 10 | Who ran it | Shops, Results | Bars are red when you were there, blue when staff were |
 | 11 | Reviews | Shops, Results | Bad ones name the cause |
-| 12 | 36 businesses | Deals | Each has its own busy hours, seasons and customers |
+| 12 | 37 businesses | Deals | Each has its own busy hours, seasons and customers |
 | 13 | Helpers | Ice plant, wholesale, delivery hub | Other shops get cheaper or busier while they are open |
 
 ## People
