@@ -181,3 +181,5 @@ flowchart LR
 | 100 | Your second shop | Evening | A bar shows how far you are from it |
 | 101 | Moments that count | Cards | The first day your shop earned without you, the first late payment, and whether money still disappears after you let someone go |
 | 102 | One price a day | Shops, Price | The price tag stays until the evening. Before, you could open cheap and raise the price at noon |
+| 103 | Guessing for every shop | Evening | With two to four shops, each has its own stars, sentence and amount for tomorrow. You can let a shop decide by itself |
+| 104 | Your shop is ready | Card, Evening | When the building work ends, a card asks you to open it. No new callers while you are building your second shop |

@@ -130,10 +130,19 @@ const T = {
   async 'opening the second shop is a day to remember'(p) {
     const text = async q => (await p.textContent(q)).replace(/\s+/g, ' '), S = f => p.evaluate(f); await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');
     await S(() => { const g = BB.sim, S = g.S; S.cash = 50000; S.day = 2; g.hire(S.pool[0].id, 'stand'); S.deals.bakery = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf('bakery'), build: 0, paid: true, met: 3 }; BB.refresh(); });
-    await p.click('[data-open=deals]'); await p.click('[data-openshop=bakery]'); await p.waitForSelector('#nm'); await p.click('[data-nm] >> nth=1'); await p.click('[data-way=taste]'); await p.fill('#nm', 'Bread & <i>Co'); await p.click('[data-ev=named]'); assert.equal(await S(() => BB.sim.shop('bakery').name), 'Bread & <i>Co');
+    await p.click('[data-open=deals]'); await p.click('[data-openshop=bakery]'); await p.waitForSelector('#nm'); await p.click('[data-nm]'); await p.click('[data-way=taste]'); await p.fill('#nm', 'Bread & <i>Co'); await p.click('[data-ev=named]'); assert.equal(await S(() => BB.sim.shop('bakery').name), 'Bread & <i>Co');
     const until = async q => { for (let i = 0; i < 90 && !await p.$(q); i++) { await S(() => { const g = BB.sim; if (g.S.events[0] && !['ribbon', 'opened'].includes(g.S.events[0].type)) g.S.events.shift(); else if (g.S.evening && !g.S.events.length) g.goOn(); else if (!g.S.events.length) BB.setSpeed(3); }); await p.waitForTimeout(80); } await p.waitForSelector(q); };
     await until('[data-ev=cut]'); assert.match(await text('#modal'), /Bread & <i>Co/); await p.click('[data-ev=cut]'); await p.waitForFunction(() => document.getElementById('modal').hidden); await p.waitForFunction(() => /Bread & <i>Co₱\d/.test(document.getElementById('few').textContent.replace(/\s+/g, '')) || /Bread/.test(document.getElementById('few').textContent)); assert(await p.isVisible('#few'));
     await until('.duo .new'); assert.match(await text('#modal'), /Two shops sold ₱/); await p.click('[data-ev=ok]'); await p.waitForSelector('#panel .duo');
+  },
+  async 'two shops keep the guessing evening'(p) {
+    const text = async q => (await p.textContent(q)).replace(/\s+/g, ' '), S = f => p.evaluate(f); await p.click('[data-pickstart=stand]'); await p.click('[data-ev=open1]');
+    await S(() => { const g = BB.sim, S = g.S; S.cash = 50000; while (g.learning()) g.nextStep(); S.stop = 'day'; g.hire(S.pool[0].id, 'stand'); S.deals.canteen = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf('canteen'), build: 0, paid: true, met: 3 }; S.events = [{ type: 'ready', id: 'canteen' }]; BB.refresh(); });
+    await p.click('[data-ev=openit]'); await p.waitForSelector('#nm-batch'); const n = +await p.inputValue('#nm-batch'); await p.click('[data-way=band]'); assert(+await p.inputValue('#nm-batch') > n, 'the advice follows the crowd');
+    await p.fill('#nm', 'Barkada'); await p.click('[data-ev=named]'); assert.equal(await S(() => BB.sim.shop('canteen').auto), false);
+    await S(() => { const g = BB.sim, k = g.shop('canteen').party.day; for (let i = 0; i < 9e4 && !(g.S.evening && g.S.day >= k); i++) { if (g.S.events.length) g.S.events.shift(); if (g.S.evening) g.goOn(); g.tick(.05); } g.S.events = []; }); await p.waitForSelector('#panel .each');
+    assert.match(await text('#panel'), /from 2 shops.*Barkada.*Tomorrow/); assert.equal(await p.locator('#panel .each .three').count(), 2); assert(await p.isVisible('#sm-batch-canteen'));
+    await p.fill('#sm-batch-canteen', '120'); assert.equal(await S(() => BB.sim.shop('canteen').batch), 120); assert.notEqual(await S(() => BB.sim.shop('stand').batch), 120); await p.click('[data-auto="1:canteen"]'); assert.equal(await S(() => BB.sim.shop('canteen').auto), true);
   },
   async 'interviews, free days and leave'(p) {
     const text = async q => (await p.textContent(q)).replace(/\s+/g, ' '), S = f => p.evaluate(f); await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]'); await p.click('[data-open=people]');
@@ -157,7 +166,7 @@ const T = {
   async 'partners: check first, find something, sign, run, sue'(p) {
     await p.evaluate(() => { const g = BB.sim, S = g.S; S.day = 70; S.cash = 90000; S.deals.bakery.state = 'open'; g.stranger('bakery'); S.deals.bakery.nat = 'runs'; S.deals.bakery.met = 2; S.deals.bakery.until = 85; S.deals.bakery.next = 71; S.events = [{ type: 'terms', id: 'bakery' }]; });
     await p.waitForSelector('[data-ev=think]'); assert.equal(await p.evaluate(() => document.getElementById('modal').scrollTop), 0); await p.click('[data-ev=think]'); await p.click('[data-vet="last:bakery"]'); assert(await p.evaluate(() => Object.values(BB.sim.S.plan).some(x => x.id === 'vet-last-bakery')));
-    await p.click('[data-talk=bakery]'); await p.click('[data-ev=signs]'); await p.evaluate(() => { const g = BB.sim; g.startBuild('bakery'); g.S.day += 6; g.S.events = []; g.fleeing(); }); await p.waitForSelector('[data-ev=suew]'); await p.click('[data-ev=suew]'); assert.equal(await p.evaluate(() => BB.sim.S.case.role), 'partner');
+    await p.click('[data-talk=bakery]'); assert.equal(await p.locator('#modal .btns .btn:visible').count() <= 3, true, 'three buttons, the rest behind a fold'); await p.click('#modal details:has([data-ev=signs]) summary'); await p.click('[data-ev=signs]'); await p.evaluate(() => { const g = BB.sim; g.startBuild('bakery'); g.S.day += 6; g.S.events = []; g.fleeing(); }); await p.waitForSelector('[data-ev=suew]'); await p.click('[data-ev=suew]'); assert.equal(await p.evaluate(() => BB.sim.S.case.role), 'partner');
     await p.click('[data-open=deals]').catch(() => {}); if (!await p.isVisible('[data-fill=bakery]')) await p.click('[data-open=deals]'); await p.click('[data-fill=bakery]'); assert(!await p.evaluate(() => BB.sim.S.deals.bakery.hole));
   },
   async 'security, rubbish and break-ins'(p) {

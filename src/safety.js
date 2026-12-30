@@ -50,7 +50,7 @@
     },
     clues(id) { const c = Object.values(this.S.deals[id].chk || {}).filter(x => x.text); return { done: c.filter(x => !x.none).length, bad: c.filter(x => x.bad).length, all: c }; },
     deedCost(id) { return Math.max(1500, Math.round(D.DEALS[id].cost * .015 / 100) * 100); }, // a contract a lawyer wrote
-    signSafe(id, better) { const c = this.deedCost(id); if (this.S.cash < c) return false; this.book('other', -c); this.sign(id, better); this.S.deals[id].safe = true; return true; },
+    signSafe(id, better) { const c = this.deedCost(id); if (this.S.cash < c) return false; this.book('other', -c); this.sign(id, better, true); this.S.deals[id].safe = true; return true; },
     tempted(id) { const d = this.S.deals[id]; if (d.nat === 'runs') d.flee = this.S.day + 2 + Math.floor(this.rnd() * 3); }, // the building money is on the table now
     fleeing() {
       const S = this.S; for (const id in S.deals) {

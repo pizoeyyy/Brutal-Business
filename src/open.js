@@ -10,8 +10,9 @@
     planOpening(s) {
       const S = this.S, big = S.shops.length < 6 || S.shops.filter(x => this.dist(x.id) === this.dist(s.id)).length === 1; let d = S.day + 1; while (d < S.day + 60 && (this.idle(s, d) || this.weather(d) === 'storm')) d++;
       const L = S.ledger.slice(-7), was = L.reduce((a, l) => a + this.constructor.profit(l), 0) / Math.max(1, L.length); s.party = { day: d, way: 'plain', was: Math.round(was), nth: S.shops.length, big };
-      if (big) this.beThere(s);
+      if (big) this.beThere(s); if (this.few() && D.TYPES[s.type].stock) { s.auto = false; s.batch = Math.max(5, Math.round(D.TYPES[s.type].demand * .8 / 5) * 5); }
     },
+    openHint(id, way) { const s = this.shop(id), was = s.party.way; s.party.way = way; const n = Math.max(10, Math.round(this.demand(s, s.party.day, true) * 1.1 / 10) * 10); s.party.way = was; return n; },
     beThere(s) { const S = this.S, d = s.party.day, p = S.plan[d]; if (!p || p.k === 'shop' || p.k === 'rest') S.plan[d] = { k: 'shop', id: s.id }; },
     wayCost(s, k) { const t = D.TYPES[s.type]; return Math.ceil(t.demand * t.price * WAYS[k].k / 100) * 100; },
     nameShop(id, name, way) {
@@ -20,14 +21,17 @@
     },
     buzz(s, day) { const p = s.party, n = p ? day - p.day : -1; return n < 0 || n > 3 ? 1 : BUZZ[n] * (n < 3 ? WAYS[p.way].more : 1); },
     inCash(s) { return !!s.party && this.S.day < s.party.day + 7; }, // the opening week is paid on the spot, also by those who pay late
+    crowd() { this.pre = true; for (let i = 0; i < 90 && !this.S.events.length; i++) this.tick(.05); this.pre = false; for (const k in this.T.shops) for (const w of this.T.shops[k].queue || []) w.wait = 0; this.S.t = 0; }, // they stand at the door before you cut the ribbon
     ribbon() { // morning, after the doors are ready
-      const S = this.S; for (const s of S.shops) { const p = s.party, r = this.T.shops[s.id]; if (!p || p.done || p.day > S.day || !r) continue;
+      const S = this.S, now = []; for (const s of S.shops) { const p = s.party, r = this.T.shops[s.id]; if (!p || p.done || p.day > S.day || !r) continue;
         if (!r.open) { p.day = S.day + 1; if (p.big) this.beThere(s); continue; } // storm, or nobody came to work: another day
-        p.done = true; r.arr.forEach((t, i) => { if (i < 14) r.arr[i] = Math.min(t, .3 + i * .15); }); r.arr.sort((a, b) => a - b); if (p.big) S.events.push({ type: 'ribbon', id: s.id }); }
+        p.done = true; r.arr.forEach((t, i) => { if (i < 14) r.arr[i] = Math.min(t, .3 + i * .15); }); r.arr.sort((a, b) => a - b); if (p.big) now.push(s.id); }
+      if (now.length) { this.crowd(); for (const id of now) S.events.push({ type: 'ribbon', id }); }
     },
     bigMoments(profit) { // things that must not pass in silence
       const S = this.S, F = S.fired;
       if (S.guide && !S.firstOff && S.act.k !== 'shop' && !S.sick && profit > 0) { const s = S.shops.find(x => { const h = x.hist[x.hist.length - 1]; return h && h.day === S.day && h.open && !h.owner; }), h = s && s.hist[s.hist.length - 1]; if (h) { S.firstOff = S.day; S.events.push({ type: 'note', t: 'It ran without you', x: `You were not there today, and ${(h.who || []).join(' and ') || 'your people'} still made ₱${Math.round(h.profit).toLocaleString('en-US')} for you. This is what the whole game is about: first one day, then a week, in the end a month.`, cheer: true }); } }
+      if (S.guide) for (const id in S.deals) { const d = S.deals[id]; if (d.state === 'signed' && d.paid && !d.build && !d.hole && !d.told && Object.keys(d.steps).length === 3) { d.told = true; S.events.push({ type: 'ready', id }); } }
       if (F && S.day >= F.at) { delete S.fired; const more = Object.values(S.staff).some(p => p.took); if (more || F.took) S.events.push({ type: 'note', t: more ? 'Money still goes missing' : 'The till is right again', x: more ? `${F.name} has been gone for a while, and it has not stopped. ${F.took ? 'So it was not only them.' : 'It was not them.'}` : `Since ${F.name} left, nothing has gone missing.`, cheer: !more }); }
     },
     openedNight() {

@@ -85,7 +85,7 @@
     limit() { return 8000 * Math.max(1, this.S.shops.length); }
     actions(day) { // everything the owner could do on that day
       const S = this.S, out = [];
-      for (const s of S.shops) out.push({ k: 'shop', id: s.id, label: 'Run the ' + D.TYPES[s.type].name.toLowerCase(), short: 'Store', lot: s.id });
+      for (const s of S.shops) out.push({ k: 'shop', id: s.id, label: 'Run the ' + this.called(s), short: 'Store', lot: s.id });
       for (const id in S.deals) {
         const d = S.deals[id], def = D.DEALS[id];
         if (d.state === 'open' && !d.ready && day >= d.next && day <= d.until && !this.planned('meet', id, day)) out.push({ k: 'meet', id, label: 'Meet ' + this.who(id), short: this.who(id).split(' ').pop(), place: this.meetAt(id) });
@@ -98,7 +98,7 @@
       return out;
     }
     planned(k, id, except, st) { const from = this.S.day + (this.T.acted || this.S.phase === 'night' ? 1 : 0); for (const d in this.S.plan) { const p = this.S.plan[d]; if (+d >= from && +d !== except && p.k === k && (!id || p.id === id) && (!st || p.st === st)) return +d; } return 0; }
-    planFor(day) { const h = this.S.habit; return this.S.plan[day] || (h && (h.k === 'rest' || this.shop(h.id)) ? h : { k: 'shop', id: 'stand' }); }
+    planFor(day) { const h = this.S.habit; return this.S.plan[day] || (h && (h.k === 'rest' || h.k !== 'shop' && this.shop(h.id) || h.k === 'shop' && this.shop(h.id) && !this.idle(this.shop(h.id), day)) ? h : { k: 'shop', id: 'stand' }); }
     assign(day, a) {
       if (day <= this.S.day) return false;
       this.S.plan[day] = { k: a.k, id: a.id, st: a.st }; return true;
@@ -124,7 +124,7 @@
       const S = this.S;
       for (const id in S.deals) {
         const d = S.deals[id], def = D.DEALS[id];
-        if (d.state === 'hidden' && !this.learning() && this.unlocked(this.dist(id)) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
+        if (d.state === 'hidden' && !this.learning() && !(S.guide && S.shops.length < 3 && Object.values(S.deals).some(x => x.state === 'open' || x.state === 'signed')) && this.unlocked(this.dist(id)) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
           d.state = 'open'; this.stranger(id); delete d.sought; d.met = 0; d.next = S.day + 1; d.until = S.day + def.window; if (id === 'milktea' && !d.trend) d.trend = S.day;
           S.events.push({ type: 'call', id });
         } else if (d.state === 'open' && S.day > d.until) {
@@ -132,8 +132,8 @@
         }
         if (d.state === 'signed' && d.build > 0 && d.paid && !d.hole) { d.build--; if (!d.build) this.say(D.TYPES[id].name + ' is built and ready to open.', 'good'); }
       }
-      for (const s of S.shops) if (s.work && S.day >= s.work.from + s.work.days) { const k = s.work.kind; s.gear[k] = S.day; delete s.work; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(x => x[0] === k)[1] + ': ready at the ' + D.TYPES[s.type].name.toLowerCase() + '.', 'good'); }
-      for (const s of S.shops) if (s.polling && S.day >= s.polling) { delete s.polling; this.learn(s, 'survey'); if (S.office.ops) { if (s.price !== s.know.survey.best) this.say(S.office.ops.name + ' set a new price at the ' + D.TYPES[s.type].name.toLowerCase() + ': ₱' + s.know.survey.best.toLocaleString('en-US') + '.'); s.price = s.know.survey.best; } else S.events.push({ type: 'survey', id: s.id }); }
+      for (const s of S.shops) if (s.work && S.day >= s.work.from + s.work.days) { const k = s.work.kind; s.gear[k] = S.day; delete s.work; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(x => x[0] === k)[1] + ': ready at the ' + this.called(s) + '.', 'good'); }
+      for (const s of S.shops) if (s.polling && S.day >= s.polling) { delete s.polling; this.learn(s, 'survey'); if (S.office.ops) { if (s.price !== s.know.survey.best) this.say(S.office.ops.name + ' set a new price at the ' + this.called(s) + ': ₱' + s.know.survey.best.toLocaleString('en-US') + '.'); s.price = s.know.survey.best; } else S.events.push({ type: 'survey', id: s.id }); }
       if (S.day - S.poolDay >= 7 || !S.pool.length) this.refreshPool();
       this.roster(); this.managersWork(); this.companyMorning(); this.ownerMorning(); this.ecoMorning(); this.safetyMorning();
       for (const x of S.later.filter(x => S.day >= x.day)) this.apply(x.fx);
@@ -266,6 +266,7 @@
     refreshPool() {
       const S = this.S; S.poolDay = S.day; S.pool = [];
       for (let i = 0; i < 3 + S.ch * 2; i++) S.pool.push(this.applicant());
+      { const n = S.nextId, A = ['#3f7be8', '#1ba39a', '#ff8f3d', '#8c4bb0', '#5aa83c'], B = ['#d99a6c', '#c98a5e', '#b97a50', '#e0a878'], C = ['#2b1b2e', '#4a2333', '#5a3a22'], E = ['short', 'long', 'bun', 'cap']; S.pool.forEach((p, i) => { p.look = [A[(n + i) % 5], B[(n + i) % 4], C[i % 3], E[(n + i * 3) % 4]]; }); } // no two faces alike
       this.candidates();
     }
     applicant() {
@@ -423,7 +424,7 @@
         if (v.cur) {
           const p = this.slot(s.id, i); this.move(v.cur, p[0], p[1], dt); v.busy -= dt;
           if (v.busy <= 0) { this.sell(s, r, v); v.cur = null; }
-        } else if (r.queue.length) { v.cur = r.queue.shift(); v.cur.st = 'srv'; v.busy = r.svc * this.pace(v.who) * (s.asking && r.owner ? 1.12 : 1); v.len = v.busy; }
+        } else if (r.queue.length && !this.pre) { v.cur = r.queue.shift(); v.cur.st = 'srv'; v.busy = r.svc * this.pace(v.who) * (s.asking && r.owner ? 1.12 : 1); v.len = v.busy; }
       });
     }
     pace(who) { if (who === 'owner') return this.S.health < 35 ? 1.35 : 1; const p = this.S.staff[who]; return lerp(1.85, 1.02, p.trained) * (1.14 - p.skill * .2); }
@@ -629,7 +630,7 @@
     }
     hire(id, shopId, by) {
       const S = this.S, p = S.pool.find(x => x.id === id), s = this.shop(shopId); if (!p || !s || s.staff.length >= D.TYPES[s.type].slots) return false;
-      S.pool = S.pool.filter(x => x !== p); p.hired = S.day; S.staff[p.id] = p; s.staff.push(p.id); delete p.talk; this.dayOff(p, s); this.say(by ? by + ' hired ' + p.name + ' for the ' + D.TYPES[s.type].name.toLowerCase() + '.' : p.name + ' starts tomorrow.', by ? 'info' : 'good'); return true;
+      S.pool = S.pool.filter(x => x !== p); p.hired = S.day; S.staff[p.id] = p; s.staff.push(p.id); delete p.talk; this.dayOff(p, s); this.say(by ? by + ' hired ' + p.name + ' for the ' + this.called(s) + '.'   : `${p.name} starts tomorrow, and is free on ${['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][p.wd]}.`, by ? 'info' : 'good'); return true;
     }
     transfer(id, shopId) { const s = this.shop(shopId); if (!s || s.staff.includes(id) || s.staff.length >= D.TYPES[s.type].slots) return false; for (const q of this.S.shops) q.staff = q.staff.filter(x => x !== id); s.staff.push(id); delete this.S.staff[id].head; this.dayOff(this.S.staff[id], s); return true; }
     raise(id, wage) { const p = this.S.staff[id]; if (wage > p.wage) this.warm(p, Math.min(.6, (wage - p.wage) / p.wage * 3)); p.wage = wage; p.asked = this.S.day; }
@@ -647,7 +648,7 @@
     envy(ev, yes) { const p = this.S.staff[ev.id]; this.S.events.shift(); if (yes) this.raise(p.id, ev.want); else if (this.rnd() < .35) { p.quit = 3; this.say(p.name + ' gave notice.', 'bad'); } else p.learn *= .8; }
 
     spy(s) { // a day spent looking at what others charge
-      const id = 'rivals-' + s.id, S = this.S; if (S.errands.some(e => e.id === id)) return false; S.errands.push({ id, label: 'Check other prices for the ' + D.TYPES[s.type].name.toLowerCase(), short: 'Prices', lot: s.id, from: S.day + 1, until: S.day + 7, ok: { know: [s.id, 'rivals'], say: 'You wrote down what the others charge. See Research in your shop.', kind: 'good' } }); return true;
+      const id = 'rivals-' + s.id, S = this.S; if (S.errands.some(e => e.id === id)) return false; S.errands.push({ id, label: 'Check other prices for the ' + this.called(s), short: 'Prices', lot: s.id, from: S.day + 1, until: S.day + 7, ok: { know: [s.id, 'rivals'], say: 'You wrote down what the others charge. See Research in your shop.', kind: 'good' } }); return true;
     }
     ideas() { return Object.keys(D.DEALS).filter(id => this.S.deals[id].state === 'hidden' && this.unlocked(this.dist(id))); }
     seek(id) { // go looking for a business instead of waiting for a call
@@ -657,7 +658,8 @@
     // ---- deals ----------------------------------------------------------
     termsOf(id, better) { const x = D.DEALS[id]; return { cost: better && x.betterCost || x.cost, fund: x.fund, share: better && x.betterShare !== undefined ? x.betterShare : x.share, credit: id === 'canteen' ? (better ? 7 : 14) : (D.TYPES[id].creditDays || 0), better: !!better }; }
     haggle(id) { const S = this.S, st = this.shop('stand'); return S.deals[id].better = this.rnd() < .2 + st.rep / 220 + S.health / 330; }
-    sign(id, better) { const d = this.S.deals[id]; delete d.better; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say('You shook hands with ' + this.who(id) + '. Now the real work starts.', 'good'); }
+    called(s) { return s.name || D.TYPES[s.type].name.toLowerCase(); }
+    sign(id, better, safe) { const d = this.S.deals[id]; delete d.better; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say((safe ? 'You signed a contract with ' : 'You shook hands with ') + this.who(id) + '. Now the real work starts.', 'good'); }
     walkAway(id) { const d = this.S.deals[id]; delete d.better; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
     ownCost(id) { const t = this.S.deals[id].terms; return this.buildCost(t); }
     buildCost(t) { const n = t.cost * this.S.eco.ix.build, k = n > 1e6 ? 10000 : n > 1e5 ? 1000 : 100; return Math.round((n - t.fund) / k) * k; } // materials go up and down

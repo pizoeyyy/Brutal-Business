@@ -5,7 +5,7 @@
   const many = (t, n) => n + ' ' + t.item + (n === 1 ? '' : 's');
   // what people say about tomorrow, and how much it changes the day
   const WORDS = {
-    game: ['The basketball final is here on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65],
+    game: ['There is a basketball game on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65],
     road: ['The road in front is closed for repairs.', .38], tv: ['Everyone stays home for the boxing match on TV.', .35], free: ['A new stall gives away free samples.', .45], school: ['There is no school, and the market is closed.', .4], water: ['The street has no water, so people stay away.', .38],
   };
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
@@ -14,10 +14,11 @@
     { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and beat your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
     { id: 'gear', days: 5, goal: () => 'Buy one thing for your shop', done: (g, s) => !!s.work || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
     { id: 'help', days: 7, goal: () => 'Hire a helper', done: g => Object.keys(g.S.staff).length > 0, news: ['A day off', (g, s) => { const p = g.S.staff[s.staff[0]]; return `${p ? p.name : 'Your helper'} makes mistakes when alone and new. Work together for a few days. Then stay home, and see how it goes.`; }] },
-    { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['The whole town', () => 'Your shop can run without you for a day. That is how it grows. People will start to call you about new businesses, and you can plan your week below.'] },
+    { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return p && g.offOn(p, g.S.day + 1) ? `Stay at the shop tomorrow: it is ${p.name}’s free day` : `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['The whole town', () => 'Your shop can run without you for a day. That is how it grows. People will start to call you about new businesses, and you can plan your week below.'] },
   ];
   const more = {
     // ---- what the player can use ------------------------------------------------------
+    few() { return !!this.S.guide && this.S.shops.length < 5; }, // few enough shops to plan each of them by hand
     learning() { const G = this.S.guide; return !!G && !G.over; },
     can(k) { return !this.learning() || this.S.guide.at > STEPS.findIndex(x => x.id === k); }, // is this step behind us, so its reward is open
     step() { return STEPS[this.S.guide.at]; },
@@ -31,38 +32,41 @@
     queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); S.nextStory = Math.max(S.nextStory, S.day + 4); },
     // ---- tomorrow ----------------------------------------------------------------------
     word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
-    wordOf(s, day) { const w = s.id === 'stand' && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
+    wordOf(s, day) { const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
     hurry(s) { if (s.party && s.party.day === this.S.day) return .34; // everyone is on their toes on opening day
       // the line is a problem for later: first learn to guess, then find out that two hands are not enough
-      if (!this.S.guide || s.id !== 'stand') return 1; if (!D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
+      if (!this.S.guide || !D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return s.id !== 'stand' ? big ? .6 : 1 : this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
     },
     newWord() {
-      const S = this.S, G = S.guide, day = S.day + 1; if (!G || S.shops.length > 1) { delete S.word; return; } const last = S.word && S.word.k;
-      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick(Object.keys(WORDS).filter(k => k !== last && !(wet && WORDS[k][1] < 1))) };
+      const S = this.S, G = S.guide, day = S.day + 1; if (!this.few()) { delete S.word; return; } const old = G.said = G.said || [];
+      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick(Object.keys(WORDS).filter(k => !old.includes(k) && !(wet && WORDS[k][1] < 1))) }; old.push(S.word.k); if (old.length > 4) old.shift();
     },
     // ---- the lesson of the day: one sentence, the biggest thing first ---------------------
-    lesson() {
-      const S = this.S, s = this.shop('stand'), t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
+    lesson(s = this.shop('stand')) {
+      const S = this.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
       const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = s.gear.keep ? Math.round(left * .34) : left, long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
-      const stars = skill < .12 ? 3 : skill < .28 ? 2 : 1; let text;
-      if (t.stock && out > left && off >= .08) text = `You ran out. ${out} people went home without one, about ${peso(out * s.price)} you could have sold.`;
+      const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > h.want * .4 ? 2 : 3), away = Math.max(out, h.lost || 0); let text;
+      if (t.stock && out > left && off >= .08) text = `You ran out. ${away} people went home without one, about ${peso(away * s.price)} you could have sold.`;
       else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
       else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
       else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
       else text = t.stock ? 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
       const was = s.hist[s.hist.length - 2], gone = h.lost || 0, then = was && was.open ? was.lost || 0 : 0; // did what you changed help?
       if (then >= 20 && gone < then * .5 && h.want > was.want * .7) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
-      const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)}.` : '';
+      const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)} at the shop.` : '';
       return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
     },
     guideNight() { // after closing
-      const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(), p = Math.round(h.profit);
-      h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day);
+      const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(); for (const x of S.shops) if (this.few() && x !== s) this.starNight(x);
+      h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); if (h.open && L && L.stars === 3 && h.owner) this.tips(h); const p = Math.round(this.constructor.profit(this.today()));
       if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + [0, -4, .5, 3][G.stars], 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
-      if (G.stars === 3 && h.owner) { h.tip = Math.max(10, Math.round(h.rev * .015) * 10); this.book('sales', h.tip); h.profit += h.tip; }
       if (h.price !== G.was) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
       delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
       this.newWord();
+    },
+    tips(h) { h.tip = Math.max(10, Math.round(h.rev * .015) * 10); this.book('sales', h.tip); h.profit += h.tip; },
+    starNight(s) { // the other shops get stars too
+      const S = this.S, h = s.hist[s.hist.length - 1]; if (!h || h.day !== S.day) return; h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); const L = this.lesson(s); if (!L) return; h.stars = L.stars; s.rep = clamp(s.rep + [0, -2, .5, 3][L.stars], 3, 100); if (L.stars === 3 && h.owner) this.tips(h);
     },
     checkStep() { // hiring or buying counts at once, not only at night
       const G = this.S.guide; if (this.learning() && G.at > 1 && G.at < 4 && this.step().done(this, this.shop('stand'))) { this.nextStep(); return true; } return false;
