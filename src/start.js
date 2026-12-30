@@ -5,8 +5,8 @@
   const many = (t, n) => n + ' ' + t.item + (n === 1 ? '' : 's');
   // what people say about tomorrow, and how much it changes the day
   const WORDS = {
-    game: ['There is a basketball game on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65], market: ['The big Sunday market is on the plaza this time.', 1.7], exams: ['The college has its last exam, and everyone comes out at noon.', 1.75], parade: ['A small parade goes down this street.', 1.6],
-    road: ['The road in front is closed for repairs.', .38], tv: ['Everyone stays home for the boxing match on TV.', .35], free: ['A new stall gives away free samples.', .45], school: ['There is no school, and the market is closed.', .4], water: ['The street has no water, so people stay away.', .38], power: ['The power is cut on the whole street.', .42], police: ['Police are checking every car, so people go around.', .4],
+    game: ['There is a basketball game on the plaza.', 1.5], bus: ['Two tour buses stop here at noon.', 1.39], sports: ['The school next door has sports day.', 1.44], song: ['There is a singing contest on the plaza.', 1.47], wedding: ['There is a big wedding at the church.', 1.36], market: ['The big Sunday market is on the plaza this time.', 1.39], exams: ['The college has its last exam, and everyone comes out at noon.', 1.41], parade: ['A small parade goes down this street.', 1.33],
+    road: ['The road in front is closed for repairs.', 0.52], tv: ['Everyone stays home for the boxing match on TV.', 0.5], free: ['A new stall gives away free samples.', 0.58], school: ['There is no school, and the market is closed.', 0.54], water: ['The street has no water, so people stay away.', 0.52], power: ['The power is cut on the whole street.', 0.56], police: ['Police are checking every car, so people go around.', 0.54],
   };
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
   const STEPS = [
@@ -32,14 +32,14 @@
     queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); S.nextStory = Math.max(S.nextStory, S.day + 4); },
     // ---- tomorrow ----------------------------------------------------------------------
     word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
-    wordOf(s, day) { const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
-    hurry(s) { if (s.party && s.party.day === this.S.day) return .34; // everyone is on their toes on opening day
+    wordOf(s, day) { if (s.party && day <= s.party.day) return 1; const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
+    hurry(s) { if (s.party && s.party.day === this.S.day) return .45; // everyone is on their toes on opening day
       // the line is a problem for later: first learn to guess, then find out that two hands are not enough
-      if (!this.S.guide || !D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return s.id !== 'stand' ? big ? .6 : 1 : this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
+      if (!this.S.guide || !D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return s.id !== 'stand' ? big ? .6 : 1 : this.learning() ? big ? .5 : this.can('gear') ? .85 : .66 : big ? .6 : 1;
     },
     newWord() {
       const S = this.S, G = S.guide, day = S.day + 1; if (!this.few()) { delete S.word; return; } const old = G.said = G.said || [];
-      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain'; S.word = { day, k: this.pick((L => L.filter(k => !old.slice(-9).includes(k)).length ? L.filter(k => !old.slice(-9).includes(k)) : L.sort((a, b) => old.lastIndexOf(a) - old.lastIndexOf(b)).slice(0, 2))(Object.keys(WORDS).filter(k => !(wet && WORDS[k][1] < 1)))) }; old.push(S.word.k); if (old.length > 30) old.shift();
+      if (day < 2 || this.weather(day) === 'storm' || this.fiesta('old', day) || this.rnd() < .22) { delete S.word; return; } const wet = this.weather(day) === 'rain', dull = S.word && S.word.day === S.day && WORDS[S.word.k][1] < 1; /* never two dead days in a row */ S.word = { day, k: this.pick((L => L.filter(k => !old.slice(-9).includes(k)).length ? L.filter(k => !old.slice(-9).includes(k)) : L.sort((a, b) => old.lastIndexOf(a) - old.lastIndexOf(b)).slice(0, 2))(Object.keys(WORDS).filter(k => !((wet || dull) && WORDS[k][1] < 1)))) }; old.push(S.word.k); if (old.length > 30) old.shift();
     },
     // ---- the lesson of the day: one sentence, the biggest thing first ---------------------
     lesson(s = this.shop('stand')) {
@@ -50,10 +50,14 @@
       else if (t.stock && off >= .08) text = s.gear.keep ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
       else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
       else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
-      else text = t.stock ? 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
+      else text = t.stock ? out > 5 ? `Almost exactly right. Only ${out} people went home without one.` : 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
       const was = s.hist[s.hist.length - 2], gone = h.lost || 0, then = was && was.open ? was.lost || 0 : 0; // did what you changed help?
       if (then >= 20 && gone < then * .5 && h.want > was.want * .7) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
-      const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)} at the shop.` : '';
+      const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)} at the shop.${this.constructor.profit(this.S.ledger[this.S.ledger.length - 1] || {}) < 0 ? ' Your own food and other costs were more than that.' : ''}` : '';
+      { // fewer people than before, and the reason
+        const base = x => x.want / ((t.wx[x.wx] || 1) * (x.w || 1)), P = s.hist.filter(x => x.open && x.wx && x !== h).slice(-8), a = P.filter(x => x.price < h.price * .97), b = P.concat(h).filter(x => x.price >= h.price * .97 && x.wx); h.wx = h.wx || this.weather(S.day); h.w = h.w || this.wordOf(s, S.day); const av = L => L.reduce((n, x) => n + base(x), 0) / L.length;
+        if (a.length > 1 && b.length < 4 && b.length && av(b) < av(a) * .85) text += ` Since the price went up, about ${Math.round((1 - av(b) / av(a)) * 100)}% fewer people come.`; else if (s.rep < 40 && (s.bad || 0) > 1) text += ' Fewer people come now, because word of the bad days gets around.';
+      }
       return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
     },
     guideNight() { // after closing
@@ -64,7 +68,7 @@
       delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
       this.newWord();
     },
-    tips(h) { h.tip = Math.max(10, Math.round(h.rev * .015) * 10); this.book('sales', h.tip); h.profit += h.tip; },
+    tips(h) { h.tip = Math.max(10, Math.round(h.rev * .005) * 10); this.book('sales', h.tip); h.profit += h.tip; },
     runway() { // how many days the money lasts if the coming days are like the last ones
       const L = this.S.ledger.slice(-5); if (L.length < 3) return 0; const p = L.reduce((a, l) => a + this.constructor.profit(l), 0) / L.length; return p < -40 ? { days: Math.max(1, Math.floor(Math.max(0, this.S.cash) / -p)), lose: Math.round(-p / 10) * 10 } : 0;
     },

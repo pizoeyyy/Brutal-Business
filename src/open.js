@@ -2,7 +2,7 @@
 (function (root) {
   const D = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.DATA;
   const NAMES = ['Sunrise', 'Lucky Seven', 'Golden Star', 'Barkada', 'Little Palm', 'Three Sisters', 'Blue Door', 'Corner'];
-  const WAYS = { plain: { t: 'Just open the doors', d: 'Free. Neighbours come to look.', more: 1, k: 0 }, taste: { t: 'A gift for everyone', d: 'More people, and they leave happy.', more: 1.25, k: .12, rep: 5 }, band: { t: 'Drums and a banner', d: 'A huge crowd. If the line is too long, many leave angry.', more: 1.7, k: .2 } };
+  const WAYS = { plain: { t: 'Just open the doors', d: 'Free. Neighbours come to look.', more: 1, k: 0 }, taste: { t: 'A gift for everyone', d: 'More people, and they leave happy.', more: 1.25, k: .12, rep: 5 }, band: { t: 'Drums and a banner', d: 'A huge crowd. If the line is too long, many leave angry.', more: 1.5, k: .2 } };
   const BUZZ = [1.3, 1.25, 1.15, 1.05];
   const add = {
     openers(id) { const n = this.S.shops.length + this.S.day, t = D.TYPES[id].tag || D.TYPES[id].name.split(' ').pop(); return [0, 1, 2].map(i => `${NAMES[(n + i * 3) % NAMES.length]} ${t}`.slice(0, 22)); },
@@ -19,6 +19,7 @@
       const s = this.shop(id); if (!s || !s.party || s.party.done) return false; if (s.party.big && !s.staff.length && this.S.shops.some(x => x !== s && x.staff.length)) this.S.habit = { k: 'shop', id }; /* until somebody works there, you do */ const c = WAYS[way] ? this.wayCost(s, way) : 0; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 22); if (name) s.name = name;
       if (WAYS[way] && c <= this.S.cash) { if (c) this.book('other', -c); s.party.way = way; s.rep += WAYS[way].rep || 0; } return true;
     },
+    ribbonNear() { return this.S.shops.some(s => s.party && s.party.nth < 5 && this.S.day >= s.party.day - 7 && this.S.day < s.party.day + 3); }, // nobody bothers you around an opening
     buzz(s, day) { const p = s.party, n = p ? day - p.day : -1; return n < 0 || n > 3 ? 1 : BUZZ[n] * (n < 3 ? WAYS[p.way].more : 1); },
     inCash(s) { return !!s.party && this.S.day < s.party.day + 7; }, // the opening week is paid on the spot, also by those who pay late
     crowd() { this.pre = true; for (let i = 0; i < 90 && !this.S.events.length; i++) this.tick(.05); this.pre = false; for (const k in this.T.shops) for (const w of this.T.shops[k].queue || []) w.wait = 0; this.S.t = 0; }, // they stand at the door before you cut the ribbon
@@ -26,7 +27,7 @@
       const S = this.S, now = []; for (const s of S.shops) { const p = s.party, r = this.T.shops[s.id]; if (!p || p.done || p.day > S.day || !r) continue;
         if (!r.open) { p.day = S.day + 1; if (p.big) this.beThere(s); continue; } // storm, or nobody came to work: another day
         p.done = true; r.arr.forEach((t, i) => { if (i < 14) r.arr[i] = Math.min(t, .3 + i * .15); }); r.arr.sort((a, b) => a - b); if (p.big) now.push(s.id); }
-      if (now.length) { this.crowd(); for (const id of now) S.events.push({ type: 'ribbon', id }); }
+      if (now.length) { const ev = S.events; S.events = []; this.crowd(); S.events = now.map(id => ({ type: 'ribbon', id })).concat(ev); }
     },
     bigMoments(profit) { // things that must not pass in silence
       const S = this.S, F = S.fired;
