@@ -125,7 +125,7 @@
       const S = this.S;
       for (const id in S.deals) {
         const d = S.deals[id], def = D.DEALS[id];
-        if (d.state === 'hidden' && !this.learning() && !this.ribbonNear() && !(S.guide && S.shops.length < 3 && Object.values(S.deals).some(x => x.state === 'open' || x.state === 'signed')) && this.unlocked(this.dist(id)) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
+        if (d.state === 'hidden' && !this.learning() && !this.ribbonNear() && !(!d.sought && S.guide && S.shops.length < 3 && Object.values(S.deals).some(x => x.state === 'open' || x.state === 'signed')) && this.unlocked(this.dist(id)) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
           d.state = 'open'; this.stranger(id); delete d.sought; d.met = 0; d.next = S.day + 1; d.until = S.day + def.window; if (id === 'milktea' && !d.trend) d.trend = S.day;
           S.events.push({ type: 'call', id });
         } else if (d.state === 'open' && S.day > d.until) {
@@ -237,12 +237,12 @@
     // ---- the office ------------------------------------------------------
     books() { return Math.min(4, this.S.records + (this.S.office.accountant ? 1 : 0)); } // how clearly money can be seen
     power(role) { const p = this.S.office[role]; return p ? .65 + p.skill * .6 : 0; }
-    candidates() { for (const k in D.OFFICE) if (!this.S.office[k]) { const p = this.applicant(); p.note = this.pick(['Did this for a small chain.', 'Fresh from college.', 'Worked for your supplier.', 'A friend of a friend.']); p.wage = Math.round(D.OFFICE[k].wage * (1 + this.S.ch * .3) * (.9 + this.rnd() * .25) / 10) * 10; p.role = k; this.S.cands[k] = p; } }
+    candidates() { for (const k in D.OFFICE) if (!this.S.office[k] && !(this.S.cands[k] && this.held(this.S.cands[k]) && this.S.day - this.S.cands[k].seen < 14)) { const p = this.applicant(); p.seen = this.S.day; p.note = this.pick(['Did this for a small chain.', 'Fresh from college.', 'Worked for your supplier.', 'A friend of a friend.']); p.wage = Math.round(D.OFFICE[k].wage * (1 + this.S.ch * .3) * (.9 + this.rnd() * .25) / 10) * 10; p.role = k; this.S.cands[k] = p; } }
     hireOffice(role) { const S = this.S, p = S.cands[role]; if (!p || S.office[role] || S.records < D.OFFICE[role].needs) return false; delete S.cands[role]; p.hired = p.since = S.day; p.days = 0; p.gain = 0; S.office[role] = p; this.say(p.name + ' starts tomorrow in ' + (role === 'marketing' ? 'marketing' : 'your office') + '.', 'good'); return true; }
     fireOffice(role) { this.settle(this.S.office[role]); delete this.S.office[role]; }
     worth(role) { // about how much this person brings in or saves on one day, from the last week
       const L = this.S.ledger.slice(-7), avg = k => L.reduce((a, l) => a + (l[k] || 0), 0) / (L.length || 1), sales = avg('sales'), sup = -avg('supplies'), lost = -avg('mistakes');
-      return Math.max(0, { marketing: (sales - sup) * .1, buyer: sup * .06, accountant: sales * .01 + lost * .25, trainer: (lost - avg('refund')) * .4 }[role] || 0);
+      return Math.max(0, { marketing: (sales - sup) * .1, buyer: sup * .06, accountant: sales * .01 + lost * .25, trainer: (lost - avg('refund')) * .4, bookkeeper: lost * .35, care: -avg('refund') * .5 + this.S.shops.reduce((a, s) => { const h = s.hist[s.hist.length - 1]; return a + (s.rep < 72 && h ? h.rev * .01 : 0); }, 0) }[role] || 0);
     }
     svc(s) { const t = D.TYPES[s.type]; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (1 - .24 * this.works1(s, 'fast')) * (1 - .14 * this.works1(s, 'big')) * this.drag(s).slow * (this.how(s).svc || 1); }
     served(s, want, crew) { // people come in rushes, so a line grows long before everyone is busy all day
@@ -265,9 +265,9 @@
     buyHome(id) { const h = D.HOME.find(x => x.id === id), S = this.S; if (!h || S.home[id] || S.cash < h.cost) return false; this.book('other', -h.cost); S.home[id] = S.day; if (id === 'college') S.famLate = false; return true; }
 
     refreshPool() {
-      const S = this.S; S.poolDay = S.day; S.pool = [];
-      for (let i = 0; i < 3 + S.ch * 2; i++) S.pool.push(this.applicant());
-      { const n = S.nextId, A = ['#3f7be8', '#1ba39a', '#ff8f3d', '#8c4bb0', '#5aa83c'], B = ['#d99a6c', '#c98a5e', '#b97a50', '#e0a878'], C = ['#2b1b2e', '#4a2333', '#5a3a22'], E = ['short', 'long', 'bun', 'cap']; S.pool.forEach((p, i) => { p.look = [A[(n + i) % 5], B[(n + i) % 4], C[i % 3], E[(n + i * 3) % 4]]; }); } // no two faces alike
+      const S = this.S; S.poolDay = S.day; const old = S.pool = (S.pool || []).filter(p => this.held(p) && S.day - (p.seen || S.day) < 14);
+      for (let i = 0; i < 3 + S.ch * 2; i++) { const p = this.applicant(); p.seen = S.day; S.pool = S.pool.concat(p); }
+      { const n = S.nextId, A = ['#3f7be8', '#1ba39a', '#ff8f3d', '#8c4bb0', '#5aa83c'], B = ['#d99a6c', '#c98a5e', '#b97a50', '#e0a878'], C = ['#2b1b2e', '#4a2333', '#5a3a22'], E = ['short', 'long', 'bun', 'cap']; S.pool.forEach((p, i) => { if (!old.includes(p)) p.look = [A[(n + i) % 5], B[(n + i) % 4], C[i % 3], E[(n + i * 3) % 4]]; }); } // no two faces alike
       this.candidates();
     }
     applicant() {
@@ -461,7 +461,7 @@
       if (this.rnd() < bad) {
         kind = this.pick(['change', 'wrong', 'spill']); if (kind === 'change' && p && p.calc > S.day && this.rnd() < .6) kind = ''; } if (kind) { sat = .05; r.nOops++; if (p) { r.by = r.by || {}; r.by[p.name] = (r.by[p.name] || 0) + 1; } r.oops[kind] = (r.oops[kind] || 0) + 1;
         if (kind === 'change') { const x = Math.min(amt, Math.round(this.pick([20, 50, 100]) * Math.max(1, t.price / 90))); r.short += x; if (p) { p.short += x; p.slip = (p.slip || 0) + x; } this.book('mistakes', -x); }
-        if (kind === 'wrong') { this.book('refund', -amt); r.refund = (r.refund || 0) + amt; }
+        if (kind === 'wrong') { const back = S.office.care ? amt / 2 : amt; this.book('refund', -back); r.refund = (r.refund || 0) + back; }
         if (kind === 'spill' && t.stock) { r.stock = Math.max(0, r.stock - 5); r.spilled = S.t; }
       }
       const later = s.creditDays && !this.inCash(s) ? (t.creditShare || 1) : 0;
@@ -670,6 +670,12 @@
       const id = 'rivals-' + s.id, S = this.S; if (S.errands.some(e => e.id === id)) return false; S.errands.push({ id, label: 'Check other prices for the ' + this.called(s), short: 'Prices', lot: s.id, from: S.day + 1, until: S.day + 7, ok: { know: [s.id, 'rivals'], say: 'You wrote down what the others charge. See Research in your shop.', kind: 'good' } }); return true;
     }
     ideas() { return Object.keys(D.DEALS).filter(id => this.S.deals[id].state === 'hidden' && this.unlocked(this.dist(id))); }
+    findBiz(q) { // every business, also the ones you cannot open yet. Words in the name, the kind and the search words
+      const W = String(q || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); return Object.keys(D.DEALS).filter(id => { const t = D.TYPES[id], hay = `${t.name} ${t.item || ''} ${D.STYLES[t.style].name} ${t.service ? 'service' : 'product'} ${D.FIND[id] || ''} ${D.DISTRICTS[this.dist(id)].name}`.toLowerCase().split(/[^a-z0-9]+/); return W.every(w => hay.some(h => h.startsWith(w))); });
+    }
+    askTown() { // no idea of your own: somebody names one you could pay for
+      const own = id => D.DEALS[id].cost - (D.DEALS[id].fund || 0), L = this.ideas().filter(id => !this.S.deals[id].sought && this.S.day >= (this.S.deals[id].no || 0)).sort((a, b) => own(a) - own(b)), can = L.filter(id => own(id) <= this.S.cash), id = can.length ? this.pick(can) : L[0]; return id && this.seek(id) ? id : '';
+    }
     seek(id) { // go looking for a business instead of waiting for a call
       const S = this.S, d = S.deals[id]; if (d.state !== 'hidden' || S.day < (d.no || 0) || Object.values(S.deals).filter(x => x.state === 'open' || x.sought).length > 1) return false; d.back = S.day + 1; d.sought = true; return true;
     }
@@ -741,5 +747,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

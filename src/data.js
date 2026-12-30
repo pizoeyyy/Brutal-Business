@@ -206,6 +206,8 @@
   }
   const RIVALS = ['Aling Nena', 'Kuya Boy', 'The corner shop', 'Jolly’s', 'Mang Tino', 'The mall branch'];
 
+  // more words people type when they look for a business
+  const FIND = { canteen: 'food restaurant lunch students', milktea: 'drinks food tea boba', bakery: 'bread food cake pandesal', laundry: 'washing clothes laundromat', hardware: 'tools building construction store', grill: 'food bbq restaurant', fish: 'food market', carinderia: 'food restaurant eatery', ice: 'factory', wholesale: 'store sari supermarket food', eggs: 'farm chicken poultry food', trucks: 'logistics transport cargo', waste: 'garbage rubbish management trash', fastfood: 'burger chicken food restaurant', agency: 'guards', solar: 'energy electricity power', power: 'energy electricity', coffee: 'cafe drinks food', salon: 'hair beauty barber', print: 'printing paper', pharmacy: 'medicine drugstore health store', hub: 'logistics courier transport parcels', gym: 'fitness sports', garments: 'clothes sewing', gifts: 'souvenirs store', seafood: 'food fish', boats: 'tourism travel tours', inn: 'hotel rooms tourism travel', resort: 'hotel rooms tourism travel', builder: 'building houses', clinic: 'doctor health hospital', dining: 'food', calls: 'bpo center office', studio: 'tech technology it office', app: 'tech technology online software', hotel: 'rooms tourism travel', servers: 'tech technology center computers' };
   const DEALS = {
     canteen: { who: 'Kuya Ben', place: 'school', from: 8, needs: 0, meets: 2, window: 9, build: 4,
       pitch: 'The school wants someone to run a canteen.',
@@ -360,15 +362,17 @@
   const gearCost = (type, kind) => START[type] ? STANDCOST[kind] : Math.round((TYPES[type].up[0] + TYPES[type].up[1]) * FIX[kind].part / 100) * 100;
   // People who work for the whole business, not one shop.
   const OFFICE = {
-    accountant: { name: 'Accountant', wage: 900, does: 'Lowers your tax by about a quarter, notices missing money, and buys better records when you can afford them.', needs: 2, sign: 'You sell more than ₱90,000 a day' },
-    marketing: { name: 'Marketing', wage: 850, does: 'Brings about 10% more customers to every shop.', needs: 0, sign: 'Your shops have room for more people' },
-    buyer: { name: 'Buyer', wage: 800, does: 'Gets about 6% off all your supplies.', needs: 1, sign: 'You spend more than ₱13,000 a day on supplies' },
-    trainer: { name: 'Trainer', wage: 750, does: 'New people learn almost twice as fast and make half the mistakes.', needs: 0, sign: 'You keep hiring' },
+    bookkeeper: { name: 'Bookkeeper', wage: 520, short: 'Checks the tills in your shops', does: 'Counts one till every day, and works out who is there when money goes missing.', needs: 1, sign: 'Money keeps going missing' },
+    accountant: { name: 'Accountant', wage: 900, short: 'Keeps the books and lowers your tax', does: 'Lowers your tax by about a quarter, notices missing money, and buys better records when you can afford them.', needs: 2, sign: 'You sell more than ₱90,000 a day' },
+    marketing: { name: 'Marketing', wage: 850, short: 'Brings more customers', does: 'Brings about 10% more customers to every shop.', needs: 0, sign: 'Your shops have room for more people' },
+    buyer: { name: 'Buyer', wage: 800, short: 'Gets supplies cheaper', does: 'Gets about 6% off all your supplies.', needs: 1, sign: 'You spend more than ₱13,000 a day on supplies' },
+    trainer: { name: 'Trainer', wage: 750, short: 'Teaches new people faster', does: 'New people learn almost twice as fast and make half the mistakes.', needs: 0, sign: 'You keep hiring' },
     // time: these save your days, not only your money
-    hr: { name: 'People manager', wage: 950, needs: 1, time: true, does: 'Fills empty places, answers people who want to leave or need an advance, and pays everyone on payday.', sign: 'You have 8 people or more' },
-    ops: { name: 'Operations', wage: 1300, needs: 2, time: true, does: 'Buys equipment, checks prices, does errands for new shops and orders new versions, within the budget you set.', sign: 'You have 5 shops or more' },
-    auditor: { name: 'Auditor', wage: 1200, needs: 2, time: true, does: 'Looks for corruption every day. Slow, but never stops looking.', sign: 'Several people decide things for you' },
-    lawyer: { name: 'Lawyer', wage: 1400, needs: 0, time: true, does: 'Goes to the middle court hearings for you, and makes winning more likely.', sign: 'You are in court' },
+    hr: { name: 'H.R.', wage: 950, needs: 1, time: true, short: 'Finds people and checks their past', does: 'Finds people for your empty places, checks their past, answers people who want to leave or need an advance, and pays everyone on payday.', sign: 'You have 6 people or more' },
+    ops: { name: 'Operations', wage: 1300, needs: 2, time: true, short: 'Buys and repairs within your budget', does: 'Buys equipment, checks prices, does errands for new shops and orders new versions, within the budget you set.', sign: 'You have 5 shops or more' },
+    auditor: { name: 'Auditor', wage: 1200, needs: 2, time: true, short: 'Checks managers and the office for corruption', does: 'Looks for corruption every day. Slow, but never stops looking.', sign: 'Several people decide things for you' },
+    care: { name: 'Customer care', wage: 700, needs: 0, short: 'Answers complaints', does: 'Calls people who got a wrong order. You give back half as much, and shops with a bad name slowly recover.', sign: 'Many wrong orders, or big shops with a bad name' },
+    lawyer: { name: 'Lawyer', wage: 1400, needs: 0, time: true, short: 'Goes to court for you', does: 'Goes to the middle court hearings for you, and makes winning more likely.', sign: 'You are in court' },
   };
   // What people with power can do with it. cut: share of the money that passes them, once they are bold. cat: the cost it hides in.
   const GRAFT = {
@@ -377,7 +381,7 @@
     area: { cat: 'wages', cut: .028, how: 'pays workers who do not exist', find: 'Two people on the pay list have never been seen by anyone.', job: 'Island manager' },
     buyer: { cat: 'supplies', cut: .07, how: 'takes money from suppliers for paying too much', find: 'The supplier’s own price list is lower than what you pay.', at: 'supplier', job: 'Buyer' },
     accountant: { cat: 'other', cut: .012, how: 'pays bills from a company that does not exist', find: 'Three bills come from a company with no address.', at: 'bank', job: 'Accountant' },
-    hr: { cat: 'wages', cut: .009, how: 'takes a part of new people’s pay', find: 'Two new people say they had to pay to get the job.', at: 'hall', job: 'People manager' },
+    hr: { cat: 'wages', cut: .009, how: 'takes a part of new people’s pay', find: 'Two new people say they had to pay to get the job.', at: 'hall', job: 'H.R.' },
     ops: { cat: 'other', cut: .012, how: 'buys from a cousin at double the price', find: 'The equipment seller has the same family name.', at: 'hall', job: 'Operations' },
     marketing: { cat: 'other', cut: .01, how: 'charges you for ads nobody ever saw', find: 'The billboard on the receipt does not exist.', at: 'hall', job: 'Marketing' },
   };
@@ -474,6 +478,6 @@
     { id: 'house', name: 'A second floor', cost: 1200000, rest: 6, daily: 1, info: 'Your parents move in. It is loud, and you feel better.' },
   ];
   const isPayday = day => { const d = date(day).d; return d === 14 || d === 28; };
-  const D = { does, KEEPS, RUBBISH, OTHERS, VET, MARKETS, USES, NEWS, SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  const D = { FIND, does, KEEPS, RUBBISH, OTHERS, VET, MARKETS, USES, NEWS, SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
   if (typeof module !== 'undefined') module.exports = D; else root.DATA = D;
 })(this);

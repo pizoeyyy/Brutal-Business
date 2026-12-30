@@ -77,7 +77,7 @@
     visitName(k) { const [t, id] = k.split('-'); return t === 'sup' ? D.SUPPLIERS[id][this.sup(id).at] : this.who(id); },
     visit(k) { // k: sup-food, pal-bakery or find-food. Takes one of your days
       const S = this.S, e = 'tie-' + k, [t, id] = k.split('-'); if (S.errands.some(x => x.id === e)) return false;
-      S.errands.push({ id: e, label: t === 'find' ? `Look for other suppliers for ${low(D.STYLES[id].name)}` : `Visit ${this.visitName(k)}`, short: t === 'find' ? 'Search' : 'Visit', place: t === 'pal' ? D.DEALS[id].place : 'supplier', from: S.day + 1, until: S.day + 12, ok: { visit: k } }); return true;
+      S.errands.push({ id: e, label: t === 'find' ? `Look for other suppliers for ${low(D.STYLES[id].name)}` : `Visit ${this.visitName(k)}`, short: t === 'find' ? 'Search' : 'Visit', place: t === 'pal' ? D.DEALS[id].place : 'supplier', from: S.day + 1, until: S.day + 21, ok: { visit: k } }); return true;
     },
     visited(k) {
       const S = this.S, [t, id] = k.split('-'); if (t === 'find') { // in hard times suppliers fight for customers too
@@ -118,7 +118,7 @@
     // ---- positions ---------------------------------------------------------
     headOf(id) { const s = this.shop(id); return s && s.staff.map(i => this.S.staff[i]).find(p => p && p.head === id && !p.quit); },
     makeHead(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.quit || p.days < 20 || this.S.shops.length < 2 || this.headOf(s.id)) return false; p.head = s.id; p.wage += 200; p.asked = p.since = this.S.day; this.warm(p, .6); return true; },
-    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 7, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case }[role]; },
+    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 5, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case }[role]; },
     bosses() { // everyone who decides something for you
       const S = this.S, out = []; for (const p of Object.values(S.staff)) if (p.manager) out.push({ p, role: 'area', at: p.manager }); else if (p.head) out.push({ p, role: 'head', at: p.head });
       for (const b of this.mates()) out.push(b);
@@ -129,9 +129,9 @@
       const S = this.S, L = this.today(), rev = f => S.shops.filter(f).reduce((a, s) => a + this.T.shops[s.id].rev, 0);
       return b.role === 'head' || b.role === 'partner' ? rev(s => s.id === b.at) : b.role === 'area' ? rev(s => this.dist(s.id) === b.at) : b.role === 'buyer' ? -(L.supplies || 0) : L.sales || 0;
     },
-    staffing() { // store managers and the people manager keep every place filled
+    staffing() { // store managers keep every place filled. With H.R. in the office, H.R. does it
       const S = this.S; if (S.cash <= 0) return;
-      for (const s of S.shops) { const h = this.headOf(s.id), by = h || (!this.managerOf(s.id) && S.office.hr); if (!by || s.staff.length >= Math.max(h ? 2 : 1, this.needed(s)) || s.staff.length >= D.TYPES[s.type].slots || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
+      for (const s of S.shops) { const h = this.headOf(s.id), by = S.office.hr && !this.managerOf(s.id) ? null : h; if (!by || s.staff.length >= Math.max(2, this.needed(s)) || s.staff.length >= D.TYPES[s.type].slots || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
       const S = this.S, p = S.office.ops; if (!p) return;
@@ -195,7 +195,7 @@
       if (win) S.fear = S.day + 150; for (const s of S.shops) s.rep = clamp(s.rep + (win ? 3 : -5), 3, 100); if (!win) Object.values(S.staff).forEach(p => this.warm(p, -.25)); S.case = null; S.events.push({ type: 'verdict', win, got, name: C.name, look: C.look, went: C.went });
     },
     // ---- called by the simulation ------------------------------------------------
-    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.requests(); this.operate(); this.graftMorning(); const S = this.S, r = D.RECORDS[S.records + 1]; if (S.office.accountant && r && S.cash > r.cost * 4 + 5000) { this.buyRecords(); this.say(`${S.office.accountant.name} set up better records: ${low(r.name)}.`, 'good'); } },
+    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.officeMorning(); this.requests(); this.operate(); this.graftMorning(); const S = this.S, r = D.RECORDS[S.records + 1]; if (S.office.accountant && r && S.cash > r.cost * 4 + 5000) { this.buyRecords(); this.say(`${S.office.accountant.name} set up better records: ${low(r.name)}.`, 'good'); } },
   };
   const add = Sim => { for (const k in more) Sim.prototype[k] = more[k]; };
   if (node) module.exports = add; else add(root.Sim);

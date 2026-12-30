@@ -40,6 +40,7 @@ Open `index.html` in a browser.
 - `node test/economy.js` checks the rules in `src/economy.js`.
 - `node test/safety.js` checks the rules in `src/safety.js`, and that the newest businesses earn money.
 - `node test/days.js` checks closed days and choosing the day the builders come.
+- `node test/office.js` checks H.R., background checks, the bookkeeper, customer care, talks with staff and the business search.
 - `node test/fun.js` checks advertising, events, reasons, missing cash, calling deals off, regulars, bets, ranks and pay.
 - `node test/start.js` checks the first weeks, interviews, free days, leave and opening day.
 - `node test/broke.js` checks that every surprise can be answered with no money.

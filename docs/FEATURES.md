@@ -119,7 +119,7 @@ flowchart LR
 | 58 | Suppliers and partners | Company, Contacts | Regulars and friends pay less, up to 12% or 20%. Visits take a day, and closeness fades. Partners take up to half less |
 | 59 | Land | Company, Land, or tap an empty lot | No rent on land you own. Prices move every week. Sell slowly for the full price, or today for a quarter less |
 | 60 | Store managers | People | One of your own people after 20 days. Hires, trains and handles resignations in that shop |
-| 61 | Office positions | People, Your team | People manager, operations, auditor and lawyer, next to accountant, marketing, buyer and trainer |
+| 61 | Office positions | People, Your team | H.R., bookkeeper, customer care, operations, auditor and lawyer, next to accountant, marketing, buyer and trainer |
 | 62 | Corruption | Company, Trust | People with power may take from you. It hides in normal costs. Odd costs, notes, surprise checks, audits and an auditor find it |
 | 63 | Court | Card, week board, Company, Trust | Three hearings, each one of your days. A lawyer goes to the second. Going and proof decide it |
 
@@ -233,3 +233,19 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 140 | Who is where tomorrow | Where I'll be | After you choose, every shop shows who runs it, or that it is closed |
 | 141 | Closed days | Calendar, Closed days | Three weeks ahead for every shop: open, no customers, nobody there, or builders, and why |
 | 142 | Choose when the builders come | Shop, Things | Up to three weeks ahead. The calendar shows closed, quiet and busy days for that shop, what a start day costs in sales, and the cheapest one. You can move it for free until they start |
+
+## Added in version 12
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 143 | Choosing a shop | Shops, People, Advertising | One button with the shop's picture. It opens a list with what each shop is, how it does, its last seven days and the one thing it needs. Also for hiring and moving people |
+| 144 | The office as a list | People, Office | Every job with one line that explains it: working for you, worth hiring now, and later. It says what somebody is worth a day, and warns when you would lose money |
+| 145 | H.R. finds people | People, Office | They look for somebody when a place is empty. You decide yourself, or let them hire alone |
+| 146 | Background checks | People | ₱600 and two days, once you have H.R. They find most thieves, not all, and now and then blame an honest person |
+| 147 | Bookkeeper | People, Office | Counts one till a day and works out who is there when money goes missing |
+| 148 | Customer care | People, Office | You give back half as much for a wrong order, and shops with a bad name recover |
+| 149 | What the office did | People, Office | The last things each of them did for you |
+| 150 | Interview for the office | People, Office | Two questions, also for an accountant, auditor or H.R. |
+| 151 | Talk with your own people | A person's page | Two questions a week. Asking an honest person about missing money hurts a little |
+| 152 | Find a business | Deals, Find | Search all of them by name or kind, also the ones on islands you have not reached, or ask around |
+| 153 | Pick the day of a visit | Suppliers, partners, checks, market research | The calendar opens, up to three weeks ahead, and you can move it |
