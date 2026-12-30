@@ -1,39 +1,89 @@
 // Clicks through the real page. Needs Playwright: node test/ui.js
 const { chromium } = require('playwright'), assert = require('assert'), path = 'file://' + require('path').resolve(__dirname, '../index.html');
+const start = async (p, k = 'stand') => { await p.click(`[data-pickstart=${k}]`); await p.click('[data-ev=open1]'); };
 const T = {
   async 'plan, pause and skip'(p) {
-    await p.click('[data-ev=ok]'); await p.click('[data-day="3"]'); await p.click('.opt.rest');
+    await start(p); await p.click('[data-day="3"]'); await p.click('.opt.rest');
     assert.equal(await p.evaluate(() => BB.sim.S.plan[3].k), 'rest'); assert(await p.isHidden('#choose'));
     await p.click('[data-day="4"]'); await p.check('#f-habit'); await p.click('.opt.rest'); assert.equal(await p.evaluate(() => BB.sim.planFor(6).k), 'rest');
     await p.click('[data-speed="-1"]'); const a = await p.evaluate(() => BB.sim.S.t); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => BB.sim.S.t), a);
-    await p.click('[data-speed="3"]'); await p.waitForSelector('.card', { timeout: 20000 }); assert(await p.evaluate(() => BB.sim.S.day) > 3);
+    await p.click('[data-speed="3"]'); await p.waitForSelector('.card, [data-act=start]', { timeout: 20000 }); assert(await p.evaluate(() => BB.sim.S.evening || BB.sim.S.events.length > 0));
   },
   async 'hire, price, borrow and reload'(p) {
-    await p.click('[data-ev=ok]'); await p.click('[data-open=people]'); await p.click('[data-hire]'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').staff.length), 1);
+    await start(p); await p.click('[data-open=people]'); await p.click('[data-hire]'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').staff.length), 1);
     await p.click('[data-open=shops]'); await p.fill('#f-price', '52'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').price), 52);
     await p.uncheck('#f-auto'); await p.fill('#f-batch', '90'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').batch), 90);
-    await p.click('[data-open=money]'); const c = await p.evaluate(() => BB.sim.S.cash); await p.click('[data-loan="56"][data-amt="10000"]'); assert(await p.evaluate(() => BB.sim.S.cash) > c + 9000);
-    await p.evaluate(() => BB.setSpeed(3)); await p.waitForFunction(() => BB.sim.S.day >= 3, null, { timeout: 15000 }); await p.reload(); await p.waitForTimeout(300);
+    await p.click('[data-open=money]'); const c = await p.evaluate(() => BB.sim.S.cash); await p.click('[data-loan="56"][data-amt="10000"]'); assert.equal(await p.evaluate(() => BB.sim.S.loans.length), 0, 'asks first'); await p.click('[data-loan="56"][data-amt="10000"]'); assert(await p.evaluate(() => BB.sim.S.cash) > c + 9000);
+    await p.evaluate(() => { BB.sim.S.stop = 'none'; BB.setSpeed(3); }); await p.waitForFunction(() => { if (BB.sim.S.evening) BB.sim.goOn(); if (BB.sim.S.day < 3) BB.setSpeed(3); return BB.sim.S.day >= 3; }, null, { timeout: 15000 }); await p.reload(); await p.waitForTimeout(300);
     const s = await p.evaluate(() => ({ d: BB.sim.S.day, l: BB.sim.S.loans.length, p: BB.sim.shop('stand').price })); assert(s.d >= 3 && s.l === 1 && s.p === 52);
   },
   async 'meet, sign, rush open, resign'(p) {
-    await p.click('[data-ev=ok]'); await p.evaluate(() => { const S = BB.sim.S; S.cash = 90000; S.events.push({ type: 'call', id: 'canteen' }); const d = S.deals.canteen; d.state = 'open'; d.next = 2; d.until = 9; BB.refresh(); });
+    await start(p); await p.evaluate(() => { const S = BB.sim.S; S.cash = 90000; S.events.push({ type: 'call', id: 'canteen' }); const d = S.deals.canteen; d.state = 'open'; d.next = 2; d.until = 9; BB.refresh(); });
     await p.click('[data-ev=where]'); await p.waitForTimeout(1500); await p.click('.pin'); const day = await p.evaluate(() => +Object.keys(BB.sim.S.plan)[0]); assert.equal(await p.evaluate(d => BB.sim.S.plan[d].k, day), 'meet');
-    await p.evaluate(() => BB.setSpeed(3)); await p.waitForSelector('[data-ev=ok]', { timeout: 15000 }); assert.match(await p.textContent('.card'), /You met Kuya Ben/); await p.click('[data-ev=ok]');
+    await p.evaluate(() => { BB.sim.S.stop = 'none'; BB.setSpeed(3); }); await p.waitForSelector('[data-ev=ok]', { timeout: 15000 }); assert.match(await p.textContent('.card'), /You met Kuya Ben/); await p.click('[data-ev=ok]');
     await p.evaluate(() => { BB.sim.S.events.push({ type: 'terms', id: 'canteen' }); }); await p.click('[data-ev=haggle]'); await p.click('[data-ev=sign]');
     await p.click('[data-build=canteen]'); await p.click('[data-openshop=canteen]'); assert.equal(await p.evaluate(() => Object.keys(BB.sim.shop('canteen').missing).length), 4);
     await p.click('[data-hire][data-at=canteen]'); await p.evaluate(() => { const id = +Object.keys(BB.sim.S.staff)[0]; BB.sim.S.events.push({ type: 'resign', id, rival: 700, need: 720, round: 0 }); });
     assert(await p.isDisabled('[data-ev=offer]')); await p.fill('#f-offer', '650'); await p.click('[data-ev=offer]'); assert.match(await p.textContent('.card'), /best/); await p.fill('#f-offer', '730'); await p.click('[data-ev=offer]'); assert.equal(await p.evaluate(() => Object.values(BB.sim.S.staff)[0].wage), 730);
   },
   async 'copy, new game, paste, bad code'(p) {
-    await p.click('[data-ev=ok]'); await p.evaluate(() => { BB.sim.S.day = 77; }); await p.click('[data-open=more]'); await p.click('[data-act=copy]'); const c = await p.inputValue('#f-code');
-    await p.click('[data-act=new]'); await p.click('[data-act=new]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 1); await p.click('[data-ev=ok]');
+    await start(p); await p.evaluate(() => { BB.sim.S.day = 77; }); await p.click('[data-open=more]'); await p.click('[data-act=copy]'); const c = await p.inputValue('#f-code');
+    await p.click('[data-act=new]'); await p.click('[data-act=new]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 1); await start(p);
     await p.click('[data-open=more]'); await p.fill('#f-code', 'nonsense'); await p.click('[data-act=paste]'); assert.match(await p.textContent('#codemsg'), /does not work/);
     await p.fill('#f-code', c); await p.click('[data-act=paste]'); assert.equal(await p.evaluate(() => BB.sim.S.day), 77);
+  },
+  async 'evening: result, plan, upgrade, start'(p) {
+    await start(p); await p.click('[data-act=hintoff]'); await p.evaluate(() => { BB.sim.S.cash = 60000; }); await p.click('[data-speed="2"]');
+    await p.waitForSelector('[data-act=start]', { timeout: 20000 }); assert.equal(await p.evaluate(() => BB.sim.S.day), 1); assert.match(await p.textContent('#panel'), /Profit today/);
+    await p.click('#tomorrow .opt.rest'); assert.equal(await p.evaluate(() => BB.sim.planFor(2).k), 'rest');
+    const c = await p.evaluate(() => BB.sim.S.cash); await p.click('[data-buy^=gear]:not(:disabled)'); await p.click('[data-gear]'); assert(await p.evaluate(() => BB.sim.S.cash) < c); assert(await p.evaluate(() => !!BB.sim.shop('stand').work)); await p.click('[data-act=close]'); assert.match(await p.textContent('#panel h2'), /evening/);
+    await p.waitForTimeout(500); assert.equal(await p.evaluate(() => BB.sim.S.day), 1, 'waits for the player');
+    await p.click('[data-act=start]'); await p.waitForFunction(() => BB.sim.S.day === 2); assert.equal(await p.evaluate(() => BB.sim.S.act.k), 'rest');
+    await p.waitForSelector('[data-act=start]', { timeout: 20000 }); await p.selectOption('#f-stop', 'none'); await p.click('[data-act=start]'); await p.waitForFunction(() => BB.sim.S.day >= 4, null, { timeout: 20000 }); // no stop any more
+  },
+  async 'hints walk through the first day'(p) {
+    await start(p); assert.match(await p.textContent('#coach'), /This is you/); await p.click('[data-act=hintok]'); await p.waitForFunction(() => /Tap your shop/.test(document.getElementById('coach').textContent));
+    await p.click('[data-open=shops]'); await p.waitForFunction(() => document.getElementById('coach').hidden); await p.click('[data-speed="2"]'); await p.waitForSelector('[data-act=start]', { timeout: 20000 }); await p.waitForFunction(() => /Every evening/.test(document.getElementById('coach').textContent));
+    await p.click('[data-act=start]'); await p.waitForFunction(() => /hire someone/.test(document.getElementById('coach').textContent)); await p.click('[data-open=people]'); await p.click('[data-hire]'); assert(await p.isHidden('#coach'));
+  },
+  async 'every surprise and card opens and closes'(p) {
+    await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');
+    const bad = await p.evaluate(async () => { const S = BB.sim.S, wait = () => new Promise(r => setTimeout(r, 60)), out = []; S.cash = 1e7; BB.sim.hire(S.pool[0].id, 'stand'); const id = +Object.keys(S.staff)[0], n = S.staff[id].name;
+      const all = STORY.map(x => [x, x.when && x.when(BB.sim)]).filter(x => x[1]).map(([x, c]) => ({ type: 'story', id: x.id, c })).concat([{ type: 'storm', day: S.day + 2 }, { type: 'after', bill: 900, paid: 100, safe: true }, { type: 'bonus', amt: 5000 }, { type: 'tax', amt: 4000, sloppy: true }, { type: 'chapter', ch: 1 }, { type: 'sale', sold: [['Bakery', 20000]] }, { type: 'win' }, { type: 'survey', id: 'stand' }, { type: 'payday' }, { type: 'advance', id: Object.keys(S.staff)[0], amt: 1500, serious: 1, why: 'My child needs medicine.' }]); BB.sim.learn(BB.sim.shop('stand'), 'survey'); S.freeSum = 9000;
+      for (const e of all) { S.events = [e]; await wait(); const card = document.querySelector('.card'); if (!card || /undefined|NaN|\[object/.test(card.textContent)) out.push(e.type + ' ' + (e.id || '') + ': ' + (card ? card.textContent.slice(0, 120) : 'no card')); const b = card && card.querySelector('button[data-ev]:not(:disabled):not([data-ev=music])'); if (b) b.click(); await wait(); if (S.events[0] === e) out.push(e.type + ' ' + (e.id || '') + ' did not close'); }
+      return out; }); assert.deepEqual(bad, []);
+  },
+  async 'every first business opens, and closes for works'(p) {
+    for (const k of ['fishball', 'sarisari', 'barber', 'phonefix']) {
+      await start(p, k); await p.click('[data-act=hintoff]'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').type), k);
+      await p.evaluate(() => { BB.sim.S.cash = 50000; }); await p.click('[data-open=shops]'); await p.click('[data-sub=gear]'); await p.click('[data-want=big]'); assert.match(await p.textContent('.gear + .slip'), /lost sales/); await p.click('[data-gear=shut]');
+      await p.click('[data-speed="3"]'); await p.waitForSelector('[data-act=start]', { timeout: 20000 }); await p.click('[data-act=start]'); await p.waitForFunction(() => BB.sim.S.day === 2); assert.equal(await p.evaluate(() => BB.sim.T.shops.stand.why), 'Closed for works');
+      await p.evaluate(() => { const S = BB.sim.S; while (S.day < 4) { S.events = []; BB.sim.goOn(); BB.sim.tick(.1); } }); assert(await p.evaluate(() => !!BB.sim.shop('stand').gear.big));
+      await p.evaluate(() => { BB.sim.S.events = []; }); await p.waitForTimeout(100); await p.click('[data-open=more]'); await p.click('[data-act=new]'); await p.click('[data-act=new]');
+    }
+  },
+  async 'salaries, advances and living expenses'(p) {
+    await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]');
+    await p.evaluate(() => { const g = BB.sim, S = g.S; g.hire(S.pool[0].id, 'stand'); const q = Object.values(S.staff)[0]; q.wage = 500; for (let i = 0; i < 10; i++) g.earn(q); S.cash = 9000; S.events.push({ type: 'advance', id: q.id, amt: 2000, serious: 1, why: 'My child needs medicine.' }); });
+    await p.click('[data-ev=a1]'); assert.deepEqual(await p.evaluate(() => [BB.sim.S.cash, BB.sim.payroll()]), [7000, 3000]); await p.waitForFunction(() => /Salaries 14 Jun: ₱3,000/.test(document.querySelector('#due').textContent));
+    await p.click('[data-open=people]'); assert.match(await p.textContent('#pay'), /2,000/); await p.selectOption('#f-lend', 'no'); assert.equal(await p.evaluate(() => BB.sim.S.lendRule), 'no');
+    await p.evaluate(() => { BB.sim.S.cash = 1000; BB.sim.payTime(); }); assert.match(await p.textContent('.card'), /short/); await p.click('[data-ev=pl]'); assert.deepEqual(await p.evaluate(() => [BB.sim.S.cash, BB.sim.payroll(), BB.sim.S.loans.length]), [3000, 0, 1]);
+    await p.evaluate(() => { const g = BB.sim, q = Object.values(g.S.staff)[0]; q.loyal = 0; q.honest = true; g.rnd = () => .99; g.earn(q); g.S.cash = 9000; g.payTime(); }); await p.click('[data-hold]'); await p.click('[data-hold]'); await p.click('[data-hold]'); assert.equal(await p.locator('[data-ev=p1]').count(), 0); await p.click('[data-ev=p0]');
+    assert.deepEqual(await p.evaluate(() => { const g = BB.sim, q = Object.values(g.S.staff)[0]; return [q.loyal, q.due, g.S.cash]; }), [-1, 500, 9000]); assert.match(await p.textContent('#panel'), /Paid late once/); await p.click('[data-act=paynow]'); await p.click('[data-gift]'); assert.equal(await p.evaluate(() => Object.values(BB.sim.S.staff)[0].loyal), -.5);
+    await p.click('[data-open=money]'); await p.click('#panel [data-open=home]'); await p.click('[data-living="2"]'); assert.match(await p.textContent('#panel'), /₱750/); await p.click('[data-speed="3"]'); await p.waitForSelector('[data-act=start]', { timeout: 20000 }); assert.equal(await p.evaluate(() => BB.sim.today().home), -750);
+  },
+  async 'research, team and records'(p) {
+    await start(p); await p.click('[data-act=hintoff]'); await p.click('[data-speed="-1"]'); await p.evaluate(() => { BB.sim.S.cash = 90000; }); await p.click('[data-open=shops]'); assert.match(await p.textContent('#fc'), /maybe/);
+    await p.click('[data-study=ask]'); await p.click('[data-study=rivals]'); assert.equal(await p.evaluate(() => BB.sim.S.plan[2].k), 'errand'); await p.click('[data-study=survey]'); await p.evaluate(() => { BB.sim.shop('stand').polling = 0; BB.sim.learn(BB.sim.shop('stand'), 'survey'); }); await p.click('[data-sub=log]'); await p.click('[data-sub=price]'); assert.doesNotMatch(await p.textContent('#fc'), /maybe/);
+    const best = await p.evaluate(() => BB.sim.shop('stand').know.survey.best); if (await p.isVisible('[data-price]')) await p.click('[data-price]'); assert.equal(await p.evaluate(() => BB.sim.shop('stand').price), best === 45 ? 45 : best);
+    await p.click('[data-open=people]'); await p.click('[data-role=marketing]'); assert.match(await p.textContent('#panel'), /You would lose/); await p.click('[data-offin=marketing]'); assert(await p.evaluate(() => !!BB.sim.S.office.marketing));
+    await p.click('[data-open=book]'); await p.click('[data-buy="rec:"]'); await p.click('[data-buy="rec:"]'); await p.click('[data-buy="rec:"]'); assert.equal(await p.evaluate(() => BB.sim.S.records), 3);
+    await p.click('[data-open=deals]'); await p.click('[data-seek=laundry]'); assert(await p.evaluate(() => BB.sim.S.deals.laundry.sought));
   },
 };
 (async () => {
   const b = await chromium.launch(); let bad = 0;
-  await Promise.all(Object.keys(T).map(async n => { const cx = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await cx.newPage(), er = []; p.setDefaultTimeout(5000); p.on('pageerror', e => er.push(e.message)); try { await p.goto(path); await p.waitForTimeout(300); await T[n](p); if (er.length) throw new Error(er.join('; ')); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + String(e.message).slice(0, 500) + (er.length ? '\n     page: ' + er.join('; ') : '')); } }));
+  const names = Object.keys(T).filter(n => n.includes(process.argv[2] || '')), next = async () => { const n = names.shift(); if (!n) return; const cx = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await cx.newPage(), er = []; p.setDefaultTimeout(5000); p.on('pageerror', e => er.push(e.message)); try { await p.goto(path); await p.waitForTimeout(300); await T[n](p); if (er.length) throw new Error(er.join('; ')); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + String(e.message).slice(0, 500) + (er.length ? '\n     page: ' + er.join('; ') : '')); } await cx.close(); return next(); }; // two at a time: more than that and the pages starve each other
+  await Promise.all([next(), next()]);
   await b.close(); process.exit(bad ? 1 : 0);
 })();

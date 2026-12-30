@@ -1,0 +1,5 @@
+// Reads every surprise card as it would really appear, and checks that no text has a hole in it.
+const { play, STY } = require('./bot.js'), STORY = require('../src/story.js'), seen = {}, bad = new Set();
+const look = (x, c, g) => { const o = x.opts(c, g), all = [x.title(c), x.text(c), ...o.map(p => p.t + ' ' + (p.sub || '') + ' ' + JSON.stringify(p.fx, (k, v) => typeof v === 'number' && !isFinite(v) ? 'NaN' : v))].join(' | '); if (/undefined|NaN|\[object/.test(all)) bad.add(x.id + ': ' + all.slice(0, 200)); seen[x.id] = 1; };
+let day = 0; const G = play(STY['careful grower'], 11, 420, g => { if (g.S.day === day) return false; day = g.S.day; for (const x of STORY) if (x.when && day >= (x.from || 0)) { const c = x.when(g); if (c) look(x, c, g); } for (const e of g.S.events) if (e.type === 'story') look(STORY[e.id], e.c, g); return false; });
+const missed = STORY.filter(x => !seen[x.id]).map(x => x.id); console.log(Object.keys(seen).length + ' of ' + STORY.length + ' cards read', missed.length ? 'not reached: ' + missed.join(', ') : ''); if (bad.size) { console.log([...bad].join('\n')); process.exit(1); }

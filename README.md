@@ -1,6 +1,6 @@
 # Brutal Business
 
-A calm business tycoon about a hard thing. Run a palamig stand in a small isometric town, plan your week on the board, and find out whether the business can run without you.
+A calm business tycoon about a hard thing. Pick a first business in a small isometric town, plan your week on the board, and find out whether the business can run without you.
 
 Prototype. Plain JavaScript, no build step.
 
@@ -10,18 +10,22 @@ Open `index.html` in a browser.
 
 - Tap a day on the week board, then a place, to decide where you will be.
 - Drag to look around, scroll or pinch to zoom, tap a shop to open it.
-- Pause, Play, Fast (8x), or Skip, which runs until something needs you. Space pauses.
+- Pause, Play, Fast (8x), or End day. Space pauses. Every evening the game stops so you can plan and upgrade.
 - The game saves every morning in the browser. More has a save code for moving to another device.
 
 ## Files
 
 - `src/data.js`: the town, businesses, deals, prices. Most balancing happens here.
+- `src/story.js`: things that happen to you, and what each choice does.
 - `src/sim.js`: the rules. No drawing, runs in Node.
+- `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
 - `src/sound.js`: generated music and coins.
+- `docs/FEATURES.md`: every feature, where it is, and how you know it works.
 
 ## Tests
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
-- `node test/ui.js` clicks through the real page. Needs Playwright.
+- `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
+- `node test/story.js` reads every surprise card and looks for holes in the text.

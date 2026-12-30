@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brutal Business</title>
-<meta name="claude:search" content="A calm business tycoon game set in a small isometric Filipino-style town. The player runs a cold drinks stand, plans each day of the week on a board, sends the owner to the store, a meeting, an errand or home to rest, hires staff, takes loans and opens new shops. Days can be fast-forwarded. Similar to Lemonade Tycoon.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap">
+<meta name="claude:search" content="A calm business tycoon game set in a small isometric Filipino-style town. The player picks a first business (cold drinks, fishballs, sari-sari store, barber or phone repair), researches prices, pays salaries, plans each day of the week on a board, sends the owner to the store, a meeting, an errand or home to rest, hires staff, takes loans and opens new shops on four islands. Days can be fast-forwarded. Similar to Lemonade Tycoon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Kalam:wght@400;700&family=Titan+One&display=swap">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -13,10 +13,13 @@
 <div id="pins"></div>
 <header>
   <div id="stat" aria-live="off">
+    <div id="date"></div>
     <div id="cash"></div>
+    <div id="due" hidden></div>
     <div id="hp" role="img"><svg viewBox="0 0 36 34" width="22" height="21" aria-hidden="true"><path d="M18 32C-6 16 2 0 11 2q5 1 7 7 2-6 7-7c9-2 17 14-7 30Z" fill="#ff5d5d"/></svg><i><b></b></i></div>
   </div>
   <button id="goal" type="button"></button>
+  <div id="isles" hidden></div>
 </header>
 <nav id="menu" aria-label="Panels"></nav>
 <aside id="panel" hidden></aside>
@@ -26,9 +29,13 @@
   <div id="board" aria-label="Your week"></div>
   <div id="speed" role="group" aria-label="Speed"></div>
 </section>
+<div id="ring" hidden></div>
+<div id="coach" role="status" hidden></div>
 <div id="modal" hidden></div>
 <script src="src/data.js"></script>
+<script src="src/story.js"></script>
 <script src="src/sim.js"></script>
+<script src="src/gear.js"></script>
 <script src="src/view.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/ui.js"></script>
