@@ -39,7 +39,7 @@ flowchart LR
 | 9 | How many to make | Shops, Price | Sold out or thrown away. Automatic by default |
 | 10 | Who ran it | Shops, Results | Bars are red when you were there, blue when staff were |
 | 11 | Reviews | Shops, Results | Bad ones name the cause |
-| 12 | 21 businesses | Deals | Each has its own busy hours, seasons and customers |
+| 12 | 36 businesses | Deals | Each has its own busy hours, seasons and customers |
 | 13 | Helpers | Ice plant, wholesale, delivery hub | Other shops get cheaper or busier while they are open |
 
 ## People
@@ -78,10 +78,10 @@ flowchart LR
 
 | # | Feature | Where | Works when |
 |---|---|---|---|
-| 30 | Four islands | Goal pill, top left | Old Town, The Pier, Uptown, The Coast |
+| 30 | Five islands | Goal pill, top left | Old Town, The Pier, Uptown, The Coast, The City |
 | 31 | Calendar | Board and Your goals | Rain and school in June, typhoons, December rush, hot season from March |
 | 32 | Typhoons | Card, three days before | Boarding up the day before cuts damage by 80% |
-| 33 | 27 surprises | Cards, about every week | Choices with later consequences |
+| 33 | 28 surprises | Cards, about every week | Choices with later consequences |
 | 34 | Your house | Tap your red-roofed house, or You in People | Better rest, fewer calls, easier travel |
 | 35 | Ending | Card | A whole month of rest that still earns |
 | 36 | Saves | More | Every morning and evening in the browser, plus a code to copy |
@@ -101,3 +101,24 @@ flowchart LR
 | 45 | Advances | Card | All, half or no. It comes off the next pay. Lost if they leave first. A house rule can answer for you |
 | 46 | Living expenses | You in People, or Money | Four ways to live, each with its bill. Cheap living costs health |
 | 47 | Hints | First days | A ring around the next thing to tap. More, Show hints again |
+
+## Added in version 3
+
+| # | Feature | Where | Works when |
+|---|---|---|---|
+| 48 | Suppliers squeeze small buyers | Card on day 24, then Shops | From day 30 supplies cost up to 20% more with one business, half that with two, nothing with three |
+| 49 | Copycats | Card on day 44, then Shops, and carts in town | From day 60 copies take 10% of the first shop's customers a month, up to 50%. A second business or equipment pushes them back |
+| 50 | Living costs rise | You and your home | 7% every 8 weeks, and a step with each island. Falls again if the business shrinks |
+| 51 | Two-part tax | Tax card | 3% of sales for everyone, and 20% of profit above 200,000 in 12 weeks |
+| 52 | The City | Fifth island | Seven businesses from 8 to 50 million: restaurant, clinic, call centre, software, shopping app, hotel, data centre |
+| 53 | New businesses on the other islands | Deals | Egg farm and trucking (The Pier), gym and garments (Uptown), construction (The Coast) |
+| 54 | Eight ways to run a business | Shops, Running | One question with three answers. A second business of the same kind learns faster and starts better known |
+| 55 | Technology gets old | Shops, Running | After 56 days customers leave until you pay for a new version |
+| 56 | Upkeep | Company, Upkeep, and Shops, Running | Shops wear down. Maintenance costs about 2% of sales. Neglect makes them slow, then something breaks |
+| 57 | Deliveries | Company, Upkeep | 4 to 8% extra on other islands, and late trucks. Vans serve three shops each. A trucking company serves all |
+| 58 | Suppliers and partners | Company, Contacts | Regulars and friends pay less, up to 12% or 20%. Visits take a day, and closeness fades. Partners take up to half less |
+| 59 | Land | Company, Land, or tap an empty lot | No rent on land you own. Prices move every week. Sell slowly for the full price, or today for a quarter less |
+| 60 | Store managers | People | One of your own people after 20 days. Hires, trains and handles resignations in that shop |
+| 61 | Office positions | People, Your team | People manager, operations, auditor and lawyer, next to accountant, marketing, buyer and trainer |
+| 62 | Corruption | Company, Trust | People with power may take from you. It hides in normal costs. Odd costs, notes, surprise checks, audits and an auditor find it |
+| 63 | Court | Card, week board, Company, Trust | Three hearings, each one of your days. A lawyer goes to the second. Going and proof decide it |

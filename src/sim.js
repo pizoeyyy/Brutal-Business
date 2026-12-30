@@ -16,7 +16,7 @@
       if (!save) this.startDay(); else if (this.S.phase === 'night') this.reopenNight(); else { this.S.phase = 'day'; this.S.t = 0; this.startDay(true); }
     }
     static fresh(seed) {
-      const S = { v: 2, ch: 0, mods: [], later: [], errands: [], managers: {}, office: {}, cands: {}, home: {}, living: 1, lendRule: 'ask', payDays: 0, payAuto: false, told: {}, nextStory: 13, qSales: 0, taxDay: 84, paid13: 0, stop: 'day', evening: false, wasOpen: 1, seed: seed || (Date.now() % 2147483647) || 7, day: 1, t: 0, phase: 'day', cash: 6000, health: 85, records: 0,
+      const S = { v: 2, ch: 0, land: {}, landIx: { old: 1, pier: .8, up: .85, coast: .85, city: .8 }, landMo: {}, landHist: { old: [1], pier: [.8], up: [.85], coast: [.85], city: [.8] }, smallFrom: 30, spend: .1, vans: 0, sup: {}, pal: {}, case: null, qProfit: 0, mods: [], later: [], errands: [], managers: {}, office: {}, cands: {}, home: {}, living: 1, lendRule: 'ask', payDays: 0, payAuto: false, told: {}, nextStory: 13, qSales: 0, taxDay: 84, paid13: 0, stop: 'day', evening: false, wasOpen: 1, seed: seed || (Date.now() % 2147483647) || 7, day: 1, t: 0, phase: 'day', cash: 6000, health: 85, records: 0,
         plan: {}, wx: { 1: 'sun', 2: 'sun' }, fc: { 1: 'sun', 2: 'sun' }, shops: [], staff: {}, pool: [], poolDay: 0, deals: {}, loans: [], tab: null, ledger: [], feed: [], events: [{ type: 'intro' }],
         nextId: 1, sick: 0, free: 0, won: false, broke: 0, act: null, weekStop: true, famLate: false, usedNames: [] };
       for (const k in D.DEALS) S.deals[k] = { state: 'hidden', met: 0, back: D.LOTS[k].dist === 'old' ? D.DEALS[k].from : 1e9 };
@@ -33,18 +33,19 @@
     }
     static upgradeSave(S) { // saves from older versions gain the new fields
       const n = Sim.fresh(1);
-      for (const k of ['ch', 'mods', 'later', 'errands', 'managers', 'office', 'cands', 'home', 'living', 'lendRule', 'payDays', 'payAuto', 'told', 'nextStory', 'qSales', 'paid13', 'stop', 'wasOpen']) if (S[k] === undefined) S[k] = n[k];
+      for (const k of ['ch', 'mods', 'later', 'errands', 'managers', 'office', 'cands', 'home', 'living', 'lendRule', 'payDays', 'payAuto', 'told', 'nextStory', 'qSales', 'qProfit', 'paid13', 'stop', 'wasOpen', 'land', 'landIx', 'landMo', 'landHist', 'spend', 'vans', 'sup', 'pal', 'case']) if (S[k] === undefined) S[k] = n[k];
       if (S.v === 1) { S.nextStory = S.day + 3; S.taxDay = S.day + 84; if (S.won) { S.won = false; } S.free = 0; if (S.weekStop === false) S.stop = 'none'; S.v = 2; }
       for (const s of S.shops) if (!s.gear) { s.gear = {}; Object.keys(D.FIX).forEach((k, i) => { if (s.level > 1 || (s.level === 1 && i < 4)) s.gear[k] = 1; }); }
       if (S.records > 3) { S.records = 3; S.hadClerk = true; } // the bookkeeper is a person now
+      if (S.smallFrom === undefined) { S.smallFrom = Math.max(30, S.day); if (S.won) { S.won = false; S.ch = 4; S.free = 0; } } // the City came later
       if (!S.taxDay) S.taxDay = S.day + 84;
       S.events = S.events.filter(e => e.type !== 'story' || STORY[e.id]);
-      for (const k in D.DEALS) if (!S.deals[k]) S.deals[k] = { state: 'hidden', met: 0, back: 1e9 };
+      for (const k in D.DEALS) if (!S.deals[k]) S.deals[k] = { state: 'hidden', met: 0, back: D.CHAPTERS[S.ch].dist === D.LOTS[k].dist ? S.day + D.DEALS[k].from : 1e9 };
       return S;
     }
     static shop(id, day, missing, kind) {
       const type = kind || id, t = D.TYPES[type];
-      return { id, type, price: t.price, auto: true, batch: Math.round(t.demand * 1.05), rep: 50, level: 0, gear: {}, staff: [], missing, opened: day, closed: 0, owed: 0, payDay: 0, creditDays: t.creditDays || 0, share: 0, rent: t.rent, weekProfit: 0, reviews: [], hist: [] };
+      return { id, type, price: t.price, auto: true, batch: Math.round(t.demand * 1.05), rep: 50, level: 0, gear: {}, staff: [], missing, opened: day, closed: 0, owed: 0, payDay: 0, creditDays: t.creditDays || 0, share: 0, rent: t.rent, weekProfit: 0, reviews: [], hist: [], cond: 100, care: false };
     }
     rnd() { // mulberry32, state kept in the save
       let a = (this.S.seed = (this.S.seed + 0x6D2B79F5) | 0);
@@ -73,7 +74,7 @@
     }
     note(cat, amt) { const L = this.today(); L[cat] = (L[cat] || 0) + amt; if (cat === 'sales') this.S.qSales += amt; }
     today() { const l = this.S.ledger; if (!l.length || l[l.length - 1].day !== this.S.day) { l.push({ day: this.S.day }); if (l.length > 120) l.shift(); } return l[l.length - 1]; }
-    static profit(L) { return ['sales', 'supplies', 'wages', 'rent', 'home', 'interest', 'mistakes', 'refund', 'fines', 'share', 'other', 'tax', 'repair'].reduce((a, k) => a + (L[k] || 0), 0); }
+    static profit(L) { return ['sales', 'supplies', 'wages', 'rent', 'home', 'interest', 'mistakes', 'refund', 'fines', 'share', 'other', 'tax', 'repair', 'bills', 'lots', 'haul'].reduce((a, k) => a + (L[k] || 0), 0); }
 
     // ---- planning -------------------------------------------------------
     dist(id) { return (D.LOTS[id] || D.PLACES[id] || D.LOTS.stand).dist; }
@@ -116,7 +117,7 @@
       if (!this.valid(a, S.day)) { this.say('That plan was no longer possible, so you went to your first shop.'); a = { k: 'shop', id: 'stand' }; }
       if (S.sick > 0) a = { k: 'rest', sick: true };
       S.act = a;
-      S.wasOpen = S.shops.length; for (const s of S.shops) this.openShop(s);
+      S.wasOpen = S.shops.length; for (const s of S.shops) this.openShop(s, loaded);
     }
     morning() {
       const S = this.S;
@@ -131,9 +132,9 @@
         if (d.state === 'signed' && d.build > 0 && d.paid) { d.build--; if (!d.build) this.say(D.TYPES[id].name + ' is built and ready to open.', 'good'); }
       }
       for (const s of S.shops) if (s.work && S.day >= s.work.from + s.work.days) { const k = s.work.kind; s.gear[k] = S.day; delete s.work; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(x => x[0] === k)[1] + ': ready at the ' + D.TYPES[s.type].name.toLowerCase() + '.', 'good'); }
-      for (const s of S.shops) if (s.polling && S.day >= s.polling) { delete s.polling; this.learn(s, 'survey'); S.events.push({ type: 'survey', id: s.id }); }
+      for (const s of S.shops) if (s.polling && S.day >= s.polling) { delete s.polling; this.learn(s, 'survey'); if (S.office.ops) { if (s.price !== s.know.survey.best) this.say(S.office.ops.name + ' set a new price at the ' + D.TYPES[s.type].name.toLowerCase() + ': ₱' + s.know.survey.best.toLocaleString('en-US') + '.'); s.price = s.know.survey.best; } else S.events.push({ type: 'survey', id: s.id }); }
       if (S.day - S.poolDay >= 7 || !S.pool.length) this.refreshPool();
-      this.managersWork();
+      this.managersWork(); this.companyMorning();
       for (const x of S.later.filter(x => S.day >= x.day)) this.apply(x.fx);
       S.later = S.later.filter(x => S.day < x.day);
       for (const e of S.errands.filter(e => S.day > e.until)) if (e.bad) this.apply(e.bad);
@@ -147,7 +148,7 @@
       if (dt.m === 11 && dt.d === 20 && S.paid13 !== S.day) { S.paid13 = S.day; const due = this.bonusDue(); if (due) { this.book('wages', -due); S.events.push({ type: 'bonus', amt: due }); } for (const p of Object.values(S.staff)) { p.sinceBonus = 0; this.warm(p, .3); } for (const k in S.office) S.office[k].sinceBonus = 0; }
       for (const k in D.FIESTA) if (D.FIESTA[k][0] === dt.m && D.FIESTA[k][1] === dt.d && this.unlocked(k)) this.say('Three days of fiesta in ' + D.DISTRICTS[k].name + '. Everyone is outside.', 'good');
       { const say = { 5: 'June. School starts, and so does the rain.', 11: 'December. Lanterns are up, and people are spending.', 2: 'March. The heat is here.', 3: 'April. School is out until June.', 6: 'July. Storm season.' }[dt.m]; if (dt.d === 1 && S.day > 1 && say) this.say(say); }
-      if (S.day > 1 && (S.day - 1) % 84 === 0 && S.day < 842) this.say('Prices went up. You now live on ₱' + this.living() + ' a day.');
+      if (S.day > 1 && (S.day - 1) % 56 === 0) this.say('Prices went up. You now live on ₱' + this.living().toLocaleString('en-US') + ' a day.');
       if (S.insured && dt.d === 1) this.book('other', -this.premium());
       this.goals();
       if (S.bankOk && S.bankOk === S.day) S.events.push({ type: 'bank' });
@@ -185,7 +186,10 @@
       if (f.quitAsk) { const p = S.staff[f.quitAsk]; if (p && !p.quit) { const rival = Math.round(p.wage * 1.3 / 10) * 10; S.events.push({ type: 'resign', id: p.id, rival, need: rival, round: 0 }); } }
       if (f.errand && !S.errands.some(e => e.id === f.errand.id)) S.errands.push(f.errand);
       if (f.know && this.shop(f.know[0])) this.learn(this.shop(f.know[0]), f.know[1]);
+      if (f.care && this.shop(f.care[0])) this.shop(f.care[0]).cond = Math.min(100, this.cond(this.shop(f.care[0])) + f.care[1]);
       if (f.flag) S[f.flag] = true;
+      if (f.snoop) this.snooped(f.snoop); if (f.visit) this.visited(f.visit); if (f.court !== undefined) this.court(f.court);
+      if (f.land) { S.landIx[f.land[0]] *= f.land[1]; }
       if (f.insure) { S.insured = true; this.book('other', -this.premium()); }
       if (f.boarded) S.boarded = f.boarded;
       if (f.rent && this.shop(f.rent[0])) this.shop(f.rent[0]).rent = f.rent[1];
@@ -203,7 +207,9 @@
     }
     premium() { return Math.round(this.S.shops.reduce((a, s) => a + (D.DEALS[s.id] ? D.DEALS[s.id].cost : 15000), 0) * .01); }
     bonusDue() { return Math.round(Object.values(this.S.staff).concat(Object.values(this.S.office)).reduce((a, p) => a + p.wage * Math.min(336, p.sinceBonus === undefined ? p.days : p.sinceBonus) / 12, 0)); }
-    taxDue() { return Math.round(this.S.qSales * (.03 - .01 * Math.min(1, this.power('accountant'))) * (this.S.records < 2 ? 1.25 : 1)); }
+    // Everyone pays on sales. A big business also pays on profit, and that is the part that hurts.
+    taxParts() { const S = this.S, a = Math.min(1, this.power('accountant')); return { sales: S.qSales * (.03 - .01 * a), profit: Math.max(0, S.qProfit - 200000) * (.2 - .05 * a) }; }
+    taxDue() { const t = this.taxParts(); return Math.round((t.sales + t.profit) * (this.S.records < 2 ? 1.25 : 1)); }
     // ---- chapters --------------------------------------------------------
     progress(g) { const S = this.S; return g.k === 'shops' ? S.shops.filter(s => this.dist(s.id) === g.dist).length : g.k === 'free' ? Math.max(S.free, S.bestFree && S.bestFree[S.ch] || 0) : g.k === 'managers' ? Object.keys(S.managers).length : S.cash; }
     goals() {
@@ -214,8 +220,8 @@
       S.events.push({ type: 'chapter', ch: S.ch });
     }
     // ---- managers --------------------------------------------------------
-    promote(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.days < 30 || p.quit) return false; const d = this.dist(s.id); if (this.S.managers[d]) return false; s.staff = s.staff.filter(x => x !== id); this.S.managers[d] = id; p.manager = d; p.wage += 400; p.asked = this.S.day; p.loyal = clamp((p.loyal || 0) + 1, -2, 3); p.before = this.S.shops.filter(q => this.dist(q.id) === d).reduce((a, q) => a + (q.lastWeek || 0), 0); return true; }
-    managerOf(shopId) { return this.S.staff[this.S.managers[this.dist(shopId)]]; }
+    promote(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.days < 30 || p.quit) return false; const d = this.dist(s.id); if (this.S.managers[d]) return false; s.staff = s.staff.filter(x => x !== id); this.S.managers[d] = id; p.manager = d; p.wage += 400; p.asked = this.S.day; p.loyal = clamp((p.loyal || 0) + 1, -2, 3); delete p.head; p.since = this.S.day; p.before = this.S.shops.filter(q => this.dist(q.id) === d).reduce((a, q) => a + (q.lastWeek || 0), 0); return true; }
+    managerOf(shopId) { return this.S.staff[this.S.managers[this.dist(shopId)]] || this.headOf(shopId); } // whoever is in charge there
     managersWork() {
       const S = this.S;
       for (const d in S.managers) {
@@ -230,20 +236,20 @@
     books() { return Math.min(4, this.S.records + (this.S.office.accountant ? 1 : 0)); } // how clearly money can be seen
     power(role) { const p = this.S.office[role]; return p ? .65 + p.skill * .6 : 0; }
     candidates() { for (const k in D.OFFICE) if (!this.S.office[k]) { const p = this.applicant(); p.note = this.pick(['Did this for a small chain.', 'Fresh from college.', 'Worked for your supplier.', 'A friend of a friend.']); p.wage = Math.round(D.OFFICE[k].wage * (1 + this.S.ch * .3) * (.9 + this.rnd() * .25) / 10) * 10; p.role = k; this.S.cands[k] = p; } }
-    hireOffice(role) { const S = this.S, p = S.cands[role]; if (!p || S.office[role] || S.records < D.OFFICE[role].needs) return false; delete S.cands[role]; p.hired = S.day; p.days = 0; p.gain = 0; S.office[role] = p; this.say(p.name + ' starts tomorrow in ' + (role === 'marketing' ? 'marketing' : 'your office') + '.', 'good'); return true; }
+    hireOffice(role) { const S = this.S, p = S.cands[role]; if (!p || S.office[role] || S.records < D.OFFICE[role].needs) return false; delete S.cands[role]; p.hired = p.since = S.day; p.days = 0; p.gain = 0; S.office[role] = p; this.say(p.name + ' starts tomorrow in ' + (role === 'marketing' ? 'marketing' : 'your office') + '.', 'good'); return true; }
     fireOffice(role) { this.settle(this.S.office[role]); delete this.S.office[role]; }
     worth(role) { // about how much this person brings in or saves on one day, from the last week
       const L = this.S.ledger.slice(-7), avg = k => L.reduce((a, l) => a + (l[k] || 0), 0) / (L.length || 1), sales = avg('sales'), sup = -avg('supplies'), lost = -avg('mistakes');
       return Math.max(0, { marketing: (sales - sup) * .1, buyer: sup * .06, accountant: sales * .01 + lost * .25, trainer: (lost - avg('refund')) * .4 }[role] || 0);
     }
-    svc(s) { const t = D.TYPES[s.type], g = s.gear; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (g.fast ? .86 : 1) * (g.big ? .86 : 1); }
+    svc(s) { const t = D.TYPES[s.type], g = s.gear; return LAST_ARRIVAL / (t.demand * [1.85, 1.85, 1.85, 1.05, .78, .6, .5][t.slots]) * (g.fast ? .86 : 1) * (g.big ? .86 : 1) * this.drag(s).slow * (this.how(s).svc || 1); }
     needed(s) { // how many people this shop needs on an ordinary day
       const day = this.S.day + 1, t = D.TYPES[s.type]; let n = 0, k = 0; for (let d = day; d < day + 7; d++) { const x = this.weather(d) === 'storm' ? 0 : this.demand(s, d, false); if (x) { n += x; k++; } }
       return k ? clamp(Math.ceil(n / k * this.svc(s) * 1.2 / LAST_ARRIVAL - .15), 1, t.slots) : 1;
     }
     expect(s, day, owner) { // a fair guess at one day
       const t = D.TYPES[s.type], crew = s.staff.length + (owner ? 1 : 0), want = this.demand(s, day, owner), n = Math.round(crew ? Math.min(want, LAST_ARRIVAL / (this.svc(s) * 1.05) * crew) : 0);
-      return { want: Math.round(want), n, left: n * 1.07 * (s.price - this.unitCost(s)) - s.rent - s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0) };
+      return { want: Math.round(want), n, left: n * 1.07 * (s.price - this.unitCost(s)) - this.rentOf(s) - s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0) };
     }
     buyHome(id) { const h = D.HOME.find(x => x.id === id), S = this.S; if (!h || S.home[id] || S.cash < h.cost) return false; this.book('other', -h.cost); S.home[id] = S.day; if (id === 'college') S.famLate = false; return true; }
 
@@ -270,6 +276,7 @@
       if (s.missing.lot) n *= 0.68;
       if (t.trend) n *= this.trend(day);
       if (this.dow(day) > 4 && t.wk) n *= t.wk; else if (this.dow(day) === 5) n *= 1.12;
+      if (s.id === 'stand') n *= 1 - .1 * this.copycats(day); if (t.tech) n *= 1 - this.stale(s, day); n *= this.friendly(s) * this.drag(s).less * (this.how(s).dem || 1); if (!t.service && this.perk('app')) n *= 1.1;
       n *= (m >= 2 && m <= 4 ? sea.hot : m >= 5 && m <= 9 ? sea.wet : m === 11 ? sea.xmas : 1) || 1;
       if (this.payday(day)) n *= 1.18; if (this.fiesta(this.dist(s.id), day)) n *= 1.6; if (t.monthEnd) n *= dt.d > 22 ? 1.8 : .75; if (hub) n *= 1.12;
       if (S.ewallet) n *= 1.05;
@@ -290,7 +297,7 @@
     }
     curve(s) { // customers and profit on an ordinary day, at each price
       const t = D.TYPES[s.type], f = this.fair(s), e = (s.mk || Sim.MK).e, was = s.price; s.price = f; let base = 0, k = 0; for (let d = this.S.day + 1; d < this.S.day + 8; d++) { const x = this.weather(d) === 'storm' ? 0 : this.demand(s, d, false); if (x) { base += x; k++; } } s.price = was; base = k ? base / k : t.demand;
-      const crew = Math.max(1, s.staff.length + (s.staff.length ? 0 : 1)), cap = LAST_ARRIVAL / (this.svc(s) * 1.05) * crew, u = this.unitCost(s), fixed = s.rent + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0), round = f > 200 ? 10 : f > 60 ? 5 : 2, pts = [];
+      const crew = Math.max(1, s.staff.length + (s.staff.length ? 0 : 1)), cap = LAST_ARRIVAL / (this.svc(s) * 1.05) * crew, u = this.unitCost(s), fixed = this.rentOf(s) + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0), round = f > 200 ? 10 : f > 60 ? 5 : 2, pts = [];
       for (let i = 0; i < 9; i++) { const p = Math.round(f * (.7 + i * .09) / round) * round; if (p < t.min || p > t.max || pts.some(x => x.p === p)) continue; const n = Math.min(base * Math.pow(f / p, e), cap); pts.push({ p, n: Math.round(n), left: Math.round(n * 1.07 * (p - u) - fixed), full: base * Math.pow(f / p, e) > cap * 1.05, sour: p > f * 1.13 }); }
       const ok = pts.filter(x => !x.sour), best = (ok.length ? ok : pts).slice().sort((a, b) => b.left - a.left)[0]; return { pts, best: best ? best.p : t.price };
     }
@@ -304,10 +311,10 @@
     unitCost(s) {
       const t = D.TYPES[s.type]; let c = t.cost * (s.missing.supply ? 1.32 : 1);
       if (t.cool && this.perk('ice')) c *= .85; if (s.id !== 'wholesale' && this.perk('wholesale')) c *= .92;
-      if (s.gear.keep) c *= .92; c *= 1 - .06 * this.power('buyer');
+      if (s.gear.keep) c *= .92; if (t.tech && s.id !== 'servers' && this.perk('servers')) c *= .75; if (t.food && this.perk('eggs')) c *= .95; c *= (this.how(s).cost || 1) * (1 + this.smallBuyer() * (1 - this.supOf(s).tie / 4)) * this.supOf(s).rate * (1 + this.haul(s)); c *= 1 - .06 * this.power('buyer');
       for (const m of this.S.mods) if ((m.on === 'all' || m.on === s.id) && m.cost) c *= m.cost; return c;
     }
-    openShop(s) {
+    openShop(s, loaded) {
       const S = this.S, t = D.TYPES[s.type], T = this.T, owner = S.act.k === 'shop' && S.act.id === s.id;
       const crew = this.staffOf(s), serv = [];
       if (owner) serv.push({ who: 'owner' });
@@ -315,7 +322,7 @@
       const shut = S.day < s.closed, wk = this.works(s, S.day) && s.work.shut, idle = this.idle(s, S.day);
       const r = T.shops[s.id] = { open: serv.length > 0 && !shut && !wk && !idle, owner, serv: serv.map(x => ({ ...x, busy: 0, cur: null })), queue: [], arr: [], ai: 0, stock: 0, made: 0, sold: 0, lost: 0, rev: 0, oops: {}, nOops: 0, short: 0, sat: 0, waitSum: 0, soldout: false, why: shut ? 'Shut by city hall' : wk ? 'Closed for works' : idle ? idle : 'Closed. Nobody to run it.' };
       if (!r.open) return;
-      const want = this.demand(s, S.day, owner);
+      const want = this.demand(s, S.day, owner) * (loaded ? 1 : this.lateTruck(s));
       const n = Math.max(0, Math.round(want * (0.9 + this.rnd() * 0.2)));
       for (let i = 0; i < n; i++) { const u = this.rnd(); const pk = this.rnd() < 0.45 ? 0 : { early: [.02, .5], noon: [.3, .42], late: [.48, .52] }[t.peak] || [.31, .62]; r.arr.push(LAST_ARRIVAL * (pk ? pk[0] + u * pk[1] : u)); }
       r.arr.sort((a, b) => a - b);
@@ -415,10 +422,10 @@
       if (r.stock <= 0) { r.soldout = true; this.leave(w, 'soldout'); return; }
       const own = v.who === 'owner', p = own ? null : S.staff[v.who];
       let amt = Math.round(s.price * (this.rnd() < (own ? .12 : Math.max(0, p.skill - .45) * .32) + (s.gear.more ? .14 : 0) ? 2 : 1)), sat = 0.8 + (own ? .12 : (p.skill - .5) * .3);
-      sat -= clamp((w.wait - 2.5) * .06, 0, .4); sat -= clamp((s.price / this.fair(s) - 1.1) * 1.1, 0, .5); if (s.missing.fitout) sat -= .22; if (s.gear.nice) sat += .06;
+      sat -= clamp((w.wait - 2.5) * .06, 0, .4); sat -= clamp((s.price / this.fair(s) - 1.1) * 1.1, 0, .5); if (s.missing.fitout) sat -= .22; if (s.gear.nice) sat += .06; sat += this.how(s).sat || 0;
       r.stock -= Math.min(r.stock, Math.round(amt / s.price)); r.sold++;
       let bad = 0;
-      if (p) { bad = .004 + .17 * Math.pow(1 - p.trained, 1.3) * (1.25 - p.skill * .5); if (this.mentor(s, r, p)) bad *= .12; else if (S.office.trainer) bad *= .5; } else if (S.health < 25) bad = .02;
+      if (p) { bad = .004 + .17 * Math.pow(1 - p.trained, 1.3) * (1.25 - p.skill * .5); if (this.mentor(s, r, p)) bad *= .12; else if (S.office.trainer) bad *= .5; } else if (S.health < 25) bad = .02; bad *= this.how(s).bad || 1;
       let kind = '';
       if (this.rnd() < bad) {
         kind = this.pick(['change', 'wrong', 'spill']); sat = .05; r.nOops++; r.oops[kind] = (r.oops[kind] || 0) + 1;
@@ -455,14 +462,14 @@
       for (const s of S.shops) {
         const r = T.shops[s.id], t = D.TYPES[s.type], crew = this.staffOf(s); let costs = 0;
         r.serv.forEach(v => { if (v.cur) this.leave(v.cur); }); r.queue = [];
-        if (s.id === 'stand' || S.day > s.opened) { costs += s.rent; this.book('rent', -s.rent); }
+        if (s.id === 'stand' || S.day > s.opened) { const rent = this.rentOf(s); costs += rent; if (rent) this.book('rent', -rent); }
         if (r.open) {
           let stolen = 0;
           for (const p of crew) {
             this.earn(p); costs += p.wage; p.days++; p.sinceBonus = (p.sinceBonus === undefined ? p.days - 1 : p.sinceBonus) + 1;
             const m = this.mentor(s, r, p);
             if (m) p.beside++; else p.alone++;
-            p.trained = clamp(p.trained + p.learn * (S.office.trainer ? 1.3 + this.power('trainer') * .5 : 1) * (m ? .15 : .045), 0, 1);
+            p.trained = clamp(p.trained + p.learn * (S.office.trainer ? 1.3 + this.power('trainer') * .5 : 1) * (m ? .15 : .045) * (1 + .15 * Math.min(2, this.kin(s.type))), 0, 1);
             if (!p.honest && !r.owner && this.rnd() < [.6, .4, .16, .05, .02][this.books()] * (S.ewallet ? .65 : 1)) stolen += Math.round(Math.min(r.rev, 9000 + r.rev * .3) * (.05 + this.rnd() * .1));
           }
           if (stolen) { this.book('mistakes', -stolen); r.short += stolen; S.stolen = (S.stolen || 0) + stolen; crew.forEach(p => { if (!r.owner) p.short += Math.round(stolen / crew.length); if (!p.honest) p.took = (p.took || 0) + stolen; }); }
@@ -475,17 +482,17 @@
         if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; this.say(t.payer + ' finally paid ₱' + Math.round(s.owed).toLocaleString('en-US') + '.', 'good'); s.owed = 0; s.payDay = S.day + s.creditDays; }
         const profit = r.rev - (r.costs || 0) - costs - r.short - (r.refund || 0); s.weekProfit += profit;
         s.hist.push({ day: S.day, price: s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, rep: Math.round(s.rep), who: crew.map(p => p.name) }); if (s.hist.length > 60) s.hist.shift();
-        if (this.dow(S.day) === 6) { if (s.share && s.weekProfit > 0) { const c = Math.round(s.weekProfit * s.share); this.book('share', -c); s.lastShare = c; } s.lastWeek = s.weekProfit; s.weekProfit = 0; }
+        { const c = this.wear(s, r), h = s.hist[s.hist.length - 1]; h.profit -= c; s.weekProfit -= c; }
+        if (this.dow(S.day) === 6) { if (s.share && s.weekProfit > 0) { const c = Math.round(s.weekProfit * this.shareOf(s)); this.book('share', -c); s.lastShare = c; } s.lastWeek = s.weekProfit; s.weekProfit = 0; }
       }
       if (this.weather(S.day) === 'storm') this.storm();
-      for (const d in S.managers) { // managers are paid, and can also steal
+      for (const d in S.managers) { // managers are paid like everyone else
         const p = S.staff[S.managers[d]]; if (!p) continue; this.earn(p); p.days++; p.sinceBonus = (p.sinceBonus || 0) + 1; p.skill = Math.min(1, p.skill + .001);
-        const rev = S.shops.filter(s => this.dist(s.id) === d).reduce((a, s) => a + T.shops[s.id].rev, 0);
-        if (!p.honest && this.rnd() < [.6, .5, .3, .12, .03][this.books()]) { const x = Math.round(Math.min(rev, 40000) * (.03 + this.rnd() * .05)); this.book('mistakes', -x); p.short += x; p.took = (p.took || 0) + x; S.stolen = (S.stolen || 0) + x; }
       }
+      this.graftDay(); if (S.vans) this.book('haul', -S.vans * D.VAN.day); { const n = this.parking(); if (n) this.book('lots', n); }
       for (const k in S.office) { const p = S.office[k]; this.earn(p); p.days++; p.gain = (p.gain || 0) + this.worth(k) * (k === 'trainer' ? 1 : this.power(k)); }
       if (S.ewallet) this.book('other', -Math.round((this.today().sales || 0) * .35 * .02));
-      if (S.day >= S.taxDay) { const due = this.taxDue(); this.book('tax', -due); S.taxDay = S.day + 84; S.qSales = 0; S.events.push({ type: 'tax', amt: due, sloppy: S.records < 2 }); }
+      if (S.day >= S.taxDay) { const due = this.taxDue(); const q = this.taxParts(); this.book('tax', -due); S.taxDay = S.day + 84; S.qSales = 0; S.qProfit = 0; S.events.push({ type: 'tax', amt: due, profit: Math.round(q.profit), sloppy: S.records < 2 }); }
       this.book('home', -this.living());
       if (D.isPayday(S.day)) this.payTime();
       this.payLoans();
@@ -500,10 +507,10 @@
       else if (S.health <= 4) { S.sick = 2; S.events.push({ type: 'sick' }); }
       this.people();
       // the real goal: a week off that pays for itself
-      const L = this.today(), p = Sim.profit(L);
+      const L = this.today(), p = Sim.profit(L); S.qProfit += p - (L.tax || 0);
       if (A.k === 'rest' && !S.sick) { S.free++; S.freeSum = (S.freeSum || 0) + p; } else { S.free = 0; S.freeSum = 0; }
       if (S.freeSum > 0) { S.bestFree = S.bestFree || {}; S.bestFree[S.ch] = Math.max(S.bestFree[S.ch] || 0, S.free); }
-      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or you lose ' + (S.ch ? 'shops.' : 'the new shops.'), 'bad'); if (S.broke >= 5) this.bust();
+      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or you lose ' + (S.ch ? 'shops.' : 'the new shops.'), 'bad'); if (S.broke >= 5 && !(this.dumpLand() && S.cash >= -this.limit() && !(S.broke = 0))) this.bust();
       S.evening = S.stop === 'day' || (S.stop === 'week' && this.dow(S.day) === 6);
       T.walkers = []; S.phase = 'night'; S.t = 0;
     }
@@ -525,7 +532,7 @@
       for (const p of Object.values(S.staff)) {
         if (p.away && p.away <= S.day) p.away = 0;
         if (p.quit) { p.quit--; if (!p.quit) { this.remove(p.id); this.say(p.name + ' worked a last day and left.'); } continue; }
-        const boss = !p.manager && this.where(p.id) && this.managerOf(this.where(p.id).id);
+        const w = this.where(p.id); let boss = !p.manager && w && this.managerOf(w.id); if (!boss || boss === p) boss = S.office.hr;
         if (p.days > 18 && S.day - p.asked > 28 && this.rnd() < (.025 + p.skill * p.trained * .035 + p.ambition * .02) * (1 - (p.loyal || 0) * .28)) {
           p.asked = S.day; const top = this.market(p), rival = Math.min(top, Math.round(p.wage * (1.12 + this.rnd() * .28) / 10) * 10);
           if (rival < p.wage * 1.05) continue; // already paid what the town pays
@@ -537,8 +544,9 @@
     }
     // ---- salaries --------------------------------------------------------
     // Wages are a cost on the day they are worked, but the cash only leaves on payday.
-    living(k) { const L = D.LIVING[k === undefined ? this.S.living : k]; return Math.round(L.parts.reduce((a, x) => a + x[1], 0) * this.prices() / 10) * 10; }
-    prices() { return 1 + Math.min(10, Math.floor((this.S.day - 1) / 84)) * .06; } // everything costs a little more every 12 weeks
+    living(k) { const L = D.LIVING[k === undefined ? this.S.living : k]; return Math.round(L.parts.reduce((a, x) => a + x[1], 0) * this.prices() * this.standing() / 10) * 10; }
+    standing() { const n = this.S.shops.length; return [1, 1.6, 3.5, 9, 22][Math.min(this.S.ch, n < 3 ? 0 : n < 6 ? 1 : n < 11 ? 2 : n < 16 ? 3 : 4)]; } // the better you do, the more people expect of you. It falls again when you do
+    prices() { return 1 + Math.min(20, Math.floor((this.S.day - 1) / 56)) * .07; } // everything costs a little more every 8 weeks
     payees() { return Object.values(this.S.staff).concat(Object.values(this.S.office)); }
     earn(p) { this.note('wages', -p.wage); p.due = (p.due || 0) + p.wage; p.shifts = (p.shifts || 0) + 1; }
     slip(p) { const due = p.due || 0, cut = Math.min(p.adv || 0, due); return { due, cut, net: due - cut, left: (p.adv || 0) - cut }; }
@@ -551,7 +559,7 @@
     }
     payTime() {
       const S = this.S, need = this.payroll(); if (!this.payees().some(p => p.due)) return; S.payDays++;
-      if (S.cash >= need && (S.payAuto || S.stop !== 'day') && S.payDays > 1) { this.payStaff(1); this.say('Payday. You paid your people ₱' + need.toLocaleString('en-US') + '.'); return; }
+      if (S.cash >= need && (S.payAuto || S.office.hr || S.stop !== 'day') && S.payDays > 1) { this.payStaff(1); this.say('Payday. You paid your people ₱' + need.toLocaleString('en-US') + '.'); return; }
       S.events.push({ type: 'payday' });
     }
     warm(p, n) { p.loyal = clamp((p.loyal || 0) + n, -2, 3); } // the relationship: from -2 to 3. It decides who stays. It says nothing about who steals
@@ -581,8 +589,9 @@
       if (D.isPayday(S.day) || S.day < (S.nextAsk || 9) || S.events.some(e => e.type === 'advance')) return;
       const c = P.filter(p => p.days > 5 && !p.adv && S.day - (p.askedAdv || -99) > 24); if (!c.length || this.rnd() > .16 + Math.min(.2, c.length * .02)) return;
       const p = this.pick(c), [n, serious, why] = this.pick(D.ADVANCES), amt = Math.round(p.wage * n / 100) * 100; p.askedAdv = S.day; p.asks = (p.asks || 0) + 1; S.nextAsk = S.day + 6 + Math.floor(this.rnd() * 8);
-      if (S.lendRule === 'ask') { S.events.push({ type: 'advance', id: p.id, amt, serious, why }); return; }
-      const give = S.lendRule === 'some' ? Math.min(amt, p.wage * 3) : 0; if (give && S.cash > give) { this.lend(p, give); p.loyal = clamp((p.loyal || 0) + .3, -2, 3); this.say(p.name + ' took an advance of ₱' + give.toLocaleString('en-US') + '.'); } else p.loyal = clamp((p.loyal || 0) - (serious ? .5 : .2), -2, 3);
+      const rule = S.office.hr && S.lendRule === 'ask' ? 'some' : S.lendRule;
+      if (rule === 'ask') { S.events.push({ type: 'advance', id: p.id, amt, serious, why }); return; }
+      const give = rule === 'some' ? Math.min(amt, p.wage * 3) : 0; if (give && S.cash > give) { this.lend(p, give); p.loyal = clamp((p.loyal || 0) + .3, -2, 3); this.say(p.name + ' took an advance of ₱' + give.toLocaleString('en-US') + '.'); } else p.loyal = clamp((p.loyal || 0) - (serious ? .5 : .2), -2, 3);
     }
     replyAdvance(e, part) { // 1 all of it, .5 half, 0 no
       const S = this.S, p = S.staff[e.id], amt = Math.round(e.amt * part / 100) * 100; if (p && amt && S.cash < amt) return false; S.events = S.events.filter(x => x !== e); if (!p) return true;
@@ -590,10 +599,10 @@
       if (part === 1 && this.rnd() < .3) S.nextAsk = S.day + 2; // word gets around
       return true;
     }
-    market(p) { return Math.round((560 + p.skill * 380 + Math.min(12, this.S.shops.length) * 15 + this.S.ch * 40 + (p.manager ? 500 : 0)) / 10) * 10; }
+    market(p) { return Math.round((560 + p.skill * 380 + Math.min(12, this.S.shops.length) * 15 + this.S.ch * 40 + (p.manager ? 500 : p.head ? 220 : 0)) / 10) * 10; }
     where(id) { return this.S.shops.find(s => s.staff.includes(id)); }
     remove(id) {
-      this.S.events = this.S.events.filter(e => !(['resign', 'envy', 'advance'].includes(e.type) && e.id === id)); // nobody left to answer
+      this.S.events = this.S.events.filter(e => !(['resign', 'envy', 'advance', 'graft', 'tip'].includes(e.type) && e.id === id)); // nobody left to answer
       const S = this.S, was = this.where(id), P = S.staff[id]; if (!P) return;
       if (P.manager) delete S.managers[P.manager];
       if (was && D.TYPES[was.type].loyal && P.alone + P.beside > 40) { was.rep = clamp(was.rep - 9, 3, 100); this.say('Some regulars of the ' + D.TYPES[was.type].name.toLowerCase() + ' left with ' + P.name + '.', 'bad'); }
@@ -611,7 +620,7 @@
       const S = this.S, p = S.pool.find(x => x.id === id), s = this.shop(shopId); if (!p || !s || s.staff.length >= D.TYPES[s.type].slots) return false;
       S.pool = S.pool.filter(x => x !== p); p.hired = S.day; S.staff[p.id] = p; s.staff.push(p.id); this.say(by ? by + ' hired ' + p.name + ' for the ' + D.TYPES[s.type].name.toLowerCase() + '.' : p.name + ' starts tomorrow.', by ? 'info' : 'good'); return true;
     }
-    transfer(id, shopId) { const s = this.shop(shopId); if (!s || s.staff.includes(id) || s.staff.length >= D.TYPES[s.type].slots) return false; for (const q of this.S.shops) q.staff = q.staff.filter(x => x !== id); s.staff.push(id); return true; }
+    transfer(id, shopId) { const s = this.shop(shopId); if (!s || s.staff.includes(id) || s.staff.length >= D.TYPES[s.type].slots) return false; for (const q of this.S.shops) q.staff = q.staff.filter(x => x !== id); s.staff.push(id); delete this.S.staff[id].head; return true; }
     raise(id, wage) { const p = this.S.staff[id]; if (wage > p.wage) this.warm(p, Math.min(.6, (wage - p.wage) / p.wage * 3)); p.wage = wage; p.asked = this.S.day; }
     offer(ev, wage) { // counteroffer; returns the answer
       const S = this.S, p = S.staff[ev.id];
@@ -637,21 +646,21 @@
     // ---- deals ----------------------------------------------------------
     termsOf(id, better) { const x = D.DEALS[id]; return { cost: better && x.betterCost || x.cost, fund: x.fund, share: better && x.betterShare !== undefined ? x.betterShare : x.share, credit: id === 'canteen' ? (better ? 7 : 14) : (D.TYPES[id].creditDays || 0), better: !!better }; }
     haggle(id) { const S = this.S, st = this.shop('stand'); return this.rnd() < .2 + st.rep / 220 + S.health / 330; }
-    sign(id, better) { const d = this.S.deals[id]; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = D.DEALS[id].build; d.paid = false; this.S.events.shift(); this.say('You shook hands with ' + D.DEALS[id].who + '. Now the real work starts.', 'good'); }
+    sign(id, better) { const d = this.S.deals[id]; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; this.S.events.shift(); this.say('You shook hands with ' + D.DEALS[id].who + '. Now the real work starts.', 'good'); }
     walkAway(id) { const d = this.S.deals[id]; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
     ownCost(id) { const t = this.S.deals[id].terms; return t.cost - t.fund; }
     startBuild(id) { const d = this.S.deals[id], c = this.ownCost(id); if (d.paid || this.S.cash < c) return false; d.paid = true; this.book('build', -c); return true; }
     openNow(id) {
       const S = this.S, d = S.deals[id]; if (d.state !== 'signed' || !d.paid) return false;
       const miss = {}; for (const st in D.STEPS) if (!d.steps[st]) miss[st] = true; if (d.build > 0) miss.fitout = true;
-      const s = Sim.shop(id, S.day, miss); s.mk = this.taste(); s.share = d.terms.share; s.creditDays = d.terms.credit; s.payDay = S.day + s.creditDays; if (miss.fitout) { s.rep = 38; s.fit = d.build; }
+      const s = Sim.shop(id, S.day, miss); s.mk = this.taste(); s.share = d.terms.share; s.creditDays = d.terms.credit; s.care = !!S.careAll; s.payDay = S.day + s.creditDays; s.rep += 4 * Math.min(2, this.kin(s.type)); if (miss.fitout) { s.rep = 38; s.fit = d.build; }
       S.shops.push(s); d.state = 'running'; this.openShop(s); this.T.shops[id].open = false; this.T.shops[id].arr = []; this.T.shops[id].why = 'Opens tomorrow'; return true;
     }
     fixFit(id) { const s = this.shop(id), c = Math.round(D.DEALS[id].cost * .12); if (!s.missing.fitout || this.S.cash < c) return false; this.book('build', -c); delete s.missing.fitout; return true; }
     upgrade(id, kind, open) { const s = this.shop(id), c = s && D.FIX[kind] && D.gearCost(s.type, kind); if (!c || s.gear[kind] || s.work || this.S.cash < c) return false; this.book('build', -c); s.work = { kind, days: D.workDays(s.type, kind, open), shut: !open, from: this.S.day + 1 }; return true; }
     works(s, day) { const w = s.work; return !!w && w.days > 0 && day >= w.from && day < w.from + w.days; } // are builders in the shop that day?
     workLoss(s, kind, open) { // about what the works will cost in lost sales
-      const h = s.hist.filter(x => x.open && x.sold).slice(-7); if (!h.length) return 0; const gross = h.reduce((a, x) => a + x.profit, 0) / h.length + s.rent + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0);
+      const h = s.hist.filter(x => x.open && x.sold).slice(-7); if (!h.length) return 0; const gross = h.reduce((a, x) => a + x.profit, 0) / h.length + this.rentOf(s) + s.staff.reduce((a, i) => a + this.S.staff[i].wage, 0);
       return Math.max(0, gross) * D.workDays(s.type, kind, open) * (open ? .45 : 1);
     }
     buyRecords() { const r = D.RECORDS[this.S.records + 1]; if (!r || this.S.cash < r.cost) return false; this.book('other', -r.cost); this.S.records++; return true; }
@@ -664,7 +673,7 @@
       else if (kind === 'bank') { const r = .015, pay = Math.ceil(amt * r / (1 - Math.pow(1 + r, -12))); S.loans.push({ kind, amt, left: pay * 12, pay, every: 28, next: S.day + 28 }); S.bankOk = 0; }
       S.cash += amt; this.note('loanIn', amt); return true;
     }
-    bankOffer() { return [[50000, 120000], [150000, 350000], [500000, 1200000], [1500000, 4000000]][this.S.ch]; }
+    bankOffer() { return [[50000, 120000], [150000, 350000], [500000, 1200000], [1500000, 4000000], [6000000, 15000000]][this.S.ch]; }
     openTab() { if (this.S.tab || this.S.day < 15) return false; this.S.tab = { owe: 0, due: this.S.day + 14, cut: false }; return true; }
     payLoans() {
       const S = this.S;
@@ -677,29 +686,29 @@
         if (l.left < 1) { S.loans = S.loans.filter(x => x !== l); this.say({ '56': 'The 5-6 lender is paid off.', family: 'You paid Ate Liza back.', bank: 'The bank loan is paid off.' }[l.kind], 'good'); }
       }
       if (S.tab && S.day >= S.tab.due) {
-        if (S.cash >= S.tab.owe) { S.cash -= S.tab.owe; S.tab.owe = 0; S.tab.due = S.day + 14; S.tab.cut = false; }
-        else { if (!S.tab.cut) this.say('You could not pay the supplier. No more credit until you do.', 'bad'); S.tab.cut = true; S.tab.due = S.day + 1; }
+        if (S.cash >= S.tab.owe) { S.cash -= S.tab.owe; S.tab.owe = 0; for (const k in S.sup) if (S.sup[k].warm[S.sup[k].at] < 70) S.sup[k].warm[S.sup[k].at] += 5; S.tab.due = S.day + 14; S.tab.cut = false; }
+        else { if (!S.tab.cut) { this.say('You could not pay the supplier. No more credit until you do, and every supplier has heard about it.', 'bad'); for (const k in S.sup) S.sup[k].warm = S.sup[k].warm.map(w => Math.max(0, w - 25)); } S.tab.cut = true; S.tab.due = S.day + 1; }
       }
     }
     owedTotal() { return this.S.loans.reduce((a, l) => a + l.left, 0) + (this.S.tab ? this.S.tab.owe : 0); }
     bust() { // bankruptcy is a reset, not an ending
       const S = this.S; if (S.ch) return this.fireSale(); const L = S.ledger.slice(-30), sum = {}; for (const d of L) for (const k in d) if (k !== 'day') sum[k] = (sum[k] || 0) + d[k];
-      const names = { supplies: 'Supplies', wages: 'Wages', rent: 'Rent', home: 'Home', interest: 'Loan interest', mistakes: 'Missing cash', refund: 'Refunds for mistakes', fines: 'Fines', build: 'Building new shops', share: 'Partners', tax: 'Tax', repair: 'Repairs', other: 'Everything else' };
+      const names = { supplies: 'Supplies', wages: 'Wages', rent: 'Rent', home: 'Home', interest: 'Loan interest', mistakes: 'Missing cash', refund: 'Refunds for mistakes', fines: 'Fines', build: 'Building new shops', share: 'Partners', tax: 'Tax', repair: 'Maintenance and repairs', haul: 'Delivery vans', bills: 'Office bills', other: 'Everything else' };
       const why = Object.entries(sum).filter(e => names[e[0]] && e[1] < 0).sort((a, b) => a[1] - b[1]).slice(0, 4).map(e => [names[e[0]], -e[1]]);
-      const thieves = Object.values(S.staff).filter(p => p.took).map(p => [p.name, p.took]);
+      const thieves = this.payees().filter(p => p.took || p.grab).map(p => [p.name, (p.took || 0) + (p.grab || 0)]);
       S.events = [{ type: 'bust', only: S.shops.length < 2, sales: sum.sales || 0, why, thieves }];
       for (const s of S.shops) if (s.id !== 'stand') { S.deals[s.id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[s.id].trend }; }
       for (const id in S.deals) if (S.deals[id].state === 'signed') S.deals[id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[id].trend };
-      const st = this.shop('stand'); S.shops = [st]; const keep = {}; st.staff.forEach(i => keep[i] = S.staff[i]); S.staff = keep; st.level = 0; st.gear = {}; S.office = {};
+      const st = this.shop('stand'); S.shops = [st]; const keep = {}; st.staff.forEach(i => keep[i] = S.staff[i]); S.staff = keep; st.level = 0; st.gear = {}; S.office = {}; S.smallFrom = S.day;
       S.loans = S.loans.filter(l => l.kind === 'family'); S.tab = null; S.cash = 3000; this.payees().forEach(p => { p.due = 0; p.shifts = 0; }); S.broke = 0; S.plan = {}; S.busts = (S.busts || 0) + 1;
-      this.T.shops = { stand: this.T.shops.stand }; S.mods = []; S.errands = []; S.managers = {};
+      this.T.shops = { stand: this.T.shops.stand }; S.mods = []; S.errands = []; S.managers = {}; S.case = null; for (const p of Object.values(S.staff)) delete p.head;
     }
     fireSale() { // later on, the newest shops are sold until the debts are covered
       const S = this.S, sold = [];
       for (const s of S.shops.filter(s => s.id !== 'stand').sort((a, b) => b.opened - a.opened)) { if (S.cash >= 0) break; const n = Math.round(D.DEALS[s.id].cost * .5); sold.push([D.TYPES[s.type].name, n]); this.sell_shop(s.id, n); }
-      if (S.cash < 3000) { S.cash = 3000; this.payees().forEach(p => { p.due = 0; p.shifts = 0; }); } S.broke = 0; S.busts = (S.busts || 0) + 1; S.plan = {}; S.events = [{ type: 'sale', sold }];
+      if (S.cash < 3000) { S.cash = 3000; this.payees().forEach(p => { p.due = 0; p.shifts = 0; }); } S.broke = 0; S.busts = (S.busts || 0) + 1; S.plan = {}; if (S.shops.length < 3) { S.smallFrom = S.day; for (const k in S.office) { this.say(S.office[k].name + ' left. There is no office to run any more.', 'bad'); this.fireOffice(k); } } S.events = [{ type: 'sale', sold }];
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') module.exports = Sim; else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

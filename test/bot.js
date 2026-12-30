@@ -12,6 +12,9 @@ function play(style, seed, days, watch, first) {
       else if (e.type === 'payday') { S.events.shift(); const n = g.payroll(); if (S.cash < n) { const a = [5000, 10000, 20000].find(a => S.cash + a >= n); if (a) g.borrow('56', a); log.late = (log.late || 0) + (S.cash < n ? 1 : 0); } g.payStaff(S.cash >= n ? 1 : Math.max(0, Math.min(.5, S.cash / n))); }
       else if (e.type === 'advance') { log.asks = (log.asks || 0) + 1; if (!g.replyAdvance(e, style.lend === undefined ? .5 : style.lend)) g.replyAdvance(e, 0); }
       else if (e.type === 'envy') g.envy(e, true);
+      else if (e.type === 'graft') { S.events.shift(); const b = g.boss(e.id); if (b) { log.caught = (log.caught || 0) + 1; if (style.court !== false && b.p.grab > 30000 && g.sue(e.id)) log.sued = (log.sued || 0) + 1; else g.outWith(e.id); } }
+      else if (e.type === 'tip') { S.events.shift(); if (!style.blind) g.snoop(e.id); }
+      else if (e.type === 'verdict') { S.events.shift(); log.won = (log.won || 0) + (e.win ? 1 : 0); }
       else if (e.type === 'story') { const o = g.options(e); let i = style.choose ? style.choose(g, e, o) : 0; if (!g.answer(e, i)) { i = o.findIndex(x => !x.cost || x.cost <= S.cash); g.answer(e, i); } log.story = (log.story || 0) + 1; }
       else if (e.type === 'storm') { S.events.shift(); if (style.board) g.assign(e.day - 1, { k: 'errand', id: 'storm' }); log.storms = (log.storms || 0) + 1; }
       else { if (e.type === 'chapter') (log.ch = log.ch || []).push(S.day); if (e.type === 'bust' || e.type === 'sale') log.busts++; if (e.type === 'win') log.win = S.day; if (e.type === 'sick') log.sick = (log.sick || 0) + 1; g.S.events.shift(); }
@@ -21,25 +24,31 @@ function play(style, seed, days, watch, first) {
     if (watch && watch(g)) return g;
   }
   const last = S.ledger.slice(-28).reduce((a, l) => a + Sim.profit(l), 0) / 28;
-  return { cash: Math.round(S.cash), perDay: Math.round(last), health: Math.round(S.health), rep: Math.round(S.shops[0].rep), staff: Object.keys(S.staff).length, office: Object.keys(S.office).join('+'), gear: S.shops.reduce((a, s) => a + Object.keys(s.gear).length, 0), busts: log.busts, late: log.late || 0, asks: log.asks || 0, sick: log.sick || 0, stolen: S.stolen || 0, win: log.win || '-', ch: log.ch || [], cards: log.story || 0, storms: log.storms || 0, opened: JSON.stringify(log.opened).replace(/"/g, '') };
+  return { cash: Math.round(S.cash), perDay: Math.round(last), health: Math.round(S.health), rep: Math.round(S.shops[0].rep), staff: Object.keys(S.staff).length, office: Object.keys(S.office).join('+'), gear: S.shops.reduce((a, s) => a + Object.keys(s.gear).length, 0), busts: log.busts, late: log.late || 0, asks: log.asks || 0, sick: log.sick || 0, stolen: S.stolen || 0, grafted: Math.round(S.grafted || 0), caught: log.caught || 0, sued: log.sued || 0, won: log.won || 0, land: Object.keys(S.land).length, win: log.win || '-', ch: log.ch || [], cards: log.story || 0, storms: log.storms || 0, opened: JSON.stringify(log.opened).replace(/"/g, '') };
 }
 const best = (g, n) => g.S.pool.slice().sort((a, b) => b.trained - a.trained)[n || 0];
-const fill = (g, reserve) => { for (const s of g.S.shops) { const max = D.TYPES[s.type].slots, want = Math.min(max, s.id === 'stand' ? 1 : max > 2 ? 3 : 2); while (s.staff.length < want && g.S.pool.length && g.S.cash > reserve) g.hire(best(g).id, s.id); } };
-const STY = {
+const fill = (g, reserve) => { for (const s of g.S.shops) { const max = D.TYPES[s.type].slots, want = Math.min(max, g.needed(s)); while (s.staff.length < want && g.S.pool.length && g.S.cash > reserve) g.hire(best(g).id, s.id); } };
+let style0; const STY = {
   'solo, rests Sunday': { sign: () => false, plan(g) { const d = g.S.day + 1; if (g.dow(d) === 6 || g.S.health < 25) g.assign(d, { k: 'rest' }); } },
   'solo, never rests': { sign: () => false, plan() {} },
-  'careful grower': { match: true, board: true, sign: () => true, choose: (g, e) => ({ scheme: 1, landlord: 0, inspect: 0, buyer: 1, friend: 1, whisper: 0 }[e.id] || 0), plan(g) {
+  'careful grower': style0 = { match: true, board: true, sign: () => true, choose: (g, e) => ({ scheme: 1, landlord: 0, inspect: 0, buyer: 1, friend: 1, whisper: 0 }[e.id] || 0), plan(g) {
     const S = g.S, d = S.day + 1, daily = S.ledger.slice(-14).reduce((a, l) => a + Math.max(0, -(l.wages || 0) - (l.rent || 0)), 0) / 14, keep = 3000 + daily * 4 + g.payroll(); if (S.day > 6) fill(g, 7000);
     while (S.records < 3 && S.cash > D.RECORDS[S.records + 1].cost * 2.5 + 2000) g.buyRecords();
     for (const p of Object.values(S.staff)) if (p.caught) g.remove(p.id);
     if (S.cash < 0) { const s = S.shops.find(s => s.id !== 'stand' && s.staff.length > 1 && s.lastWeek < 0); if (s) g.remove(s.staff.map(i => S.staff[i]).sort((a, b) => b.wage - a.wage)[0].id); }
-    if (S.ch) for (const s of S.shops) { const ds = g.dist(s.id); if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).filter(p => p.days > 45 && !p.quit && S.shops.filter(q => g.dist(q.id) === ds).length > 2).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.promote(c.id); } }
+    for (const s of S.shops) if (S.shops.length > 1 && !g.managerOf(s.id)) { const c = s.staff.map(i => S.staff[i]).filter(p => p.days > 25 && !p.quit).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.makeHead(c.id); }
+    for (const s of S.shops) if (g.stale(s) > .02 && S.cash > g.versionCost(s) * 2 + keep) g.release(s.id);
+    if (g.odd().length && !S.audit && !style0.blind && S.cash > g.auditCost() * 6 + keep && S.day - (S.lastAudit || 0) > 40) { S.lastAudit = S.day; g.orderAudit(); }
+    if (S.day > 12 && !S.careAll) g.setCare('all', true); if (g.vanSaves() * 120 > D.VAN.cost && S.cash > D.VAN.cost * 3 + keep) g.buyVan();
+    if (S.cash < 0) g.dumpLand();
+    if (S.ch) for (const s of S.shops) { const ds = g.dist(s.id); if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).filter(p => p.days > 45 && !p.quit  && S.shops.filter(q => g.dist(q.id) === ds).length > 2).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.promote(c.id); } }
     if (S.ch === D.CHAPTERS.length - 1) for (const ds in D.DISTRICTS) if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).find(p => p.days >= 30 && !p.quit); if (c) g.promote(c.id); }
     for (const id in S.deals) { const x = S.deals[id]; if (x.state === 'signed') { if (!x.paid && S.cash > g.ownCost(id) * 1.12 + keep) g.startBuild(id); if (x.paid && !x.build && Object.keys(x.steps).length === 3) { g.openNow(id); fill(g, 0); } } }
     const waiting = Object.values(S.deals).some(x => x.state === 'signed' && !x.paid);
     for (const s of S.shops) for (const k of ['seen', 'fast', 'keep', 'big', 'more', 'nice']) if (!s.gear[k] && !s.work && S.cash > D.gearCost(s.type, k) * (waiting ? 6 : 3) + keep) g.upgrade(s.id, k, g.workLoss(s, k, true) < g.workLoss(s, k, false));
     for (const s of S.shops) { if (!s.know && !s.polling && S.cash > g.surveyCost(s) * 4 + keep) g.survey(s); if (s.know && s.know.survey) s.price = s.know.survey.best; }
-    for (const k in D.OFFICE) if (!S.office[k] && S.cands[k] && S.shops.length > 2 && g.worth(k) > S.cands[k].wage * 1.2) g.hireOffice(k);
+    for (const k in D.OFFICE) if (!S.office[k] && S.cands[k] && S.shops.length > 2 && (D.OFFICE[k].time ? g.wanted(k) && S.ledger.slice(-14).reduce((a, l) => a + Sim.profit(l), 0) / 14 > S.cands[k].wage * 6 : g.worth(k) > S.cands[k].wage * 1.2)) g.hireOffice(k);
+    for (const s of S.shops) if (!waiting && !S.land[s.id] && S.cash > g.landPrice(s.id) * 3 + keep) { g.buyLand(s.id); break; }
     for (const h of D.HOME) if (!S.home[h.id] && S.cash > h.cost * 6 + keep) g.buyHome(h.id);
     if (S.plan[d]) return;
     if (S.health < 38) return g.assign(d, { k: 'rest' });
@@ -50,6 +59,7 @@ const STY = {
     if (m || st) return g.assign(d, m || st);
     const free = D.CHAPTERS[S.ch].goals.find(x => x.k === 'free'), rest = D.CHAPTERS[S.ch].goals.filter(x => x.k !== 'free').every(x => g.progress(x) >= x.n);
     if (free && rest && S.shops.every(s => s.staff.length)) return g.assign(d, { k: 'rest' });
+    if (S.day > 20 && S.health > 60 && S.shops.every(s => s.staff.length)) { const k = Object.keys(D.STYLES).filter(k => g.supSpend(k)).map(k => ['sup-' + k, g.sup(k), g.supSpend(k)]).filter(x => x[1].warm[x[1].at] < 88 || S.day - x[1].seen > 26).filter(x => S.day - x[1].seen > 8).sort((a, b) => b[2] - a[2])[0]; if (k) { g.present(k[0]); g.visit(k[0]); return g.assign(d, { k: 'errand', id: 'tie-' + k[0] }); } }
     const none = S.shops.find(s => !s.staff.length); if (none) g.assign(d, { k: 'shop', id: none.id }); else if (S.health < 80) g.assign(d, { k: 'rest' });
   } },
   'impulsive': { lend: 1, sign: () => true, plan(g) {
