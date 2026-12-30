@@ -5,8 +5,8 @@
   const many = (t, n) => n + ' ' + t.item + (n === 1 ? '' : 's');
   // what people say about tomorrow, and how much it changes the day
   const WORDS = {
-    game: ['The basketball final is here on the plaza.', 1.8], bus: ['Two tour buses stop here at noon.', 1.6], sports: ['The school next door has sports day.', 1.7], song: ['There is a singing contest on the plaza.', 1.8], wedding: ['There is a big wedding at the church.', 1.55],
-    road: ['The road in front is closed for repairs.', .5], tv: ['Everyone stays home for the boxing match on TV.', .45], free: ['A new stall gives away free samples.', .6], school: ['There is no school, and the market is closed.', .55], water: ['The street has no water, so people stay away.', .5],
+    game: ['The basketball final is here on the plaza.', 1.9], bus: ['Two tour buses stop here at noon.', 1.7], sports: ['The school next door has sports day.', 1.8], song: ['There is a singing contest on the plaza.', 1.85], wedding: ['There is a big wedding at the church.', 1.65],
+    road: ['The road in front is closed for repairs.', .38], tv: ['Everyone stays home for the boxing match on TV.', .35], free: ['A new stall gives away free samples.', .45], school: ['There is no school, and the market is closed.', .4], water: ['The street has no water, so people stay away.', .38],
   };
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
   const STEPS = [
@@ -34,7 +34,7 @@
     wordOf(s, day) { const w = s.id === 'stand' && this.word(day); return w ? w[1] : 1; },
     hurry(s) { if (s.party && s.party.day === this.S.day) return .34; // everyone is on their toes on opening day
       // the line is a problem for later: first learn to guess, then find out that two hands are not enough
-      if (!this.S.guide || s.id !== 'stand') return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() && !this.can('gear') ? big ? .4 : .62 : big ? .66 : 1;
+      if (!this.S.guide || s.id !== 'stand') return 1; const big = this.wordOf(s, this.S.day) > 1; return this.learning() ? big ? .36 : this.can('gear') ? .85 : .62 : big ? .6 : 1;
     },
     newWord() {
       const S = this.S, G = S.guide, day = S.day + 1; if (!G || S.shops.length > 1) { delete S.word; return; } const last = S.word && S.word.k;
@@ -58,8 +58,8 @@
     guideNight() { // after closing
       const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(), p = Math.round(h.profit);
       h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day);
-      if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + [0, -2.5, .5, 3][G.stars], 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
-      if (G.stars === 3 && h.owner) { h.tip = Math.max(10, Math.round(h.rev * .008) * 10); this.book('sales', h.tip); h.profit += h.tip; }
+      if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + [0, -4, .5, 3][G.stars], 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
+      if (G.stars === 3 && h.owner) { h.tip = Math.max(10, Math.round(h.rev * .015) * 10); this.book('sales', h.tip); h.profit += h.tip; }
       if (h.price !== G.was) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
       delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
       this.newWord();
