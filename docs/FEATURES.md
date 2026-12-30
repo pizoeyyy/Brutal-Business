@@ -72,7 +72,7 @@ flowchart LR
 | 26 | Four ways to borrow | Money | 5-6 lender, family, supplier credit, bank. The bank needs records and a visit |
 | 27 | Late payers | Shops | School, builders, offices pay weeks later |
 | 28 | Tax and 13th month pay | Your goals, Coming up | Every 12 weeks, and every 20 December |
-| 29 | Going broke | Card | First island: keep the stand. Later: newest shops are sold |
+| 29 | Going broke | Card | First island: keep the stand. Later, with four businesses or more, you choose: see 67 |
 
 ## Long game
 
@@ -122,3 +122,23 @@ flowchart LR
 | 61 | Office positions | People, Your team | People manager, operations, auditor and lawyer, next to accountant, marketing, buyer and trainer |
 | 62 | Corruption | Company, Trust | People with power may take from you. It hides in normal costs. Odd costs, notes, surprise checks, audits and an auditor find it |
 | 63 | Court | Card, week board, Company, Trust | Three hearings, each one of your days. A lawyer goes to the second. Going and proof decide it |
+
+## Added in version 4
+
+| # | Feature | Where | Works when |
+|---|---|---|---|
+| 64 | Danger signs | Company, Risk | Up to seven ways companies die, each with your own number, a colour and what helps. The diary warns you too |
+| 65 | Hard times | Cards, Shops | About once a year, for two or three months. Announced on the radio 16 days before, and one time in four it does not come. Food loses about 12%, hotels 40%. Banks lend nothing |
+| 66 | Big customers | Card, Company, Risk | They buy every day and pay one to two months later. Late twice is the sign that they are going under |
+| 67 | Three doors when you cannot pay | Card | Court protection (12 weeks, then 80% over a year), an investor for 30%, or selling businesses |
+| 68 | Company loans | Money | From Uptown on. Only interest for a year, then all at once. The bank renews if your debt is below ten months of profit, and may ask for a third back early |
+| 69 | Dollar loan | Money | From The Coast on. Cheaper, and it grows when the peso falls |
+| 70 | Sell one business | Company, Owners | About eight weeks of profit, more or less for what the buyer sees. An offer comes in about two weeks |
+| 71 | Sell the company | Company, Owners | From eight businesses. Three weeks, then two offers: more money from a rival, or jobs kept by a family. Ends the game |
+| 72 | Go public | Company, Owners | Six conditions, six weeks, three days with investors. Sell 15, 25 or 40% as new shares |
+| 73 | Shareholders | Card every 12 weeks | They always expect more. Pay out profit, miss the number, or fake it. Below half of the shares, three misses in a row remove you |
+| 74 | False numbers | Same card | Helps once. Found out sooner or later: a fine, two thirds of the price, and maybe your job |
+| 75 | Your own money | Company, Owners | Dividends and shares you sold. The company cannot lose it |
+| 76 | Abroad | Company, Abroad | From The City on. Singapore, Dubai, Osaka. Three days to look first, fixed costs in their money, alone or with a partner |
+| 77 | Falling peso | Card | Supplies and dollar loans cost more, foreign income is worth more |
+| 78 | What you built before | First screen | The last five companies you sold or lost |

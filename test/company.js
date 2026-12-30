@@ -15,7 +15,7 @@ const T = {
     const n = g.sellLand('bakery', true); assert(n < p * .75); assert.equal(g.rentOf(s), s.rent); g.buyLand('hotel'); assert(g.parking() > 0); g.sellLand('hotel'); assert(S.land.hotel.sale > S.day + 4); days(g, 13); assert(!S.land.hotel, 'a buyer came');
     const early = make(5, 0); assert(early.landOpen('pier')); assert(!early.landOpen('up')); assert(!early.buyLand('hotel'));
   },
-  'land prices move, but stay sane for years'() { for (const seed of [1, 2, 3, 4]) { const g = make(seed); let hi = 0, lo = 9; for (g.S.day = 1; g.S.day < 1400; g.S.day += 7) { g.landWeek(); for (const k in g.S.landIx) { hi = Math.max(hi, g.S.landIx[k]); lo = Math.min(lo, g.S.landIx[k]); } } assert(hi < 4 && lo > .45, hi + ' ' + lo); } },
+  'land prices move, but stay sane for years'() { for (let seed = 1; seed <= 40; seed++) { const g = make(seed); let hi = 0, lo = 9; for (g.S.day = 1; g.S.day < 1000; g.S.day += 7) { g.landWeek(); for (const k in g.S.landIx) { hi = Math.max(hi, g.S.landIx[k]); lo = Math.min(lo, g.S.landIx[k]); } } assert(hi < 4 && lo > .45, hi + ' ' + lo); } },
   'maintenance keeps a shop fine, neglect breaks it'() {
     const run = care => { const g = make(8), s = open(g, 'grill'); staff(g, 'grill', 2); staff(g, 'stand', 1); s.care = care; g.S.act = { k: 'rest' }; days(g, 120); return [s.cond, g.S.ledger.reduce((a, l) => a + (l.repair || 0), 0), g.drag(s).slow]; };
     const a = run(true), b = run(false); assert(a[0] > 85); assert(b[0] < 60); assert(b[2] > 1); const g = make(), s = g.shop('stand'); s.cond = 40; const c = g.fixCost(s), m = g.S.cash; assert(g.service('stand')); assert.equal(g.S.cash, m - c); assert.equal(s.cond, 100);

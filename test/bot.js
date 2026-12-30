@@ -17,6 +17,17 @@ function play(style, seed, days, watch, first) {
       else if (e.type === 'verdict') { S.events.shift(); log.won = (log.won || 0) + (e.win ? 1 : 0); }
       else if (e.type === 'story') { const o = g.options(e); let i = style.choose ? style.choose(g, e, o) : 0; if (!g.answer(e, i)) { i = o.findIndex(x => !x.cost || x.cost <= S.cash); g.answer(e, i); } log.story = (log.story || 0) + 1; }
       else if (e.type === 'storm') { S.events.shift(); if (style.board) g.assign(e.day - 1, { k: 'errand', id: 'storm' }); log.storms = (log.storms || 0) + 1; }
+      else if (e.type === 'rescue') { S.events.shift(); log.falls = (log.falls || 0) + 1; if (e.court && style.door !== 'sell') g.protect(); else if (e.inv && style.door !== 'sell') { g.investor(); log.sold1 = 1; } else g.bust(); }
+      else if (e.type === 'client') { S.events.shift(); if (style.client !== false && S.cash > e.amt * 40) { g.takeBig(e); log.clients = (log.clients || 0) + 1; } }
+      else if (e.type === 'clientmore') { S.events.shift(); if (S.cash > e.to * 60) S.big.amt = e.to; }
+      else if (e.type === 'clientdead') { S.events.shift(); log.lostClient = (log.lostClient || 0) + Math.round(e.lost); }
+      else if (e.type === 'due') { S.events.shift(); const l = S.loans.find(x => x.kind === e.kind); g.answerDue(e, l && S.cash > l.left * 1.3 ? 'pay' : e.likes ? 'renew' : 'wait'); }
+      else if (e.type === 'bid') { S.events.shift(); if (style.sell) g.sellShop(e.id, e.amt); }
+      else if (e.type === 'takeover') { S.events.shift(); (log.bids = log.bids || []).push([S.day, e.a, e.b]); if (style.exit) g.finish('sold', e.a); }
+      else if (e.type === 'ipo') { S.events.shift(); log.ipo = [S.day, Math.round(g.list(style.list))]; }
+      else if (e.type === 'results') { S.events.shift(); g.results(e, style.fake && !e.beat ? 'fake' : .25); (log.q = log.q || []).push(Math.round(S.pub.price)); }
+      else if (e.type === 'fraud') { S.events.shift(); log.fraud = S.day; if (e.out) g.finish('fired', S.pub.price * S.pub.units); }
+      else if (e.type === 'ended') { log.ended = S.ended; return { ...log, S, day: S.day }; }
       else { if (e.type === 'chapter') (log.ch = log.ch || []).push(S.day); if (e.type === 'bust' || e.type === 'sale') log.busts++; if (e.type === 'win') log.win = S.day; if (e.type === 'sick') log.sick = (log.sick || 0) + 1; g.S.events.shift(); }
     }
     if (S.t === 0 && S.phase === 'night') { g.goOn(); style.plan(g); for (const s of S.shops) if (!log.opened[s.id]) log.opened[s.id] = S.day; }
@@ -39,6 +50,9 @@ let style0; const STY = {
     for (const s of S.shops) if (S.shops.length > 1 && !g.managerOf(s.id)) { const c = s.staff.map(i => S.staff[i]).filter(p => p.days > 25 && !p.quit).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.makeHead(c.id); }
     for (const s of S.shops) if (g.stale(s) > .02 && S.cash > g.versionCost(s) * 2 + keep) g.release(s.id);
     if (g.odd().length && !S.audit && !style0.blind && S.cash > g.auditCost() * 6 + keep && S.day - (S.lastAudit || 0) > 40) { S.lastAudit = S.day; g.orderAudit(); }
+    if (S.big && !S.big.stop && S.big.late > 1) g.stopBig();
+    if (style0.list && g.listNeeds().every(x => x[1])) g.prepare(); if (style0.exit && S.day >= style0.exit) g.seekBuyer();
+    if (style0.debt) { const o = g.firmOffer('firm'); if (o) g.borrowFirm('firm', o[1]); }
     if (S.day > 12 && !S.careAll) g.setCare('all', true); if (g.vanSaves() * 120 > D.VAN.cost && S.cash > D.VAN.cost * 3 + keep) g.buyVan();
     if (S.cash < 0) g.dumpLand();
     if (S.ch) for (const s of S.shops) { const ds = g.dist(s.id); if (!S.managers[ds]) { const c = S.shops.filter(q => g.dist(q.id) === ds).flatMap(q => q.staff).map(i => S.staff[i]).filter(p => p.days > 45 && !p.quit  && S.shops.filter(q => g.dist(q.id) === ds).length > 2).sort((a, b) => a.short / a.days - b.short / b.days)[0]; if (c) g.promote(c.id); } }

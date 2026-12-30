@@ -367,6 +367,18 @@
   const FIESTA = { old: [8, 10], pier: [1, 10], up: [9, 17], coast: [4, 17], city: [10, 3] }; // month, first of three days
   const date = day => { const n = Math.floor((day - 1) / 28); return { m: (5 + n) % 12, d: (day - 1) % 28 + 1, y: 1 + Math.floor((5 + n) / 12) }; };
 
+  // Hard times: how much of its trade each kind of business keeps. Cheap food and basics suffer least.
+  const SLUMP = { food: .88, goods: .93, hands: .84, wheels: .82, rooms: .6, clients: .66, members: .7, making: .74 };
+  // Customers who buy a lot, and pay later.
+  const BIGS = ['Sampaguita Hotels', 'Bayani Supermarkets', 'Northline Bus', 'Luntian Hospitals', 'Matatag Builders', 'Perlas Airlines', 'Dalisay Schools'];
+  // Money of other countries: pesos for one unit when the game starts.
+  const MONEY = { us: { name: 'dollar', sign: '$', peso: 56 }, jp: { name: 'yen', sign: '¥', peso: .38 }, sg: { name: 'Singapore dollar', sign: 'S$', peso: 42 }, ae: { name: 'dirham', sign: 'Dh', peso: 15.2 } };
+  // Businesses abroad. sales: a normal day there, in their money.
+  const ABROAD = {
+    sg: { name: 'Singapore', what: 'Food stalls in three malls', cost: 15000000, sales: 11000, info: 'Close, rich and strict. Rent is very high.' },
+    ae: { name: 'Dubai', what: 'Shops for Filipinos far from home', cost: 26000000, sales: 52000, info: 'Many customers already know your name.' },
+    jp: { name: 'Osaka', what: 'A chain of small cafés', cost: 42000000, sales: 3300000, info: 'The biggest market. People there expect everything to be done their way.' },
+  };
   const CHAPTERS = [
     { dist: 'old', name: 'Old Town', goals: [{ k: 'shops', dist: 'old', n: 3 }, { k: 'free', n: 3 }] },
     { dist: 'pier', name: 'The Pier', goals: [{ k: 'shops', dist: 'pier', n: 3 }, { k: 'managers', n: 1 }, { k: 'free', n: 7 }], intro: 'Boats, dock workers and nobody to feed them. Too far to watch both places yourself, so someone in Old Town has to run it for you.' },
@@ -394,6 +406,6 @@
     { id: 'house', name: 'A second floor', cost: 1200000, rest: 6, daily: 1, info: 'Your parents move in. It is loud, and you feel better.' },
   ];
   const isPayday = day => { const d = date(day).d; return d === 14 || d === 28; };
-  const D = { SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  const D = { SLUMP, BIGS, MONEY, ABROAD, SUPPLIERS, SELLER, TIES, STYLES, GRAFT, LAND, HAUL, VAN, isPayday, DISTRICTS, WATER, MONTHS, WET, FIESTA, date, CHAPTERS, HOME, LIVING, ADVANCES, N, cell, walkable, inTown, LOTS, PLACES, TYPES, DEALS, STEPS, RECORDS, GEAR, FIX, START, CAPITAL, RIVALS, traits, OFFICE, gearCost, workDays, NAMES, REVIEWS, DOW: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
   if (typeof module !== 'undefined') module.exports = D; else root.DATA = D;
 })(this);
