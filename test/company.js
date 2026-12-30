@@ -10,17 +10,25 @@ const T = {
     g.shop('stand').gear = { seen: 1, fast: 1 }; assert.equal(g.copycats(), 2, 'equipment delays'); open(g, 'canteen'); assert.equal(g.copycats(), 0); const half = g.smallBuyer(); open(g, 'milktea'); assert.equal(g.smallBuyer(), 0); assert(half > .04);
     const h = make(6, 0), seen = []; days(h, 50, e => { if (e.type === 'small') seen.push([e.k, h.S.day]); }); assert.deepEqual(seen, [['supply', 24], ['copy', 44]], 'warned before each starts');
   },
+  'every part of town is open from the start, and you can ask about any business'() {
+    const g = make(3, 0), S = g.S; S.cash = 3e5; S.day = 20; assert.equal(g.ideas().length, Object.keys(D.DEALS).length); assert.equal(g.findBiz('hotel').length > 0, true); assert(g.seek('coffee')); S.day = 21; S.nextRib = 0; delete S.guide; g.morning(); assert.equal(S.deals.coffee.state, 'open', 'Uptown calls back the next day');
+    const old = JSON.parse(JSON.stringify(S)); old.deals.hotel.back = 1e9; const h = new Sim(old); assert(h.S.deals.hotel.back < h.S.day + 90, 'a save from before the change is opened up too');
+  },
+  'a business costs about what it can earn back: more in the better places, never out of reach'() {
+    const g = make(5, 0); g.S.day = 60; const T = {}; for (const id in D.DEALS) { const d = D.DEALS[id], n = (d.cost - (d.fund || 0)) / (g.promise(id).left * (1 - (d.share || 0))); assert(n > 15 && n < 200, `${id} takes ${Math.round(n)} days`); assert(D.TYPES[id].up[1] < d.cost * (D.LOTS[id].dist === 'old' ? 2 : .75), id + ' equipment'); const k = D.LOTS[id].dist; (T[k] = T[k] || []).push(n); }
+    const m = Object.keys(D.DISTRICTS).map(k => T[k].reduce((a, b) => a + b) / T[k].length); for (let i = 1; i < m.length; i++) assert(m[i] > m[i - 1] * .95, `${m.map(Math.round)}`);
+  },
   'land: buy, no rent, sell slow or fast, nothing gained by buying and selling at once'() {
     const g = make(), S = g.S, s = open(g, 'bakery'), c = S.cash, p = g.landPrice('bakery'); assert(g.buyLand('bakery')); assert.equal(S.cash, c - p); assert.equal(g.rentOf(s), 0); assert(!g.buyLand('bakery'), 'once'); assert(g.landNet('bakery', false) < p);
     const n = g.sellLand('bakery', true); assert(n < p * .75); assert.equal(g.rentOf(s), s.rent); g.buyLand('hotel'); assert(g.parking() > 0); g.sellLand('hotel'); assert(S.land.hotel.sale > S.day + 4); days(g, 13); assert(!S.land.hotel, 'a buyer came');
-    const early = make(5, 0); assert(early.landOpen('pier')); assert(!early.landOpen('up')); assert(!early.buyLand('hotel'));
+    const early = make(5, 0); assert(early.buyLand('hotel'), 'land is for sale everywhere');
   },
   'land prices move, but stay sane for years'() { for (let seed = 1; seed <= 40; seed++) { const g = make(seed); let hi = 0, lo = 9; for (g.S.day = 1; g.S.day < 1000; g.S.day += 7) { g.landWeek(); for (const k in g.S.landIx) { hi = Math.max(hi, g.S.landIx[k]); lo = Math.min(lo, g.S.landIx[k]); } } assert(hi < 4 && lo > .45, hi + ' ' + lo); } },
   'maintenance keeps a shop fine, neglect breaks it'() {
     const run = care => { const g = make(8), s = open(g, 'grill'); staff(g, 'grill', 2); staff(g, 'stand', 1); s.care = care; g.S.act = { k: 'rest' }; days(g, 120); return [s.cond, g.S.ledger.reduce((a, l) => a + (l.repair || 0), 0), g.drag(s).slow]; };
     const a = run(true), b = run(false); assert(a[0] > 85); assert(b[0] < 60); assert(b[2] > 1); const g = make(), s = g.shop('stand'); s.cond = 40; const c = g.fixCost(s), m = g.S.cash; assert(g.service('stand')); assert.equal(g.S.cash, m - c); assert.equal(s.cond, 100);
   },
-  'deliveries cost more on the islands, until a van or a trucking company'() { const g = make(), a = open(g, 'grill'); assert.equal(g.haul(g.shop('stand')), 0); assert(g.haul(a) > 0); g.buyVan(); assert.equal(g.haul(a), 0); g.sellVan(); assert(g.haul(a) > 0); open(g, 'trucks'); g.T.shops.trucks = { open: true }; assert.equal(g.haul(a), 0); },
+  'deliveries cost more outside Old Town, until a van or a trucking company'() { const g = make(), a = open(g, 'grill'); assert.equal(g.haul(g.shop('stand')), 0); assert(g.haul(a) > 0); g.buyVan(); assert.equal(g.haul(a), 0); g.sellVan(); assert(g.haul(a) > 0); open(g, 'trucks'); g.T.shops.trucks = { open: true }; assert.equal(g.haul(a), 0); },
   'every business has a way to be run, and each answer changes something'() {
     for (const k in D.TYPES) { const w = D.STYLES[D.TYPES[k].style]; assert(w, k); assert.equal(w.opts.length, 3); } const g = make(), s = open(g, 'bakery'), c = g.unitCost(s); g.setHow('bakery', 2); assert(g.unitCost(s) > c); g.setHow('bakery', 0); assert(g.unitCost(s) < c); assert(!g.setHow('bakery', 7)); open(g, 'canteen'); assert.equal(g.kin('grill'), 3);
   },

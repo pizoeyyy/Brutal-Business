@@ -31,7 +31,7 @@
     },
     news() {
       const S = this.S, E = S.eco, m = D.date(S.day).m, L = D.NEWS.filter(n => (!n.months || n.months.includes(m)) && (n.by > 0 ? E.push[n.k] < .15 : E.push[n.k] > -.1) && n.why !== E.last && S.day - (E.hit[n.k] || -999) > 70 && this.touches(n.k)); E.next = S.day + 24 + Math.floor(this.rnd() * 26); if (!L.length) return;
-      const n = this.pick(L), by = n.by * (.75 + this.rnd() * .5) * (S.ch ? 1 : .5); E.last = n.why; E.hit[n.k] = S.day; /* the first island is spared the worst */ this.shock(n.k, by, n.why);
+      const n = this.pick(L), by = n.by * (.75 + this.rnd() * .5) * (this.reach() ? 1 : .5); E.last = n.why; E.hit[n.k] = S.day; /* small owners are spared the worst */ this.shock(n.k, by, n.why);
     },
     touches(k) { return k === 'build' ? S0(this) : this.S.shops.some(s => (this.uses(s)[k] || 0) >= .2) || k === 'fuel'; }, // news you cannot feel is not worth a card
     ecoWeek() {

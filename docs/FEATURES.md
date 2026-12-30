@@ -13,9 +13,9 @@ flowchart LR
   D --> H[Hire and train]
   H --> M[Leave the shop for meetings]
   M --> B[Deal, errands, build, open]
-  B --> R[Manager runs the island]
+  B --> R[Manager runs one part of town]
   R --> C[Rest while it earns]
-  C --> N[Next island opens]
+  C --> N[Next step of the long goal]
   N --> D
 ```
 
@@ -50,7 +50,7 @@ flowchart LR
 | 15 | Training | Be at the same shop, or have an experienced person there | Alone and new means many mistakes |
 | 16 | Judge them | People | Facts only: days, sales, till shortages, reviews. No hidden score is shown |
 | 17 | Resign and counteroffer | Card | One second chance, then they leave |
-| 18 | Managers | People, from island two, after 30 days | They hire, train, keep staff and do one errand every 4 days |
+| 18 | Managers | People, with four shops, or shops in two places, after 30 days | They hire, train, keep staff and do one errand every 4 days |
 | 19 | Theft | Money, People | Seen only with good enough records. A good relationship does not prevent it, records do |
 
 ## Deals
@@ -72,13 +72,13 @@ flowchart LR
 | 26 | Four ways to borrow | Money | 5-6 lender, family, supplier credit, bank. The bank needs records and a visit |
 | 27 | Late payers | Shops | School, builders, offices pay weeks later |
 | 28 | Tax and 13th month pay | Your goals, Coming up | Every 12 weeks, and every 20 December |
-| 29 | Going broke | Card | First island: keep the stand. Later, with four businesses or more, you choose: see 67 |
+| 29 | Going broke | Card | While you are small: keep the first shop. Later, with four businesses or more, you choose: see 67 |
 
 ## Long game
 
 | # | Feature | Where | Works when |
 |---|---|---|---|
-| 30 | Five islands | Goal pill, top left | Old Town, The Pier, Uptown, The Coast, The City |
+| 30 | Five districts | Buttons, top left | Old Town, The Pier, Uptown, The Coast, The City. All open from the start |
 | 31 | Calendar | Board and Your goals | Rain and school in June, typhoons, December rush, hot season from March |
 | 32 | Typhoons | Card, three days before | Boarding up the day before cuts damage by 80% |
 | 33 | 28 surprises | Cards, about every week | Choices with later consequences |
@@ -108,14 +108,14 @@ flowchart LR
 |---|---|---|---|
 | 48 | Suppliers squeeze small buyers | Card on day 24, then Shops | From day 30 supplies cost up to 20% more with one business, half that with two, nothing with three |
 | 49 | Copycats | Card on day 44, then Shops, and carts in town | From day 60 copies take 10% of the first shop's customers a month, up to 50%. A second business or equipment pushes them back |
-| 50 | Living costs rise | You and your home | 7% every 8 weeks, and a step with each island. Falls again if the business shrinks |
+| 50 | Living costs rise | You and your home | 7% every 8 weeks, and a step each time you get bigger. Falls again if the business shrinks |
 | 51 | Two-part tax | Tax card | 3% of sales for everyone, and 20% of profit above 200,000 in 12 weeks |
-| 52 | The City | Fifth island | Seven businesses from 8 to 50 million: restaurant, clinic, call centre, software, shopping app, hotel, data centre |
-| 53 | New businesses on the other islands | Deals | Egg farm and trucking (The Pier), gym and garments (Uptown), construction (The Coast) |
+| 52 | The City | Map | Seven businesses, 5 to 13 million of your own money: restaurant, clinic, call centre, software, shopping app, hotel, data centre |
+| 53 | New businesses in the other districts | Deals | Egg farm and trucking (The Pier), gym and garments (Uptown), construction (The Coast) |
 | 54 | Eight ways to run a business | Shops, Running | One question with three answers. A second business of the same kind learns faster and starts better known |
 | 55 | Technology gets old | Shops, Running | After 56 days customers leave until you pay for a new version |
 | 56 | Upkeep | Company, Upkeep, and Shops, Running | Shops wear down. Maintenance costs about 2% of sales. Neglect makes them slow, then something breaks |
-| 57 | Deliveries | Company, Upkeep | 4 to 8% extra on other islands, and late trucks. Vans serve three shops each. A trucking company serves all |
+| 57 | Deliveries | Company, Upkeep | 4 to 8% extra outside Old Town, and late trucks. Vans serve three shops each. A trucking company serves all |
 | 58 | Suppliers and partners | Company, Contacts | Regulars and friends pay less, up to 12% or 20%. Visits take a day, and closeness fades. Partners take up to half less |
 | 59 | Land | Company, Land, or tap an empty lot | No rent on land you own. Prices move every week. Sell slowly for the full price, or today for a quarter less |
 | 60 | Store managers | People | One of your own people after 20 days. Hires, trains and handles resignations in that shop |
@@ -214,7 +214,7 @@ flowchart LR
 | 128 | Regulars | Map, Goals People | Ten people with three talks each. After three talks they are friends and bring a few customers |
 | 129 | Bets with Boy Bigtime | Evening Where I'll be | He bets against tomorrow. The forecast and your plan decide it. Things you win hang in Goals, People |
 | 130 | The Barangay Times | Evening Reports | One headline a day, made from what really happened |
-| 131 | Organization chart | People, Chart | The whole company or one shop: you, office, island manager, store manager, senior, staff and empty places. Tap a face for their work, promotion, pay and place |
+| 131 | Organization chart | People, Chart | The whole company or one shop: you, office, area manager, store manager, senior, staff and empty places. Tap a face for their work, promotion, pay and place |
 | 132 | Senior | People, Chart, Promote | The first step up, also in a single shop. New people beside them learn a third faster. People who were there longer notice when somebody else is chosen |
 | 133 | Raises and bonuses | People, Chart, Pay | What this work usually earns in town, three raises, a day or a week of extra pay, or a day for the whole team. Office people get them too, and now get offers from others. None of it makes a thief honest |
 | 134 | Move somebody back | People, Chart, Promote | Takes the job and its extra pay away. They may leave |
@@ -247,5 +247,15 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 149 | What the office did | People, Office | The last things each of them did for you |
 | 150 | Interview for the office | People, Office | Two questions, also for an accountant, auditor or H.R. |
 | 151 | Talk with your own people | A person's page | Two questions a week. Asking an honest person about missing money hurts a little |
-| 152 | Find a business | Deals, Find | Search all of them by name or kind, also the ones on islands you have not reached, or ask around |
+| 152 | Find a business | Deals, Find | Search all of them by name or kind, in every district, or ask around |
 | 153 | Pick the day of a visit | Suppliers, partners, checks, market research | The calendar opens, up to three weeks ahead, and you can move it |
+
+## Added in version 13
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 154 | One open map | Map | Nothing is locked. Land and roads join Old Town, Uptown, The Coast and The City. Only The Pier is an island, reached over bridges |
+| 155 | Any business, any time | Deals, Find | Ask about all of them after the first lessons. What limits you is money, not a lock. It says where the place is and what deliveries cost there |
+| 156 | Your shops tomorrow | Evening, before Where I'll be | Every shop on that day: who runs it, how many customers to expect, and which one needs you. From two shops on |
+| 157 | Goals without a place | Goals | Five steps: 3, 6, 10, 14 and 18 businesses, wherever you like |
+| 158 | New prices | Deals | A well run shop earns its price back in about 1 month in Old Town, 2 at The Pier, 2.5 in Uptown, 3 on The Coast and up to 4 in The City. Equipment there is cheaper in the same measure |

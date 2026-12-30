@@ -56,7 +56,7 @@
       const S = this.S; for (const id in S.deals) {
         const d = S.deals[id]; for (const k in d.chk || {}) if (d.chk[k].wait && S.day >= d.chk[k].wait) this.vetted(id, k);
         if (!d.flee || S.day < d.flee || d.state !== 'signed') continue; d.flee = 0;
-        const lost = Math.round(d.sum * (d.safe ? .1 : S.ch ? .3 + this.rnd() * .25 : .3) / 100) * 100, w = { name: this.who(id), look: this.lookOf(id), took: lost, proof: Math.min(3, (d.safe ? 2 : 1) + (this.clues(id).bad ? 1 : 0)), id, day: S.day };
+        const lost = Math.round(d.sum * (d.safe ? .1 : this.reach() ? .3 + this.rnd() * .25 : .3) / 100) * 100, w = { name: this.who(id), look: this.lookOf(id), took: lost, proof: Math.min(3, (d.safe ? 2 : 1) + (this.clues(id).bad ? 1 : 0)), id, day: S.day };
         d.hole = lost; d.lost = w.name; d.out = true; d.terms.share = 0; S.wrongs = (S.wrongs || []).concat(w).slice(-6); S.events.push({ type: 'gone', id, lost, name: w.name, safe: d.safe });
         this.say(`${w.name} is gone, and so is ${peso(lost)}.`, 'bad');
       }
@@ -98,7 +98,7 @@
       S.robbed = (S.robbed || 0) + 1; if (this.rnd() < (who.cam ? .6 : .1)) S.police = (S.police || []).concat({ day: S.day + 5 + Math.floor(this.rnd() * 10), amt: Math.round((cash + goods) * (paid ? .25 : .7)), at: who.id });
       S.events.push({ type: 'thieves', id: who.id, cash, goods, dmg, paid, cam: !!who.cam, guard: this.guarded(who) });
     },
-    heatWeek() { // now and then thieves work on one island for three weeks. You hear about it first
+    heatWeek() { // now and then thieves work in one part of town for three weeks. You hear about it first
       const S = this.S; if (S.day < 60 || S.heat && S.heat.until > S.day - 40 || this.rnd() > .05) return; const L = [...new Set(S.shops.map(s => this.dist(s.id)))], dist = this.pick(L); S.heat = { dist, until: S.day + 21 }; if (!this.perk('agency')) S.events.push({ type: 'heat', dist });
     },
     guardAll(dist, until) { for (const s of this.S.shops) if (this.dist(s.id) === dist) s.watch = until; },

@@ -7,7 +7,7 @@
     staff: { name: 'Staff', more: 0 },
     senior: { name: 'Senior', more: 80, days: 10, does: 'New people beside them learn a third faster, and mistakes do not pull you out of a meeting.' },
     head: { name: 'Store manager', more: 200, days: 20, does: 'Hires, trains and handles people there. Can also put money aside, so look at the pay list sometimes.' },
-    area: { name: 'Island manager', more: 400, days: 30, does: 'Runs every shop on the island and does errands for you. Leaves their old place in the shop.' },
+    area: { name: 'Area manager', more: 400, days: 30, does: 'Runs every shop in one part of town and does errands for you. Leaves their old place in the shop.' },
   };
   const GIFT = { day: { name: 'One day of pay', days: 1, wait: 14, warm: .5, does: 'A thank you. They trust you more.' }, week: { name: 'One week of pay', days: 7, wait: 28, warm: 1.2, does: 'They work about 7% faster for two weeks. Others may notice.' } };
   const add = {
@@ -17,14 +17,14 @@
     seniorHere(s, not) { const p = this.seniorOf(s.id); return !!p && p !== not && this.staffOf(s).includes(p); },
     jobName(p) { const r = this.rankOf(p); return r === 'office' ? D.OFFICE[p.role].name : RANKS[r].name; },
     usualPay(p) { // what this work usually earns in town. It says nothing about how good this one is
-      const r = this.rankOf(p); if (r === 'office') { const w = D.OFFICE[p.role].wage * (1 + this.S.ch * .3); return [r10(w * .92), r10(w * 1.2)]; } const m = k => this.market({ skill: k, manager: p.manager, head: p.head, senior: p.senior }); return [r10(m(.2) * .92), m(.85)];
+      const r = this.rankOf(p); if (r === 'office') { const w = D.OFFICE[p.role].wage * (1 + this.reach() * .3); return [r10(w * .92), r10(w * 1.2)]; } const m = k => this.market({ skill: k, manager: p.manager, head: p.head, senior: p.senior }); return [r10(m(.2) * .92), m(.85)];
     },
     ups(p) { // the ways up from here: { to, ok, why, wage, shop }
       const S = this.S, r = this.rankOf(p), s = this.where(p.id), out = []; if (r === 'office' || r === 'area' || !s) return out; const put = (to, why) => out.push({ to, ok: !why, why, wage: p.wage + RANKS[to].more - (r === 'senior' && to !== 'senior' ? RANKS.senior.more : 0) });
       const wait = to => p.quit ? 'Is leaving' : p.days < RANKS[to].days ? `In ${RANKS[to].days - p.days} more day${RANKS[to].days - p.days > 1 ? 's' : ''} of work` : '';
       if (r === 'staff') { const o = this.seniorOf(s.id); put('senior', o ? `${o.name} is already the senior here` : wait('senior') || (p.trained < .85 ? 'Still learning' : '')); }
       if (r !== 'head') { const h = this.headOf(s.id); put('head', S.shops.length < 2 ? 'When you have a second shop' : h ? `${h.name} already runs this shop` : wait('head')); }
-      if (S.ch > 0) { const m = S.staff[S.managers[this.dist(s.id)]]; put('area', m ? `${m.name} already runs this island` : wait('area')); } return out;
+      if (this.reach() > 0) { const m = S.staff[S.managers[this.dist(s.id)]]; put('area', m ? `${m.name} already runs this part of town` : wait('area')); } return out;
     },
     passedOver(p) { // who has been here clearly longer, and will notice
       const s = this.where(p.id); return s ? s.staff.map(i => this.S.staff[i]).filter(q => q && q !== p && !q.quit && this.rankOf(q) === 'staff' && q.days > p.days + 14 && q.trained > .85) : [];
@@ -36,7 +36,7 @@
     },
     moveDown(id) { // back to ordinary work. { text } or { no: why not }
       const S = this.S, p = S.staff[id], r = p && this.rankOf(p); if (!p || r === 'staff' || p.quit) return { no: 'That is not possible.' }; let s = this.where(id);
-      if (r === 'area') { s = S.shops.find(x => this.dist(x.id) === p.manager && x.staff.length < D.TYPES[x.type].slots); if (!s) return { no: 'Every shop on this island is full, so there is no place to go back to.' }; delete S.managers[p.manager]; delete p.manager; s.staff.push(p.id); this.dayOff(p, s); }
+      if (r === 'area') { s = S.shops.find(x => this.dist(x.id) === p.manager && x.staff.length < D.TYPES[x.type].slots); if (!s) return { no: 'Every shop in this part of town is full, so there is no place to go back to.' }; delete S.managers[p.manager]; delete p.manager; s.staff.push(p.id); this.dayOff(p, s); }
       delete p.head; delete p.senior; p.wage = Math.max(r10(p.wage - RANKS[r].more), 200); p.skim = 0; this.warm(p, -1.3); p.asked = S.day; if (this.rnd() < .3) { p.quit = 3; return { text: `${p.name} listened, nodded, and gave notice.` }; } return { text: `${p.name} works at the ${this.called(s)} again, for ${peso(p.wage)} a day. They did not say much.` };
     },
     raiseBy(key, wage) { // a raise is for ever. Others in the same shop hear about a big one

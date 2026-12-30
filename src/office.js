@@ -30,7 +30,7 @@
         if (p.bg && p.bg.bad && !q.ready) { this.hrDrop(q, p); this.offNote('hr', `Turned ${p.name} away. ${p.bg.t}`); S.hrOut = (S.hrOut || 0) + 1; continue; }
         if (R.mode === 'self') { this.hrDrop(q); if (this.hire(p.id, s.id, hr.name)) this.offNote('hr', `Hired ${p.name} for the ${this.called(s)}.`); } else if (!q.ready) q.ready = S.day || 1; else if (S.day - q.ready > HOLD) { this.hrDrop(q, p); this.offNote('hr', `${p.name} did not want to wait any longer.`); } }
       if (S.cash <= 0) return;
-      for (const s of S.shops) { if (this.managerOf(s.id) || this.hrNeed(s) < 1 || !this.mayHire(s) || S.hrq.some(q => q.shop === s.id)) continue; // island managers find their own people
+      for (const s of S.shops) { if (this.managerOf(s.id) || this.hrNeed(s) < 1 || !this.mayHire(s) || S.hrq.some(q => q.shop === s.id)) continue; // area managers find their own people
         const F = () => S.pool.filter(p => !S.hrq.some(q => q.p === p.id) && !(p.bg && p.bg.bad)); if (!F().length) this.refreshPool(); const L = F(); if (!L.length) return;
         const p = L.sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * hr.skill + (this.rnd() - .5) * (1 - hr.skill))[0], q = { n: S.hrN = (S.hrN || 0) + 1, shop: s.id, p: p.id, day: S.day };
         if (R.check && !p.bg && !p.bgAt && S.cash > CHECK) { this.book('other', -CHECK); p.bgAt = S.day + WAIT; S.hrq.push(q); } else if (R.mode === 'self' && !p.bgAt) { if (this.hire(p.id, s.id, hr.name)) this.offNote('hr', `Hired ${p.name} for the ${this.called(s)}.`); } else { if (!p.bgAt) q.ready = S.day || 1; S.hrq.push(q); } }

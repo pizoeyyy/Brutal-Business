@@ -28,7 +28,7 @@
       const alone = S.shops.filter(s => !this.managerOf(s.id)).length / S.shops.length;
       if (S.shops.length > 1) add('you', 'It only works with you', alone > .7 ? 2 : alone > .3 ? 1 : 0, alone ? `${Math.round(alone * S.shops.length)} of ${S.shops.length} shops have no manager.` : 'Every shop has a manager.', 'When the owner is ill, so is the company. Nobody pays well for it either.', 'Make store managers of people you have known for 20 days.');
       const B = this.bosses(); if (B.length > 1) { const lv = B.length > 8 && !S.office.auditor ? 2 : B.length > 4 && !S.office.auditor || this.odd().length ? 1 : 0; add('trust', 'Nobody checks the bosses', lv, `${B.length} people decide about your money. ${S.office.auditor ? S.office.auditor.name + ' checks them.' : 'No auditor.'}`, 'In large companies the loss is hidden inside normal costs, and later inside the reports.', 'Hire an auditor, and look at Trust when a cost looks odd.'); }
-      const usd = S.loans.find(l => l.kind === 'dollar'), ab = Object.values(S.abroad).filter(a => a.open); if (usd || ab.length || S.ch > 3) add('money', 'Foreign money', usd && !ab.length ? 2 : usd ? 1 : 0, usd ? `You owe dollars and earn ${ab.length ? 'partly in other money' : 'only pesos'}. A dollar is ₱${this.rate('us').toFixed(1)}.` : 'You owe no dollars.', 'If the peso falls by a quarter, a dollar loan grows by a third overnight. Your prices do not.', 'Borrow in the money you earn.');
+      const usd = S.loans.find(l => l.kind === 'dollar'), ab = Object.values(S.abroad).filter(a => a.open); if (usd || ab.length || this.reach() > 3) add('money', 'Foreign money', usd && !ab.length ? 2 : usd ? 1 : 0, usd ? `You owe dollars and earn ${ab.length ? 'partly in other money' : 'only pesos'}. A dollar is ₱${this.rate('us').toFixed(1)}.` : 'You owe no dollars.', 'If the peso falls by a quarter, a dollar loan grows by a third overnight. Your prices do not.', 'Borrow in the money you earn.');
       return out;
     },
     // ---- cutting back: people cost money to let go, and the others watch how you do it --------
@@ -77,7 +77,7 @@
     stopBig() { const B = this.S.big; if (!B) return; B.stop = true; if (B.now) { B.bills.push({ amt: B.now, due: this.S.day + 28 }); B.now = 0; } },
     // ---- company loans: only interest, then all of it at once --------------------------------
     rate(k) { return D.MONEY[k].peso * this.S.fx[k]; }, // pesos for one unit
-    firmOffer(kind) { const S = this.S, m = this.month().profit; if (S.ch < (kind === 'dollar' ? 3 : 2) || S.records < 3 || S.slump || S.shield || m < 200000 || S.loans.some(l => l.kind === kind)) return null; return [3, 6].map(x => nice(m * x)); },
+    firmOffer(kind) { const S = this.S, m = this.month().profit; if (this.reach() < (kind === 'dollar' ? 3 : 2) || S.records < 3 || S.slump || S.shield || m < 200000 || S.loans.some(l => l.kind === kind)) return null; return [3, 6].map(x => nice(m * x)); },
     borrowFirm(kind, amt) { const S = this.S; if (!this.firmOffer(kind)) return false; const r = kind === 'dollar' ? .005 : .012, l = { kind, amt, left: amt, rate: r, pay: amt * this.interest(r), every: 28, next: S.day + 28, due: S.day + 336 }; if (kind === 'dollar') l.usd = amt / this.rate('us'); S.loans.push(l); S.cash += amt; this.note('loanIn', amt); return true; },
     bankLikes() { const m = this.month().profit; return !this.S.slump && !this.S.shield && m > 0 && this.debt() < m * 10; },
     payFirm(l) { // called every evening
@@ -92,7 +92,7 @@
       const S = this.S, m = this.month().profit, l = S.loans.find(x => (x.kind === 'firm' || x.kind === 'dollar') && !x.call && !x.final); if (l && this.debt() > Math.max(0, m) * 10) { l.call = { day: S.day + 14, amt: l.left / 3 }; S.events.push({ type: 'called', kind: l.kind, amt: l.left / 3, day: S.day + 14 }); }
     },
     // ---- going under: three doors, not one -----------------------------------------------------
-    fall() { const S = this.S; S.broke = 0; if (S.ch && S.shops.length > 3 && !S.shield) S.events.push({ type: 'rescue', ...this.rescues() }); else this.bust(); },
+    fall() { const S = this.S; S.broke = 0; if (this.reach() && S.shops.length > 3 && !S.shield) S.events.push({ type: 'rescue', ...this.rescues() }); else this.bust(); },
     rescues() { const S = this.S, M = this.month(), sound = M.profit + M.interest > 0; return { owe: Math.round(this.debt() + Math.max(0, -S.cash)), court: sound && S.day - S.lastShield > 336, again: S.day - S.lastShield <= 336, inv: sound && S.own > .35, brings: nice(Math.max(0, -S.cash) + M.fixed) }; },
     protect() { // the court stops every debt for twelve weeks
       const S = this.S, soft = S.loans.filter(l => l.kind === 'family'), owe = Math.max(0, -S.cash) + this.owedTotal() - soft.reduce((a, l) => a + l.left, 0);
@@ -175,7 +175,7 @@
     goHome(c) { const S = this.S, x = D.ABROAD[c]; if (!S.abroad[c]) return false; this.book('abroad', -x.cost * .15); delete S.abroad[c]; return true; },
     fxWeek() {
       const S = this.S, F = S.fx; for (const k in F) F[k] = clamp(F[k] * (1 + (this.rnd() - .5) * .022) + (1.05 - F[k]) * .012, .6, 1.9);
-      if (S.ch > 2 && this.rnd() < .011 && S.day - (S.lastFall || -999) > 200) { S.lastFall = S.day; const by = .18 + this.rnd() * .14; for (const k in F) F[k] = Math.min(1.9, F[k] * (1 + by)); this.shock('fuel', by * .9, 'The peso fell', true); this.shock('goods', by * .6, 'The peso fell', true); S.events.push({ type: 'peso', by }); }
+      if (this.reach() > 2 && this.rnd() < .011 && S.day - (S.lastFall || -999) > 200) { S.lastFall = S.day; const by = .18 + this.rnd() * .14; for (const k in F) F[k] = Math.min(1.9, F[k] * (1 + by)); this.shock('fuel', by * .9, 'The peso fell', true); this.shock('goods', by * .6, 'The peso fell', true); S.events.push({ type: 'peso', by }); }
     },
     // ---- called by the simulation -----------------------------------------------------------------------
     ownerMorning() { const S = this.S; this.slumpMorning(); this.shieldMorning(); this.bigMorning(); this.saleMorning(); if (S.float && S.day >= S.float.day && !S.events.some(e => e.type === 'ipo')) S.events.push({ type: 'ipo' }); if (this.dow(S.day) === 0) { this.fxWeek(); this.stockWeek(); if (S.shops.length > 2) { const say = S.riskSaid = S.riskSaid || {}, r = this.risks().find(r => r.lv > 1 && S.day - (say[r.id] || -99) > 70); if (r) { say[r.id] = S.day; this.say(`Danger sign: ${low(r.name)}. See Company, Risk.`, 'bad'); } } } },

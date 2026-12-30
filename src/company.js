@@ -95,9 +95,8 @@
     rentOf(s) { return this.S.land[s.id] ? 0 : s.id === 'stand' && this.helped('cart') ? Math.round(s.rent * .4) : s.rent; },
     lotRent(id) { return D.TYPES[id === 'stand' ? this.shop('stand').type : id].rent; },
     landPrice(id) { return Math.round(this.lotRent(id) * D.LAND * this.S.landIx[this.dist(id)] / 1000) * 1000; },
-    landOpen(dist) { return D.CHAPTERS.findIndex(c => c.dist === dist) <= this.S.ch + 1; }, // you may buy one island ahead
     landTrend(dist) { const h = this.S.landHist[dist], a = h[Math.max(0, h.length - 5)]; return this.S.landIx[dist] / a - 1; },
-    buyLand(id) { const S = this.S, c = this.landPrice(id); if (S.land[id] || S.cash < c || !this.landOpen(this.dist(id))) return false; this.book('land', -c); S.land[id] = { paid: c, day: S.day }; return true; },
+    buyLand(id) { const S = this.S, c = this.landPrice(id); if (S.land[id] || S.cash < c) return false; this.book('land', -c); S.land[id] = { paid: c, day: S.day }; return true; },
     landNet(id, quick) { return Math.round(this.landPrice(id) * (quick ? .75 : 1) * .94); }, // 6% tax on every sale of land
     sellLand(id, quick) {
       const S = this.S, L = S.land[id]; if (!L) return false; if (!quick) { L.sale = S.day + 5 + Math.floor(this.rnd() * 7); return true; }
