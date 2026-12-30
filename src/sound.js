@@ -9,6 +9,7 @@
     get on() { return on; },
     set(v) { try { if (v && !ac) { ac = new (root.AudioContext || root.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination); waves(); } on = v; if (ac) { v ? ac.resume() : ac.suspend(); } clearInterval(timer); if (v) { let i = 0; bar(i++); timer = setInterval(() => { if (!document.hidden) bar(i++); }, 3360); } } catch (e) { on = false; } },
     coin() { if (!on || !ac || ac.currentTime - last < .16) return; last = ac.currentTime; note(1318 + Math.random() * 180, last, .12, .018); },
+    hi(n) { if (on && ac) note([523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(7, Math.max(0, n - 1))], ac.currentTime, .3, .05, 'triangle'); }, // each hello a little higher
     oops() { if (on && ac) note(196, ac.currentTime, .3, .05, 'triangle'); },
     fanfare() { if (on && ac) { const t = ac.currentTime; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note(f, t + i * .11, i > 5 ? 1.6 : .4, .07, 'triangle')); [262, 330, 392].forEach(f => note(f, t + .66, 1.8, .06, 'triangle')); } },
     ding() { if (on && ac) { note(784, ac.currentTime, .5, .05); note(1047, ac.currentTime + .1, .7, .05); } },

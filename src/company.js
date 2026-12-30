@@ -92,7 +92,7 @@
     canAsk(k) { const p = this.sup(k); return !p.deal && this.S.day - (p.asked || -99) > 27; },
     switchTo(k, i) { const p = this.sup(k); if (!p.found && i) return false; p.at = i; p.seen = this.S.day; return true; },
     // ---- land --------------------------------------------------------------
-    rentOf(s) { return this.S.land[s.id] ? 0 : s.rent; },
+    rentOf(s) { return this.S.land[s.id] ? 0 : s.id === 'stand' && this.helped('cart') ? Math.round(s.rent * .4) : s.rent; },
     lotRent(id) { return D.TYPES[id === 'stand' ? this.shop('stand').type : id].rent; },
     landPrice(id) { return Math.round(this.lotRent(id) * D.LAND * this.S.landIx[this.dist(id)] / 1000) * 1000; },
     landOpen(dist) { return D.CHAPTERS.findIndex(c => c.dist === dist) <= this.S.ch + 1; }, // you may buy one island ahead

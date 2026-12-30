@@ -390,6 +390,7 @@
       const s = [q[0] + .5, q[1] + .5], hid = s[0] < L.x + L.w && s[1] < L.y + L.d, side = s[0] < L.x, way = !hid ? null : side ? [s, [s[0], L.y + L.d + .8], [L.x + L.w * .45, L.y + L.d + .8]] : [s, [L.x + L.w + .8, s[1]], [L.x + L.w + .8, L.y + L.d * .45]], z = way ? way[2] : s; // roads often run behind a house: walk around it, so the meeting can be seen
       this.met = { day: S.day, dist: L.dist, way, x: z[0] + .7, y: z[1] - .7, look: l ? { shirt: l[0], skin: l[1], hair: l[2], style: l[3] } : k, key: pal || at }; return L.dist === id ? this.met : null;
     }
+    known(id) { const l = this.sim.constructor.REGULARS[id].look; return { shirt: l[0], skin: l[1], hair: l[2], style: l[3] === 'cap' ? 'short' : l[3], cap: l[3] === 'cap' ? '#ffd23f' : undefined }; }
     look(i) { return { shirt: SHIRTS[i % 12], skin: SKINS[i % 4], hair: HAIR[i % 5], style: ['short', 'long', 'short', 'bun'][i % 4] }; }
     item(g, e, S, T, lit, wx) {
       const kind = e[1]; if (kind === 6) return this.prop(g, e); if (kind === 7) return this.waits(g, e[2]);
@@ -399,7 +400,7 @@
       if (kind === 3) {
         const w = e[2], p = P(w.x, w.y), f = w.moving ? Math.floor(w.age * w.sp * 2.6) % 4 : 0, umb = wx === 'rain' || wx === 'storm' ? ['#e8343f', '#3f7be8', '#ffd23f', '#8c4bb0'][w.look % 4] : '', cup = w.cup ? D.TYPES[w.shop].color : '';
         g.globalAlpha = Math.min(1, w.age * 2, w.st === 'out' ? Math.max(0, w.life) : 1);
-        this.put(this.sprite(`p${w.look}${f}${w.left ? 1 : 0}${umb}${cup}`, [-20, -60, 20, 8], q => person(q, { ...this.look(w.look), frame: f, left: w.left, umb, cup })), p[0], p[1]); g.globalAlpha = 1;
+        this.put(this.sprite(`p${w.reg || w.look}${f}${w.left ? 1 : 0}${umb}${cup}`, [-20, -60, 20, 8], q => person(q, { ...(w.reg ? this.known(w.reg) : this.look(w.look)), frame: f, left: w.left, umb, cup })), p[0], p[1]); g.globalAlpha = 1; if (w.reg && this.sim.guestHere()) { const b = this.calm.matches ? 0 : Math.abs(Math.sin(this.time * 4)) * 5; circ(g, p[0], p[1] - 60 - b, 12, '#ffd23f'); g.lineWidth = 2; g.strokeStyle = '#1c2350'; g.stroke(); g.fillStyle = '#1c2350'; g.font = '700 17px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', p[0], p[1] - 54 - b); } else if (w.hi && w.st === 'q') { g.fillStyle = '#e8343f'; g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('♥', p[0], p[1] - 44); }
         const why = w.st === 'out' && w.life > 2.4 && this.cam.z > .5 && { long: 'Line too long', soldout: 'Sold out' }[w.why]; if (why) this.tag(g, p[0], p[1] - 52, why, '#c21f3a'); else if (w.st === 'q' && w.wait > 5.5 || w.mood === 'bad' && w.st === 'out' && w.life > 1.5) { circ(g, p[0], p[1] - 46, 6, '#fff'); g.fillStyle = '#c21f3a'; g.font = '700 10px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(w.mood === 'bad' ? '!' : '…', p[0], p[1] - 42.6); }
       }
       if (kind === 4) { const v = e[2], p = P(e[3], e[4]); return this.put(this.sprite('v' + v.kind + v.ax, [-95, -60, 95, 60], q => vehicle(q, v.kind, v.ax)), p[0], p[1]); }
@@ -466,6 +467,9 @@
       g.textAlign = 'center'; g.font = '600 14px Fredoka,sans-serif'; g.lineWidth = 4; g.lineJoin = 'round';
       this.fx = this.fx.filter(f => (f.t += dt * (f.bad ? .55 : .95)) < 1);
       if (this.cam.z > .3) for (const f of this.fx) { const o = D.DISTRICTS[f.d || 'old'], p = P(f.x + o.ox, f.y + o.oy); g.globalAlpha = Math.min(1, (1 - f.t) * 2.5); g.strokeStyle = f.bad ? '#c21f3a' : '#1c2350'; g.fillStyle = f.bad ? '#fff' : '#ffe28a'; const y = p[1] - 50 - f.t * 28; g.strokeText(f.txt, p[0], y); g.fillText(f.txt, p[0], y); } g.globalAlpha = 1;
+    }
+    person(sx, sy) { // which customer is under the finger. The known one counts from further away
+      let best = null; for (const w of this.sim.T.walkers) { if (w.st === 'out' && !w.reg) continue; const o = D.DISTRICTS[D.LOTS[w.shop].dist], a = this.toScreen(w.x + o.ox, w.y + o.oy, 24), r = Math.max(w.reg ? 30 : 20, 26 * this.cam.z), d = Math.hypot(a[0] - sx, (a[1] - sy) * .8); if (d < r && (w.st === 'q' && !w.hi || w.reg) && (!best || d - (w.reg ? 40 : 0) < best.d)) best = { w, d: d - (w.reg ? 40 : 0) }; } return best && best.w;
     }
     hit(sx, sy) { // what is under the finger
       let best = null; const t = this.toTown(sx, sy), at = (id, L, kind) => { const c = this.world(L); if (!this.sim.unlocked(L.dist)) return; const a = this.toScreen(c[0], c[1], 34), d = Math.hypot(a[0] - sx, (a[1] - sy) * 1.1); if (d < (Math.max(L.w, L.d) * W * .8) * this.cam.z && (!best || d < best.d)) best = { id, kind, d }; };

@@ -32,7 +32,7 @@
     queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); S.nextStory = Math.max(S.nextStory, S.day + 4); },
     // ---- tomorrow ----------------------------------------------------------------------
     word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
-    wordOf(s, day) { if (s.party && day <= s.party.day) return 1; const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); return !w ? 1 : D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; },
+    wordOf(s, day) { if (s.party && day <= s.party.day) return 1; const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); if (!w) return 1; const n = D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; return n < 1 && !D.TYPES[s.type].stock ? n + (1 - n) * .5 * clamp((s.rep - 50) / 30, 0, 1) : n; }, // on a dead day, people who like you still come to a barber or a repair shop
     hurry(s) { if (s.party && s.party.day === this.S.day) return .45; // everyone is on their toes on opening day
       // the line is a problem for later: first learn to guess, then find out that two hands are not enough
       if (!this.S.guide || !D.TYPES[s.type].stock) return 1; const big = this.wordOf(s, this.S.day) > 1; return s.id !== 'stand' ? big ? .6 : 1 : this.learning() ? big ? .5 : this.can('gear') ? .85 : .66 : big ? .6 : 1;
@@ -55,7 +55,7 @@
       if (then >= 20 && gone < then * .5 && h.want > was.want * .7) text = `${then} people walked away the day before. This time only ${gone || 'nobody'}. `.replace('only nobody', 'nobody') + (stars === 3 ? '' : text);
       const free = !h.owner && S.act.k !== 'shop' && h.profit > 0 ? `You stayed away, and ${(h.who || []).join(' and ') || 'your people'} made ${peso(h.profit)} at the shop.${this.constructor.profit(this.S.ledger[this.S.ledger.length - 1] || {}) < 0 ? ' Your own food and other costs were more than that.' : ''}` : '';
       { // fewer people than before, and the reason
-        const base = x => x.want / ((t.wx[x.wx] || 1) * (x.w || 1)), P = s.hist.filter(x => x.open && x.wx && x !== h).slice(-8), a = P.filter(x => x.price < h.price * .97), b = P.concat(h).filter(x => x.price >= h.price * .97 && x.wx); h.wx = h.wx || this.weather(S.day); h.w = h.w || this.wordOf(s, S.day); const av = L => L.reduce((n, x) => n + base(x), 0) / L.length;
+        const base = x => x.want / ((t.wx[x.wx] || 1) * (x.w || 1) * (x.promo || 1)), P = s.hist.filter(x => x.open && x.wx && x !== h).slice(-8), a = P.filter(x => x.price < h.price * .97), b = P.concat(h).filter(x => x.price >= h.price * .97 && x.wx); h.wx = h.wx || this.weather(S.day); h.w = h.w || this.wordOf(s, S.day); const av = L => L.reduce((n, x) => n + base(x), 0) / L.length;
         if (a.length > 1 && b.length < 4 && b.length && av(b) < av(a) * .85) text += ` Since the price went up, about ${Math.round((1 - av(b) / av(a)) * 100)}% fewer people come.`; else if (s.rep < 40 && (s.bad || 0) > 1) text += ' Fewer people come now, because word of the bad days gets around.';
       }
       return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
@@ -64,7 +64,7 @@
       const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(); for (const x of S.shops) if (this.few() && x !== s) this.starNight(x);
       h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); if (h.open && L && L.stars === 3 && h.owner && D.TYPES[s.type].stock) this.tips(h); const p = Math.round(this.constructor.profit(this.today()));
       if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + this.streak(s, G.stars), 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
-      if (h.price !== G.was) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
+      if (h.price !== G.was && !(h.promo > 1)) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
       delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
       this.newWord();
     },
@@ -87,14 +87,14 @@
     },
     // ---- during the day: now and then something you can do about it ------------------------
     moment() {
-      const S = this.S, a = S.act; if (S.phase !== 'day' || S.events.length || !a || a.k !== 'shop') return null; const s = this.shop(a.id), r = this.T.shops[a.id]; if (!s || !r || !r.open || !r.owner) return null; const t = D.TYPES[s.type], coming = r.arr.length - r.ai;
+      const S = this.S, a = S.act; if (S.phase !== 'day' || S.events.length || !a || a.k !== 'shop') return null; const s = this.shop(a.id), r = this.T.shops[a.id]; if (!s || !r || !r.open || !r.owner) return null; const t = D.TYPES[s.type], coming = r.arr.length - r.ai; { const G = this.guestHere(); if (G) return { k: 'guest', id: G.id }; }
       if (t.stock && !r.topped && S.t > 10 && S.t < 42 && r.stock <= Math.max(4, r.made * .1) && coming > 2) { const n = Math.max(5, Math.round(r.made * .2 / 5) * 5), cost = Math.ceil(this.unitCost(s) * 1.5) * n; if (S.cash >= cost) return { k: 'topped', n, cost, left: r.stock, item: t.item }; }
       if (t.stock && !r.sale && S.t > 33 && S.t < 43 && r.stock > Math.max(6, r.made * .2) && coming < r.stock * .6) return { k: 'sale', n: r.stock, price: Math.round((r.price || s.price) * .6), item: t.item };
       if ((r.calmed || 0) < 2 && S.t > (r.calmAt || 0) && r.queue.filter(w => w.wait > 4.5).length > 1) return { k: 'calm', n: r.queue.length };
       return null;
     },
     seize() {
-      const m = this.moment(); if (!m) return false; const S = this.S, s = this.shop(S.act.id), r = this.T.shops[s.id];
+      const m = this.moment(); if (!m) return false; if (m.k === 'guest') return this.meetGuest(); const S = this.S, s = this.shop(S.act.id), r = this.T.shops[s.id];
       if (m.k === 'topped') { r.topped = true; this.buy(m.cost); r.costs += m.cost; r.stock += m.n; r.made += m.n; }
       if (m.k === 'sale') { r.sale = m.price; const n = Math.round(Math.min(m.n * .7, 4 + r.made * .22)), rest = r.arr.splice(r.ai); for (let i = 0; i < n; i++) rest.push(S.t + 1 + this.rnd() * 7); r.arr.push(...rest.sort((a, b) => a - b)); }
       if (m.k === 'calm') { r.calmed = (r.calmed || 0) + 1; r.calmAt = S.t + 6; r.queue.forEach(w => { w.wait = Math.max(0, w.wait - 7); }); }

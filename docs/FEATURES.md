@@ -193,3 +193,28 @@ flowchart LR
 | 112 | Meeting someone | Map, cards | The person waits for you in town, then a small scene: you walk up, wave and talk. A signed deal ends with a handshake |
 | 113 | Calendar | Contacts, Deals, Where I'll be | Four weeks with weather for seven days, busy and quiet days, your plans, and who can run the shop while you are away. Move or cancel a meeting there |
 | 114 | Your tools stay | Going broke | The sign and what keeps your goods are not sold any more, so you can climb back |
+
+## Added in version 10
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 115 | Choose where you will be | Evening Where I'll be | No day starts before you say where you will be. Reports lead there, and the speed buttons cannot skip it |
+| 116 | Why you lost money | Evening Reports, Why | The biggest reasons in pesos, biggest first. Tap one to do something about it. Good days show what held you back |
+| 117 | Money and shops in the report | Evening Reports, Money and Shops | A bar for what came in and for each cost, the last seven days, and every number of every shop, worst first |
+| 118 | Advertise | Shops, evening Business | Flyers, a loudspeaker, phone ads or someone famous. The page says how many more buyers pay it back, and warns when more people would not help |
+| 119 | Events | Shops, evening Business, Calendar | Sale day, free tasting, live music or a raffle, on a day you pick. Can be cancelled for 60% back. Results show what it really brought |
+| 120 | Research any time | Shops, Research | Ask, look around or order a survey again whenever you like. Each finding shows its age |
+| 121 | Call off a deal | Deals, card after a check | Stop an open or signed deal. With proof against the partner it costs you no name. Paid building money comes back in part |
+| 122 | Missing cash | Reports, card | Ask each person what happened. Then a cash count, own drawers, practice, a camera, a warning, or letting go. What people say is never proof |
+| 123 | Something to decide in meetings | Meeting cards | One topic per meeting: money, their last business, or the customers there |
+| 124 | Two ways for each errand | Card at midday | Busy corner or side street, pay ahead or not, wait in line or pay a man at city hall |
+| 125 | Look at the builders | Where I'll be | Work goes faster, and you see whether the money is really being spent on the building |
+| 126 | Three ways back | After going broke | Move in with Ate Liza, sell from a cart, or sell meal cards. Each helps for four weeks and costs something |
+| 127 | Say hello | Map, during the day | Tap people in your line. They wait more calmly, and now and then one tips. Small money on purpose |
+| 128 | Regulars | Map, Goals People | Ten people with three talks each. After three talks they are friends and bring a few customers |
+| 129 | Bets with Boy Bigtime | Evening Where I'll be | He bets against tomorrow. The forecast and your plan decide it. Things you win hang in Goals, People |
+| 130 | The Barangay Times | Evening Reports | One headline a day, made from what really happened |
+| 131 | Organization chart | People, Chart | The whole company or one shop: you, office, island manager, store manager, senior, staff and empty places. Tap a face for their work, promotion, pay and place |
+| 132 | Senior | People, Chart, Promote | The first step up, also in a single shop. New people beside them learn a third faster. People who were there longer notice when somebody else is chosen |
+| 133 | Raises and bonuses | People, Chart, Pay | What this work usually earns in town, three raises, a day or a week of extra pay, or a day for the whole team. Office people get them too, and now get offers from others. None of it makes a thief honest |
+| 134 | Move somebody back | People, Chart, Promote | Takes the job and its extra pay away. They may leave |
