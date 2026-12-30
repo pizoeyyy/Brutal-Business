@@ -781,14 +781,14 @@
   addEventListener('resize', () => { view.resize(); });
 
   // ---- loop ------------------------------------------------------------
-  let last = 0, hudT = 0;
+  let last = 0, hudT = 0, touched = -1e5; for (const k of ['pointerdown', 'wheel', 'keydown', 'touchmove']) $('panel').addEventListener(k, () => { touched = performance.now(); }, { passive: true }); // the evening waits while you are reading something else
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const x = paused || sim.S.events.length || (open && innerWidth < 761 && !sim.S.evening) ? 0 : pace[speed] * (speed === 0 && sim.learning() ? 2 : 1);
     let left = dt * x; const step = x > 10 ? .1 : .05; while (left > 0 && !sim.S.events.length) { sim.tick(Math.min(step, left)); left -= step; }
     if (speed === 3 && sim.S.events.length) { speed = 0; speeds(); } // skipping ends when something needs you
     const f0 = sim.T.fx.length ? sim.T.fx[sim.T.fx.length - 1] : null; if (f0) f0.bad ? Sound.oops() : Sound.coin();
     view.draw(dt, x); placePins(); events(); coach();
-    if (sim.S.evening && !sim.S.events.length) { if (nightFor !== sim.S.day) { nightFor = sim.S.day; const nx = sim.S.day + 1, pl = sim.planFor(nx); tired = sim.S.health < 16 && pl.k === 'shop' && !sim.S.plan[nx]; if (tired) sim.S.plan[nx] = { k: 'rest' }; if (speed === 3) speed = 0; if (sel) { sel = 0; board(); } save(); speeds(); if (open && open !== 'evening' && innerWidth > 760) { toast('The day is over. Close this to plan tomorrow.'); panel(open, true); } else panel('evening'); } }
+    if (sim.S.evening && !sim.S.events.length) { if (nightFor !== sim.S.day && !(open && open !== 'evening' && performance.now() - touched < 6000)) { nightFor = sim.S.day; const nx = sim.S.day + 1, pl = sim.planFor(nx); tired = sim.S.health < 16 && pl.k === 'shop' && !sim.S.plan[nx]; if (tired) sim.S.plan[nx] = { k: 'rest' }; if (speed === 3) speed = 0; if (sel) { sel = 0; board(); } save(); speeds(); panel('evening'); } }
     if ((hudT += dt) > .15) { hudT = 0; hud(); const F = sim.S.feed; for (const f of F.filter(f => f.id > seenFeed && !(sim.learning() && f.kind === 'info')).reverse()) toast(f.text, f.kind); if (F.length) seenFeed = Math.max(seenFeed, F[0].id); }
   }
   const start = d => { boot(d && good(d.S) ? d.S : load()); events(); requestAnimationFrame(frame); if (document.fonts) document.fonts.ready.then(() => view.cache.clear()); };
