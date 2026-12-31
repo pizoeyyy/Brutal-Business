@@ -313,3 +313,16 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 190 | Changing your path | Tree | After three weeks, a quarter dearer, and you know less |
 | 191 | A branch can be another small business | Upgrade, Bigger, Open a branch | Any of the five, and it has a tree of its own |
 | 192 | Makers help your other shops | Works by itself | A drinks factory makes drinks cheaper for your food places, and so on |
+
+## Added in version 18
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 193 | Five tiers in every tree | Shops, Upgrade, Tree | The small start is tier 1. All fifteen paths now go to tier 5. 22 new businesses, from a coffee roastery to a university |
+| 194 | The tree from top to bottom | Tree | Three paths side by side, tiers down the left. The whole tree fits the width of a phone |
+| 195 | What the last tiers need | Tap a step | Tier 4: two people who can work alone and two expansions. Tier 5: four people and three expansions |
+| 196 | One decision instead of one job | Evening, Shops | For large companies: save a shop, spend this week’s money, one goal for everybody, an investor, a big order, two managers against each other, a visit nobody expects, a manager somebody wants |
+| 197 | Your office knows more | Under each answer | The accountant, marketing, the auditor, H.R. or the manager of the shop says what they think. If nobody can, the page says who could |
+| 198 | Answers that come later | Report | After a week or two you read what a decision became, in money |
+| 199 | Managers do the small jobs | Evening, Shops | Teaching, repairs, counting or calls: you choose once what matters most |
+| 200 | The town has a limit | Upgrade, Bigger | When nearly everybody comes already, more space brings less and less, and the page says so. Before, one shop could grow to millions a day |

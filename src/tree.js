@@ -1,12 +1,12 @@
 // The menu of a shop, and the path it takes. Things you add bring people and money, but they slow the line, can be left over and have to be learned.
 // Selling enough of the right one opens the next step: the shop becomes another business, in the same place, with the same people. Runs in Node too.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./paths.js') : root.DATA;
+  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./tiers.js') : root.DATA;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), low = t => t[0].toLowerCase() + t.slice(1), peso = n => '₱' + Math.round(n).toLocaleString('en-US'), nice = n => { const k = n > 1e6 ? 10000 : n > 1e5 ? 1000 : n > 1e4 ? 500 : 100; return Math.max(k, Math.round(n / k) * k); };
   const SIZE = { s: { also: .15, only: .03, draw: .015 }, m: { also: .09, only: .06, draw: .035 }, b: { also: .045, only: .08, draw: .05 } }; // of all customers: who takes it, too. Who takes it instead. How many more come because of it
   const ASK = { low: [.85, 1.25, 'Cheaper'], mid: [1, 1, 'Normal'], high: [1.2, .72, 'Dearer'] }; // price, how many want it
   const SLOW = .03, NEW = { v: .35, you: .1, day: .06, slow: .05 }, LEFT = .15, WEEK = 7;
-  const MOVE = { part: [0, .4, .55, .7], side: 1.25, sell: .4, days: [0, 5, 9, 14], know: .55, side0: .3, team: .6 }; // part of what it costs from nothing, by step. Another path costs more. sell: what the old equipment still brings
+  const MOVE = { part: [0, .4, .55, .65, .55], side: 1.25, sell: .4, days: [0, 5, 9, 14, 18], know: .55, side0: .3, team: .6 }; // part of what it costs from nothing, by step. Another path costs more. sell: what the old equipment still brings
   const HELPED = {}; for (const k in D.HELPS) for (const t of D.HELPS[k][0]) (HELPED[t] = HELPED[t] || []).push([k, D.HELPS[k][1]]);
   const add = {
     // ---- what is on the menu -----------------------------------------------------------------------
@@ -54,14 +54,15 @@
     rootOf(s) { if (s.root && D.TREE[s.root]) return s.root; if (D.TREE[s.type]) return s.type; return Object.keys(D.TREE).find(r => D.TREE[r].p.some(p => p.includes(s.type))) || ''; }, // which first business this shop's tree belongs to
     spotIn(s) { const r = this.rootOf(s); if (!r) return null; if (r === s.type) return { r, row: -1, col: 0 }; const row = D.TREE[r].p.findIndex(p => p.includes(s.type)); return { r, row, col: D.TREE[r].p[row].indexOf(s.type) + 1 }; },
     tierOf(s) { const a = this.spotIn(s); return a ? a.col : 0; },
-    nextOn(s) { const a = this.spotIn(s); if (!a) return []; const P = D.TREE[a.r].p; return a.row < 0 ? P.map(p => p[0]) : P[a.row][a.col] ? [P[a.row][a.col]] : []; },
+    nextOn(s) { const a = this.spotIn(s); if (!a) return []; const P = D.TREE[a.r].p; return a.row < 0 ? P.map(p => p[0]) : P[a.row][a.col] ? [P[a.row][a.col]] : []; }, // a shop is on tier 1 at the start, and on tier 5 at the end of a path
     otherWays(s) { const a = this.spotIn(s); return !a || a.row < 0 ? [] : D.TREE[a.r].p.flatMap((p, i) => i === a.row ? [] : p.slice(0, a.col)); }, // paths you can still change to
+    leadsTo(s, x) { return x.to && (this.nextOn(s).includes(x.to) || this.otherWays(s).includes(x.to)) ? x.to : ''; }, // which step of this shop's own tree a thing on the menu opens
     goal1(s, to) { const x = this.offers(s).find(x => x.to === to); if (!x) return null; const n = Math.max(6, Math.round(D.TYPES[s.type].demand * (SIZE[x.z].also + SIZE[x.z].only) * 11 / 5) * 5 || 6); return { x, n, got: Math.round((s.made || {})[x.k] || 0) }; }, // about two or three weeks of selling it
     pathNeeds(s, to) { // [what, done, how far]
       const S = this.S, side = this.otherWays(s).includes(to), tier = D.TREE[this.rootOf(s)].p.find(p => p.includes(to)).indexOf(to) + 1, L = [], good = ['Customers like it', s.rep >= 55, s.rep >= 55 ? 'They do' : 'Too many bad reviews'];
       if (side) { const age = S.day - Math.max(s.opened, s.grown || 0); return [['Three weeks since the last change', age >= 21, `${clamp(age, 0, 21)} of 21 days`], good]; }
       const g = this.goal1(s, to); if (g) L.push([`Sell ${g.n} of this: ${low(g.x.n)}`, g.got >= g.n, `${Math.min(g.got, g.n)} of ${g.n}`]);
-      const know = this.knowOf(s.type), can = s.staff.filter(i => S.staff[i] && S.staff[i].trained >= .85).length, team = tier === 2 ? 1 : 3, grown = (s.size || 0) + (s.fl || 0), size = tier === 2 ? 1 : 3;
+      const know = this.knowOf(s.type), can = s.staff.filter(i => S.staff[i] && S.staff[i].trained >= .85).length, team = [0, 0, 1, 2, 4][tier], grown = (s.size || 0) + (s.fl || 0), size = [0, 0, 1, 2, 3][tier];
       if (tier === 1) L.push([`Know the ${low(D.TYPES[s.type].name)} well`, know >= .8, know >= .8 ? `You know ${Math.round(know * 100)}%` : `You know ${Math.round(know * 100)}%, it takes 80%`]);
       else { L.push([team > 1 ? `${team} people who can work alone` : 'One person who can work alone', can >= team, `${Math.min(can, team)} of ${team}`]); L.push([size > 1 ? `${size} expansions or better buildings` : 'One expansion or better building', grown >= size, `${Math.min(grown, size)} of ${size}`]); }
       return L.concat([good]);
@@ -69,11 +70,11 @@
     oldTools(s) { return Math.round(Object.keys(s.gear).reduce((a, k) => a + D.gearCost(s.type, k) * MOVE.sell * this.itemAt(s, k) / 100, 0) / 100) * 100; },
     pathPlan(s, to) {
       const a = this.spotIn(s); if (!a || to === s.type) return null; const side = this.otherWays(s).includes(to), next = this.nextOn(s).includes(to); if (!side && !next) return { to, far: true }; const t = D.TYPES[to], tier = D.TREE[a.r].p.find(p => p.includes(to)).indexOf(to) + 1;
-      const back = this.oldTools(s), full = nice(D.scratch(to) * MOVE.part[tier] * (side ? MOVE.side : 1) * Math.pow(this.vol(s) * this.fine(s), .8) * (this.perk('builder') ? .85 : 1) * this.S.eco.ix.build), cost = Math.max(500, full - back), needs = this.pathNeeds(s, to), rent = Math.max(s.rent, Math.round(t.rent * (s.br ? this.constructor.ZONE[this.dist(s.id)][1] : 1) / 10) * 10);
+      const back = this.oldTools(s), full = nice(D.scratch(to) * MOVE.part[tier] * Math.min(1, Math.sqrt(5e6 / D.scratch(to))) /* the very dearest are not out of reach */ * (side ? MOVE.side : 1) * Math.pow(this.town(to, t.demand * t.price * this.vol(s) * this.fine(s)) / (t.demand * t.price), .8) /* a bigger place costs more, as far as the town needs one */ * (this.perk('builder') ? .85 : 1) * this.S.eco.ix.build), cost = Math.max(500, full - back), needs = this.pathNeeds(s, to), rent = Math.max(s.rent, Math.round(t.rent * (s.br ? this.constructor.ZONE[this.dist(s.id)][1] : 1) / 10) * 10);
       return { to, side, next, full, back, cost, days: MOVE.days[tier], needs, ok: needs.every(x => x[1]), rent, tier, crew: t.slots, day: this.pathDay(s, to) };
     },
     pathDay(s, to) { // an honest guess at a day there, once it is learned and has its people
-      const t = D.TYPES[to], v = this.vol(s), w = t.demand * t.price * v * (.55 + s.rep / 200) * this.fine(s) * .9, crew = Math.max(1, t.slots - 1); return Math.round((w * (1 - t.cost / t.price) - Math.max(t.rent, s.rent) * v - crew * 470 * this.wages()) / 100) * 100;
+      const t = D.TYPES[to], v = this.vol(s), w = this.town(to, t.demand * t.price * v * (.55 + s.rep / 200) * this.fine(s) * .9), crew = Math.max(1, t.slots - 1); return Math.round((w * (1 - t.cost / t.price) - Math.max(t.rent, s.rent) * v - crew * 470 * this.wages()) / 100) * 100;
     },
     pathDays(to) { for (const r in D.TREE) for (const p of D.TREE[r].p) if (p.includes(to)) return MOVE.days[p.indexOf(to) + 1]; return 5; },
     mayMove(s, to) { const x = this.pathPlan(s, to); return !!x && !x.far && x.ok && !s.work && !(s.party && this.S.day < s.party.day) && !this.S.shield; },

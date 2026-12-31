@@ -26,7 +26,7 @@
     },
     // ---- what is on the table tonight ----------------------------------------------------------------
     jobsTonight() { // {day, L: three jobs, did}. The same list for the whole evening
-      const S = this.S; if (!S.day || this.learning() && !this.can('guess')) return null; if (S.jobs && S.jobs.day === S.day) return S.jobs;
+      const S = this.S; if (!S.day || this.learning() && !this.can('guess')) return null; if (S.jobs && S.jobs.day === S.day) return S.jobs; if (this.bigFirm()) return S.jobs = { day: S.day, big: true, L: this.bossJobs(), did: null };
       const was = S.jobs && S.jobs.did ? S.jobs.did.k : '', L = [], sp = this.specials(); if (sp.length) L.push(sp[S.day % sp.length]); // the job that only this kind of business has
       const G = this.anyJobs().filter(j => j.k !== was || j.w > 3).map(j => ({ ...j, w: j.w + this.fate(`job${S.day}${j.k}`) * 2 })).sort((a, b) => b.w - a.w); for (const j of G) if (L.length < 3) { delete j.w; L.push(j); }
       return S.jobs = { day: S.day, L, did: null };
@@ -48,6 +48,7 @@
     dinner(s) { return 90 * (s.staff.length + 1); },
     // ---- the choices inside a job ------------------------------------------------------------------
     jobAsk(j) { // [id, title, what you know, picture or nothing]. Empty: there is nothing to choose
+      if (this.constructor.BOSS.REST[j.k]) return this.bossAsk(j);
       const S = this.S, s = j.s && this.shop(j.s), d = S.day + 1, know = s ? this.knowOf(s.type) : 1, wx = this.forecast(d), seen = k => (s.tried || {})[k], say = (m, a) => m > 1.05 ? a[0] : m > .98 ? 'It was all right' : a[1], old = k => this.hadIt(s, k) ? 'They had it today' : '';
       if (j.k === 'flavor') { const L = Object.keys(FLAVOR), m = k => this.flavorFit(k, wx) - (old(k) ? AGAIN : 0), best = L.slice().sort((a, b) => m(b) - m(a))[0]; return L.map(k => [k, FLAVOR[k][0], seen(k + wx) ? `${say(seen(k + wx), ['People loved it', 'Few people wanted it'])} on ${WX[wx]}` : FLAVOR[k][1], know >= 1 && k === best ? 'You think this one' : old(k)]); }
       if (j.k === 'spot') { const L = Object.keys(SPOT), m = k => this.spotFit(k, d) - (old(k) ? AGAIN : 0), best = L.slice().sort((a, b) => m(b) - m(a))[0], kind = this.dayKind(d); return L.map(k => [k, SPOT[k][0], seen(k + kind) ? `${say(seen(k + kind), ['A very good place', 'Almost nobody there'])} on a day like this` : SPOT[k][1], know >= 1 && k === best ? 'You think this one' : old(k) && 'You were there today']); }
@@ -66,7 +67,7 @@
     // ---- doing it --------------------------------------------------------------------------------------
     nightBook(n) { if (!n) return; this.book('night', n); },
     doJob(i, opt) { // one job, once an evening. Returns what happened: {k, t, x, bar}
-      const J = this.jobsTonight(), S = this.S, j = J && J.L[i]; if (!j || J.did) return null; const s = j.s && this.shop(j.s), p = j.p && S.staff[j.p], A = this.jobAsk(j); if (A.length && !A.some(a => a[0] === opt)) return null; if (j.p && !p || j.s && !s) return null; let R;
+      const J = this.jobsTonight(), S = this.S, j = J && J.L[i]; if (!j || J.did) return null; const s = j.s && this.shop(j.s), p = j.p && S.staff[j.p], A = this.jobAsk(j); if (A.length && !A.some(a => a[0] === opt)) return null; if (j.p && !p || j.s && !s) return null; let R; if (this.constructor.BOSS.REST[j.k]) { R = this.bossDo(j, opt); if (!R) return null; R.k = j.k; return J.did = R; }
       const eve = x => { s.eve = { day: S.day + 1, k: j.k, o: opt, f: x.f, m: x.f - (x.old ? AGAIN : 0) }; };
       if (j.k === 'teach') { const a = p.trained; p.trained = clamp(a + .09 * p.learn, 0, .98); R = { t: `You taught ${p.name}`, x: p.trained >= .85 ? `${p.name} can work alone now.` : 'It goes a bit better already.', bar: [a, p.trained], mark: .85 }; }
       if (j.k === 'count') R = this.countNow(s);

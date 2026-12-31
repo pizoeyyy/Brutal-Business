@@ -28,6 +28,8 @@ Open `index.html` in a browser.
 - `src/books.js`: records of each shop, theft and how it shows, questions, footage, letters. Also runs in Node.
 - `src/grow.js`: expansions, better buildings, branches. Also runs in Node.
 - `src/paths.js`: the content of the trees: which business becomes which, the new businesses, and every menu. Only data.
+- `src/tiers.js`: tier 4 and tier 5 of every path, with their menus. Only data.
+- `src/boss.js`: the evenings of a large company: the big decisions, and what managers do by themselves. Also runs in Node.
 - `src/tree.js`: the rules of the menu and of becoming another business. Also runs in Node.
 - `src/treeview.js`: the pages Menu and Tree of a shop. Only returns HTML.
 - `src/nights.js`: the one job you do every evening, and how well you know your first business. Also runs in Node.
@@ -52,6 +54,7 @@ Open `index.html` in a browser.
 - `node test/books.js` checks records shop by shop, odd entries, questions, footage and letters.
 - `node test/grow.js` checks expansions, better buildings and branches.
 - `node test/nights.js` checks the evening jobs, the learning bars and what a letter says.
+- `node test/boss.js` checks the big decisions of a large company.
 - `node test/tree.js` checks the menu, and walks every path of all five trees to its end.
 - `node test/trade.js` checks learning a business, shops nobody sees, and paperwork.
 - `node test/fun.js` checks advertising, events, reasons, missing cash, calling deals off, regulars, bets, ranks and pay.

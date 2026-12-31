@@ -5,6 +5,11 @@ const team = (g, n) => { const S = g.S, s = S.shops[0]; for (let i = 0; i < n; i
 const run = (g, n, on) => { const S = g.S, to = S.day + n; for (let i = 0; i < 9e5 && (S.day < to || !S.evening); i++) { if (S.events.length) { const e = S.events.shift(); if (on) on(e); continue; } if (S.evening) { S.health = 90; S.cash = Math.max(S.cash, 1e5); S.shops.forEach(s => { s.rep = Math.max(70, s.rep); }); S.habit = { k: 'shop', id: 'stand' }; g.goOn(); } g.tick(.05); } };
 const ready = (g, s) => { s = s || g.S.shops[0]; g.S.day = Math.max(g.S.day, 40); s.opened = 1; s.eye = g.S.day; s.rep = 80; s.hist = [...Array(14)].map((_, i) => ({ day: g.S.day - 13 + i, open: true, rev: 5000, sold: 90, units: 90, short: 0, lost: 0, profit: 2500, who: [] })); return s; };
 const T = {
+  'the town is only so big: a small shop feels nothing, a giant one grows slower and slower, and the price is no way around it'() {
+    const g = new Sim(null, 5), S = g.S; g.begin('sarisari'); g.beginSmall(); g.skipGuide(); const s = S.shops[0], day = S.day + 3; assert.equal(g.lift(s, 1.25, 8000), 1); assert.equal(g.town('sarisari', 9000), 9000);
+    s.type = 'clinic'; s.price = D.TYPES.clinic.price; const at = n => { s.size = n; return g.demand(s, day, false); }, up = [0, 4, 8].map(n => at(n + 1) / at(n)); assert(up[0] >= up[1] && up[1] >= up[2] - 1e-9 && up[2] > 1.02 && up[2] < 1.1, up.join()); assert(at(10) / at(0) < 4, 'not nine times');
+    s.size = 8; const a = g.demand(s, day, false); s.price *= 1.3; assert(g.demand(s, day, false) < a * .6, 'a dear giant loses people like everybody'); assert(g.lift(s, 1.25, 2e6) < .3);
+  },
   'a new shop has to prove itself first'() { const g = game(1), s = g.S.shops[0]; assert(!g.mayGrow(s)); assert(!g.growNow('stand', 'size', false)); ready(g); assert(g.mayGrow(s), JSON.stringify(g.growNeeds(s))); s.rep = 40; assert(!g.mayGrow(s)); },
   'an expansion costs money and days, and then more people come'() {
     const g = game(2), S = g.S; team(g, 2); const s = ready(g), c = g.growPlan(s, 'size').cost, m = S.cash, v = g.vol(s); assert(g.growNow('stand', 'size', false)); assert.equal(S.cash, m - c); assert(!g.growNow('stand', 'fl', false), 'one job at a time'); let seen = 0; const n = s.work.days; assert(n >= 5); S.evening = true; run(g, n + 1, e => { if (e.type === 'grown') seen++; });

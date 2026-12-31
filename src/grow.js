@@ -8,9 +8,17 @@
   const FLOORS = ['Small place', 'Proper shop', 'Wide front', 'Two floors', 'Three floors', 'Corner house', 'Tower', 'Landmark'];
   const ONCE = ['canteen', 'solar', 'power', 'servers', 'app', 'boats', 'studio', 'builder']; // there is only room for one, but it can grow
   const ZONE = { old: [1, 1], pier: [.95, .9], up: [1.08, 1.15], coast: [1, 1.1], city: [1.2, 1.4] }; // customers and rent of a branch, by part of town
+  const TOWN = { from: 60000, flat: .22 }; // what a day may sell before the town is nearly served, on top of the first day of that business. After that, twice as many reasons to come bring only a sixth more people
   const add = {
     // ---- how big -------------------------------------------------------------------------------
     vol(s) { return Math.pow(MORE, s.size || 0); }, // customers against the first day
+    townOf(type) { const t = D.TYPES[type]; return TOWN.from + t.demand * t.price; },
+    town(type, r) { const T = this.townOf(type); return r > T ? T * Math.pow(r / T, TOWN.flat) : r; }, // sales the town really has for this place, if r would come to a place without limits
+    lift(s, x, sales) { // how much of x times more people is left, for a shop that sells this much today. 1: all of it
+      const T = this.townOf(s.type), raw = sales > T ? T * Math.pow(sales / T, 1 / TOWN.flat) : sales; return clamp((this.town(s.type, raw * x) / Math.max(1, sales) - 1) / (x - 1), 0, 1);
+    },
+    sells(s) { const H = s.hist.filter(h => h.open).slice(-14); return H.length ? H.reduce((a, h) => a + h.rev, 0) / H.length : this.worth0(s); }, // on an ordinary day, lately
+    room(s) { return Math.round(25 * this.lift(s, MORE, this.sells(s))); }, // how many percent more people the next expansion really brings. 25 is all of it
     fine(s) { return 1 + .05 * (s.fl || 0); }, // what people accept to pay in a better place
     slotsOf(s) { return D.TYPES[s.type].slots + Math.ceil((s.size || 0) / 2); }, // how many can work there
     topPrice(s) { return Math.round(D.TYPES[s.type].max * this.fine(s)); },
@@ -26,14 +34,14 @@
     // ---- may it grow ------------------------------------------------------------------------------
     growPlan(s, k) { // everything about the next step: cost, days, what it brings, what is missing
       const S = this.S, t = D.TYPES[s.type], G = GROW[k], n = s[k] || 0; if (n >= G.max) return { k, n, max: true }; const w = this.worth0(s), m = (t.price * this.fine(s) - t.cost) / (t.price * this.fine(s)), ix = S.eco.ix.build;
-      const gain = k === 'size' ? .25 * (w * m * .85 - s.rent * .85 * this.vol(s) - 340 * this.wages() * this.vol(s)) : w * (.05 * .9 + .012) - w * .006 + w * m * (1 - Math.min(1, t.wx.rain)) * .02;
+      const gain = k === 'size' ? .25 * (w * m * .85 * this.lift(s, MORE, w) - s.rent * .85 * this.vol(s) - 340 * this.wages() * this.vol(s)) : w * (.05 * .9 + .012) - w * .006 + w * m * (1 - Math.min(1, t.wx.rain)) * .02;
       const cost = nice(Math.max((D.START[s.type] ? 0 : D.scratch(s.type) * this.vol(s)) * (k === 'size' ? .2 : .08), w * (k === 'size' ? 2.8 : 3.2), gain * (k === 'size' ? 95 : 75)) * (.65 + .35 * Math.min(1, ((s.size || 0) + (s.fl || 0)) / 4)) * /* the first steps are small ones */ (this.perk('builder') ? .85 : 1) * ix), need = k === 'size' && (s.size || 0) >= 2 * (s.fl || 0) + 2 ? `A better building first. A ${FLOORS[s.fl || 0].toLowerCase()} has no room for more` : '';
       return { k, n, cost, days: G.days(n), gain: Math.max(0, gain), brings: this.brings(s, k), need, rent: k === 'size' ? Math.round(s.rent * .85 * this.vol(s) * .25) : 0, care: k === 'fl' ? Math.round(w * .006) : 0 };
     },
     brings(s, k) { // an honest guess at what the next step earns a day, from what this shop really sells
-      const t = D.TYPES[s.type], w = this.worth0(s), H = s.hist.filter(h => h.open).slice(-14), R = H.length ? H.reduce((a, h) => a + h.rev, 0) / H.length : w, m = clamp((s.price - this.unitCost(s)) / s.price, .05, .9);
+      const t = D.TYPES[s.type], w = this.worth0(s), R = this.sells(s), m = clamp((s.price - this.unitCost(s)) / s.price, .05, .9);
       const crew = Math.max(0, this.needed(Object.assign({}, s, { size: (s.size || 0) + 1 })) - Math.max(1, s.staff.length)); // people you would have to hire
-      return Math.round((k === 'size' ? .25 * R * m - s.rent * .85 * this.vol(s) * .25 - (crew > 0 ? 450 * this.wages() : 0) : R * .045 + R * m * (1 - Math.min(1, t.wx.rain || 1)) * .03 - w * .006) / 10) * 10;
+      return Math.round((k === 'size' ? .25 * R * m * this.lift(s, MORE, R) - s.rent * .85 * this.vol(s) * .25 - (crew > 0 ? 450 * this.wages() : 0) : R * .045 + R * m * (1 - Math.min(1, t.wx.rain || 1)) * .03 - w * .006) / 10) * 10;
     },
     growNeeds(s) { // [what, done, how far]
       const S = this.S, H = s.hist.filter(h => h.day > S.day - 15), P = Math.round(H.reduce((a, h) => a + h.profit, 0)), age = S.day - Math.max(s.opened, s.grown || 0), want = nice(this.worth0(s) * 14 * .08), wait = s.grown > s.opened ? 14 : 21;
@@ -71,6 +79,7 @@
     },
     // ---- called by the simulation -----------------------------------------------------------------------
     growMorning() {
+      if (!this.S.toldTown && !this.S.events.length) { const s = this.S.shops.find(s => this.room(s) < 15); if (s) { this.S.toldTown = this.S.day; this.S.events.push({ type: 'note', t: `The town knows your ${this.called(s)}`, x: `Nearly everybody who wants it comes already. From here on, every expansion of this place brings less than the one before. To grow faster: take the next step of its tree, or open somewhere else.` }); } }
       const S = this.S; for (const k in S.sites || {}) { const x = S.sites[k]; if (x.days > 0 && !--x.days) S.events.push({ type: 'branch', id: k }); }
       if (!S.toldGrow && !this.learning() && S.events.length < 2) { const s = S.shops.find(s => this.mayGrow(s) && S.cash > Math.min(this.growPlan(s, 'size').cost, this.growPlan(s, 'fl').cost) * .5); if (s) { S.toldGrow = S.day; S.events.push({ type: 'grow', id: s.id }); } }
     },

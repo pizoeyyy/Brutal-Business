@@ -34,7 +34,7 @@
       if (k === 'tired') this.staffOf(s).forEach(p => this.warm(p, -.015)); return 0;
     },
     // ---- maintenance: everything wears down with use ---------------------------
-    worth0(s) { return D.TYPES[s.type].demand * D.TYPES[s.type].price * this.vol(s) * this.fine(s); }, // an ordinary day's sales
+    worth0(s) { return this.town(s.type, D.TYPES[s.type].demand * D.TYPES[s.type].price * this.vol(s) * this.fine(s)); }, // an ordinary day's sales
     cond(s) { return s.cond === undefined ? 100 : s.cond; },
     careCost(s) { return Math.round(this.worth0(s) * .02 * (this.how(s).wear || 1) / 5) * 5; },
     fixCost(s) { return Math.round(this.worth0(s) * (100 - this.cond(s)) / 100 * .9 / 50) * 50; },
