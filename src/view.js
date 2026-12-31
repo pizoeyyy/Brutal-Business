@@ -443,6 +443,12 @@
       this.lot1(g, id, L, S, T, lit); if (!S.land[id]) return; const f = L.face === 'y' ? P(L.x + .15, L.y + L.d - .1) : P(L.x + L.w - .1, L.y + .15); // your flag on land you own
       this.put(this.sprite('flag', [-10, -62, 34, 8], c => { ell(c, 2, 0, 7, 3, 'rgba(27,58,92,.25)'); line(c, [[0, 0], [0, -54]], '#fff', 3.4); poly(c, [[1, -54], [28, -46], [1, -36]], '#ffd23f'); poly(c, [[1, -45], [14, -45.5], [1, -36]], '#e0a51f'); }), f[0], f[1]);
     }
+    portrait(s, q) { // a small picture of one shop as q describes it. For before and after
+      const L = { ...D.LOTS[s.id], x: 0, y: 0 }, key = JSON.stringify([q.type, q.level, Object.keys(q.gear), q.fl || 0, q.size || 0, Object.keys(q.missing || {}), Object.keys(q.menu || {}), s.id]); this.faces = this.faces || new Map(); if (this.faces.has(key)) return this.faces.get(key); if (this.faces.size > 60) this.faces.clear();
+      const tl = (D.TYPES[q.type].tall || 0) + upOf(q), b = this.bounds(L.w, L.d, 60 + tl), W0 = b[2] - b[0], H0 = b[3] - b[1], z = 300 / Math.max(W0, H0), c = document.createElement('canvas'), keep = [this.g, this.cam, this.dpr, this.off]; c.width = Math.ceil(W0 * z); c.height = Math.ceil(H0 * z); const g = c.getContext('2d'); g.scale(z, z); g.translate(-b[0], -b[1]);
+      const me = { ...q, use: {}, missing: q.missing || {} }; for (const k of ['work', 'party', 'name']) delete me[k]; this.g = g; this.cam = { ...this.cam, z: .4 }; this.dpr = 3;
+      try { this.lot1(g, s.id, L, { shops: [me], deals: {}, staff: {}, day: this.sim.S.day, phase: 'off' }, { shops: {} }, false); } finally { [this.g, this.cam, this.dpr, this.off] = keep; } const u = c.toDataURL(); this.faces.set(key, u); return u;
+    }
     lot1(g, id, L, S, T, lit) {
       const p = P(L.x, L.y), s = S.shops.find(q => q.id === id), d = S.deals[id];
       if (!s) {

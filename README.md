@@ -42,6 +42,8 @@ Open `index.html` in a browser.
 - `src/supplyview.js`: the card and the rows for both. Only returns HTML.
 - `src/report.js`: what your people tell you in the evening, and the days for the charts. Also runs in Node.
 - `src/reportview.js`: the charts and the voices. Only returns HTML.
+- `src/ups.js`: before and after an upgrade: the guess, the measure, what else changed. Also runs in Node.
+- `src/upview.js`: the pictures and tables for it. Only returns HTML.
 - `src/treeview.js`: the pages Menu and Tree of a shop. Only returns HTML.
 - `src/nights.js`: the one job you do every evening, and how well you know your first business. Also runs in Node.
 - `src/trade.js`: why many businesses are harder than one: learning, shops nobody sees, paperwork. Also runs in Node.
@@ -56,6 +58,7 @@ Open `index.html` in a browser.
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
+- `node test/ups.js` checks before and after an upgrade, also against the same game without it.
 - `node test/supply.js` checks who you buy from, the rest of the menu, the charts and what your staff say.
 - `node test/company.js` checks the rules in `src/company.js`: land, upkeep, suppliers, corruption, trials, tax, living costs.
 - `node test/owner.js` checks the rules in `src/owner.js`.

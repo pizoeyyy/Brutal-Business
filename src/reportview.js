@@ -3,12 +3,13 @@
   root.ReportPages = h => {
     const { sim, num, sgn, pface, esc, tname, dn, dt, PIC, sicon } = h, D = root.DATA, N = 14;
     const nice = v => { const e = 10 ** Math.floor(Math.log10(Math.max(1, v))); return [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].map(k => k * e).find(k => k >= v); }; // a round number for the top line
-    const axis = (R, at) => `<div class="cx" aria-hidden="true">${R.map(r => `<span class="${r.day === at ? 'on' : ''}">${dt(r.day).split(' ')[0]}</span>`).join('')}</div>`;
+    const axis = (R, at, mark) => `<div class="cx" aria-hidden="true">${R.map(r => `<span class="${r.day === at ? 'on' : ''}">${dt(r.day).split(' ')[0]}${mark && mark(r) ? '<i></i>' : ''}</span>`).join('')}</div>`;
     const col = (r, at, lab, body) => `<button type="button" data-cday="${r.day}" aria-pressed="${r.day === at}" aria-label="${lab}">${body}</button>`;
+    const newOn = day => sim().allUps().filter(x => x.u.done === day), news = day => { const L = newOn(day); return L.length ? ` <b>New that day: ${esc(L.slice(0, 2).map(x => x.u.n).join(', '))}.</b>` : ''; };
     function kept(R, at) { // up is what you kept, down is what you lost
       const up = nice(Math.max(1, ...R.map(r => r.kept))), dn0 = Math.max(0, ...R.map(r => -r.kept)), down = dn0 ? nice(dn0) : 0, all = up + down, z = down / all * 100, r = R.find(x => x.day === at);
-      return `<h3>What you kept each day</h3><p class="read"><b>${dn(r.day)}, ${dt(r.day)}: <span class="${r.kept < 0 ? 'badt' : 'goodt'}">${sgn(r.kept)}</span></b> from sales of ₱${num(r.sales)}, after every cost and your own food</p>
-        <div class="cc" role="group" aria-label="What you kept, day by day"><i class="g" style="bottom:100%"><s>₱${num(up)}</s></i><i class="g z" style="bottom:${z}%"></i>${down ? `<i class="g" style="bottom:0">${z > 18 ? `<s>−₱${num(down)}</s>` : ''}</i>` : ''}${R.map(x => col(x, at, `${dn(x.day)} ${dt(x.day)}: ${sgn(x.kept)}`, x.kept < 0 ? `<i class="b neg" style="top:${100 - z}%;height:${Math.max(1, -x.kept / all * 100)}%"></i>` : `<i class="b" style="bottom:${z}%;height:${Math.max(1, x.kept / all * 100)}%"></i>`)).join('')}</div>${axis(R, at)}`;
+      return `<h3>What you kept each day</h3><p class="read"><b>${dn(r.day)}, ${dt(r.day)}: <span class="${r.kept < 0 ? 'badt' : 'goodt'}">${sgn(r.kept)}</span></b> from sales of ₱${num(r.sales)}, after every cost and your own food.${news(r.day)}</p>
+        <div class="cc" role="group" aria-label="What you kept, day by day"><i class="g" style="bottom:100%"><s>₱${num(up)}</s></i><i class="g z" style="bottom:${z}%"></i>${down ? `<i class="g" style="bottom:0">${z > 18 ? `<s>−₱${num(down)}</s>` : ''}</i>` : ''}${R.map(x => col(x, at, `${dn(x.day)} ${dt(x.day)}: ${sgn(x.kept)}`, x.kept < 0 ? `<i class="b neg" style="top:${100 - z}%;height:${Math.max(1, -x.kept / all * 100)}%"></i>` : `<i class="b" style="bottom:${z}%;height:${Math.max(1, x.kept / all * 100)}%"></i>`)).join('')}</div>${axis(R, at, x => newOn(x.day).length)}${R.some(x => newOn(x.day).length) ? '<p class="key"><i class="k3"></i>Something new in a business that day</p>' : ''}`;
     }
     function made(s, R, at) { // too many or too few, on one look
       const t = D.TYPES[s.type], w = t.stock ? 'Made' : 'Served', top = nice(Math.max(1, ...R.map(r => Math.max(r.made, r.want)))), r = R.find(x => x.day === at), d = r.want - r.made;
@@ -21,7 +22,7 @@
     }
     function charts(e) { // e: day, shop
       const g = sim(), S = g.S, R = g.lastDays(N); if (R.length < 2) return '<p class="dim">Charts start after two days.</p>'; const s = g.shop(e.shop) || S.shops[0], at = R.some(r => r.day === e.day) ? e.day : R[R.length - 1].day, Q = g.shopDays(s, N), t = D.TYPES[s.type];
-      return `<div class="charts"><section>${kept(R, at)}</section>${S.shops.length > 1 ? `<section>${each(s.id)}</section>` : ''}<section>${S.shops.length > 1 ? `<p class="dim">${esc(tname(s.id))}</p>` : ''}${made(s, Q, at)}</section></div>
+      return `<div class="charts"><section>${kept(R, at)}</section>${S.shops.length > 1 ? `<section>${each(s.id)}</section>` : ''}<section>${S.shops.length > 1 ? `<p class="dim">${esc(tname(s.id))}</p>` : ''}${made(s, Q, at)}</section>${h.ups(3)}</div>
         <details class="more" data-keep="nums"><summary>The same as numbers</summary><table class="nt"><thead><tr><th>Day</th><th>Kept</th><th>${t.stock ? 'Made' : 'Served'}</th><th>Wanted</th></tr></thead><tbody>${R.map((r, i) => `<tr><td>${dn(r.day)} ${dt(r.day)}</td><td>${sgn(r.kept)}</td><td>${Q[i].open ? num(Q[i].made) : '–'}</td><td>${Q[i].open ? num(Q[i].want) : '–'}</td></tr>`).reverse().join('')}</tbody></table></details>`;
     }
     function voices(all) { // what your people say, and one tap to do something about it

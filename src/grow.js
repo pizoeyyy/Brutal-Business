@@ -53,7 +53,7 @@
     workCost(s, k) { return k.startsWith('path:') ? this.pathPlan(s, k.slice(5)).cost : GROW[k] ? this.growPlan(s, k).cost : D.gearCost(s.type, k); },
     growNow(id, k, open, from) {
       const S = this.S, s = this.shop(id), x = s && GROW[k] && this.growPlan(s, k); if (!x || x.max || x.need || !this.mayGrow(s) || S.cash < x.cost || S.shield) return false; if (from && !this.mayWork(id, k, from)) return false;
-      this.book('build', -x.cost); s.put = (s.put || 0) + x.cost; s.work = { kind: k, days: this.growDays(s, k, open), shut: !open, from: from || S.day + 1 }; return true;
+      this.upOrder(s, k, x.cost); this.book('build', -x.cost); s.put = (s.put || 0) + x.cost; s.work = { kind: k, days: this.growDays(s, k, open), shut: !open, from: from || S.day + 1 }; return true;
     },
     grown(s, k) { // the builders are done
       const S = this.S; s[k] = (s[k] || 0) + 1; s.grown = S.day; s.batch = Math.round(s.batch * (k === 'size' ? MORE : 1)); if (k === 'fl' && s.know && s.know.survey) s.know.survey.best = Math.round(s.know.survey.best * this.fine(s) / (this.fine(s) - .05)); s.rep = clamp(s.rep + 3, 3, 100);

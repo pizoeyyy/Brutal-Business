@@ -378,3 +378,13 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 230 | The rest of the menu, next to the amount | Where I’ll be, How many | The soup: sold, left over, price, profit, and if tomorrow’s weather helps it. It also stands at your cart |
 | 231 | Charts | Reports, Charts | What you kept on each of 14 days, each business, made against wanted. Tap a day. The same as numbers below |
 | 232 | Your staff tell you about the day | Reports, Staff | What they saw, with a button to do something about it. They do not say everything |
+
+## Added in version 23
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 233 | Now and after, before you pay | Equipment, More space, Building, Tree | Two pictures of your shop, what it sells and keeps now, and about what it would then. The guess comes from your own last days, and says so when it would bring little |
+| 234 | One week with it | A card, seven open days later. Large companies find it in the charts | Seven days before next to seven days after |
+| 235 | An honest answer | The same card, Business, Before and after | Weather, season and events are taken out. It says what else was different, and when nobody can know yet |
+| 236 | Every upgrade of a shop | Business, Grow, Before and after | The last six, with the days, the cost and the guess |
+| 237 | A mark in the chart | Reports, Charts | A small triangle on the day something new started, and the latest three upgrades below |

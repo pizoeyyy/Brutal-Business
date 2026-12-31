@@ -81,7 +81,7 @@
     mayMove(s, to) { const x = this.pathPlan(s, to); return !!x && !x.far && x.ok && !s.work && !(s.party && this.S.day < s.party.day) && !this.S.shield; },
     startPath(id, to, from) { // the builders come, and it stays closed until they are done
       const S = this.S, s = this.shop(id); if (!s || !this.mayMove(s, to)) return false; const x = this.pathPlan(s, to); if (S.cash < x.cost || from && !this.mayWork(id, 'path:' + to, from)) return false;
-      this.book('build', -x.cost); s.put = (s.put || 0) + x.cost; s.work = { kind: 'path:' + to, days: x.days, shut: true, from: from || S.day + 1 }; return true;
+      this.upOrder(s, 'path:' + to, x.cost); this.book('build', -x.cost); s.put = (s.put || 0) + x.cost; s.work = { kind: 'path:' + to, days: x.days, shut: true, from: from || S.day + 1 }; return true;
     },
     become(s, to, quiet) { // another business behind the same door. Its place, name, people, size and records stay
       const S = this.S, was = s.type, root1 = this.rootOf(s) || was, side = this.otherWays(s).includes(to), t = D.TYPES[to], n = this.constructor.shop(s.id, s.opened, {}, to), C = this.crafts(), rent = Math.max(s.rent, Math.round(t.rent * (s.br ? this.constructor.ZONE[this.dist(s.id)][1] : 1) / 10) * 10);
