@@ -417,3 +417,5 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 259 | Map button | Left of the goal line, under your money | Opens the five parts of town, with how many businesses you have in each. A tap beside it closes it |
 | 260 | Store tab | Your business, between People and Grow | Every piece of equipment with its health in percent, worst first, and the days it still has. Below it the place itself, repairs and maintenance |
 | 261 | People report worn equipment | Day review | At 45% (getting old), 30% (worn) and 0% (broken), by the person who worked there. Again after a week if nothing was done. If you were alone, you notice it yourself |
+| 262 | The Barangay Times | Every evening, before Day review | A front page spins in: headline, date, today's money, your stars, weather tomorrow, each business, what must not be forgotten, a letter and your next goal. Sundays also compare the week with Boy Bigtime |
+| 263 | How often the paper comes | More, Settings | Every evening, only on Sundays, or never. The browser remembers it for every game |
