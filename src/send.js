@@ -6,7 +6,7 @@
   const add = {
     outOf(role) { const p = this.S.office[role]; return p && p.out || null; },
     tasks() { // what somebody could do for you now: { id, kind, days, t, s, own: it would cost you a day of your own }
-      const S = this.S, T = [], on = id => Object.values(S.office).some(p => p.out && p.out.id === id), put = (id, kind, days, t, s, own) => on(id) || T.push({ id, kind, days, t, s, own: !!own }), had = k => S.day - ((S.sent || {})[k] || -99) < REST || (S.found || []).some(f => f.kind === k);
+      const S = this.S, T = [], on = id => !!this.sentFor(id), put = (id, kind, days, t, s, own) => on(id) || T.push({ id, kind, days, t, s, own: !!own }), had = k => S.day - ((S.sent || {})[k] || -99) < REST || (S.found || []).some(f => f.kind === k);
       for (const id in S.deals) { const d = S.deals[id]; if (d.state !== 'signed' && d.state !== 'running') continue; for (const st in D.STEPS) if (!d.steps[st] && !this.planned('step', id, 0, st)) put(`step:${id}:${st}`, 'step', DAYS[st], D.STEPS[st].label, `For the ${low(D.TYPES[id].name)}`, true); }
       for (const e of S.errands) if (/^(rivals|tie-find)-/.test(e.id) && !this.planned('errand', e.id)) put('own:' + e.id, e.id[0] === 'r' ? 'ask' : 'sup', e.id[0] === 'r' ? DAYS.ask : DAYS.sup, e.label, 'It was on your own list', true);
       const need = S.shops.filter(s => s.staff.length < this.slotsOf(s)).sort((a, b) => this.needed(b) - b.staff.length - this.needed(a) + a.staff.length)[0]; if (need && !had('hire')) put('hire:' + need.id, 'hire', DAYS.hire, 'Find somebody good', `For the ${this.called(need)}${this.needed(need) > need.staff.length ? '. It needs one more' : ''}`);
@@ -17,14 +17,28 @@
     runners(task) { // who could go: { role, p, days, good, lose: what their desk brings in a day }
       return Object.keys(this.S.office).filter(r => !this.outOf(r)).map(role => { const p = this.S.office[role], good = role === 'liaison' || GOOD[task.kind].includes(role); return { role, p, good, days: task.days + (good ? 0 : 1), lose: Math.round(this.worth(role) * (role === 'trainer' ? 1 : this.power(role)) / 10) * 10 }; }).sort((a, b) => (b.role === 'liaison') - (a.role === 'liaison') || b.good - a.good || a.lose - b.lose);
     },
-    sendOff(id, role) { const x = this.tasks().find(t => t.id === id), r = x && this.runners(x).find(q => q.role === role), S = this.S; if (!r) return false; r.p.out = { id, kind: x.kind, t: x.t, s: x.s, back: S.day + r.days + 1, good: r.good }; (S.sent = S.sent || {})[x.kind] = S.day; return r.p.out.back; },
+    sentFor(id) { // who is on that errand: { role, p, day: when it is done }. One person can have a list, and does one after the other
+      const O = this.S.office; for (const role in O) { const p = O[role], o = p.out; if (!o) continue; if (o.id === id) return { role, p, day: o.back }; let day = o.back; for (const x of o.then || []) { day += x.days; if (x.id === id) return { role, p, day }; } } return null;
+    },
+    outTill(p) { return p.out ? (p.out.then || []).reduce((a, x) => a + x.days, p.out.back) : 0; }, // the day they are at their desk again
+    papers(id) { return this.tasks().filter(t => t.id.startsWith(`step:${id}:`)); }, // what is still open before that business can start
+    paperRuns(id) { // who could do all of it, one after the other: { role, p, good, lose, n, back }
+      const L = this.papers(id); return L.length ? this.runners(L[0]).map(r => ({ ...r, n: L.length, back: this.S.day + 1 + L.reduce((a, t) => a + t.days + (r.good ? 0 : 1), 0) })) : [];
+    },
+    sendOff(id, role) { // id: one errand, or a list
+      const S = this.S, T = this.tasks(), X = [].concat(id).map(i => T.find(t => t.id === i)), x = X[0], r = X.length && X.every(Boolean) && this.runners(x).find(q => q.role === role); if (!r) return false; const more = r.good ? 0 : 1;
+      r.p.out = { id: x.id, kind: x.kind, t: x.t, s: x.s, back: S.day + r.days + 1, good: r.good }; if (X.length > 1) r.p.out.then = X.slice(1).map(t => ({ id: t.id, t: t.t, days: t.days + more })); for (const t of X) (S.sent = S.sent || {})[t.kind] = S.day; return this.outTill(r.p);
+    },
     sendMorning() {
       const S = this.S; this.liaisonCands(); S.found = (S.found || []).filter(f => f.until > S.day && (f.kind !== 'hire' || this.shop(f.shop) && f.L.some(i => S.pool.some(p => p.id === i))));
       for (const role in S.office) { const p = S.office[role], o = p.out; if (o && S.day >= o.back) { delete p.out; this.cameBack(role, p, o); } }
     },
     cameBack(role, p, o) {
-      const S = this.S, [k, a, b] = o.id.split(':'), done = (t, x) => { this.offNote(role, t); S.events.push({ type: 'note', t: `${p.name} is back`, x: x || t }); }, open = f => { const n = S.foundN = (S.foundN || 0) + 1; S.found.push({ n, by: p.name, role, until: S.day + KEEP, ...f }); S.events.push({ type: 'found1', n }); };
-      if (k === 'step') { const d = S.deals[a], s = this.shop(a); if (!d || !d.steps || d.steps[b]) return done('That was done already.'); d.steps[b] = true; if (s) delete s.missing[b]; return done(`${{ lot: 'Checked the lot', supply: 'Found a supplier', permit: 'Got the permit' }[b]} for the ${low(D.TYPES[a].name)}.`, `${{ lot: 'The lot is on the busy corner.', supply: 'There is a supplier now, at a fair price.', permit: 'City hall stamped the permit.' }[b]} One thing less for you to do for the ${low(D.TYPES[a].name)}.`); }
+      const S = this.S; let [k, a, b] = o.id.split(':'); const done = (t, x) => { this.offNote(role, t); S.events.push({ type: 'note', t: `${p.name} is back`, x: x || t }); }, open = f => { const n = S.foundN = (S.foundN || 0) + 1; S.found.push({ n, by: p.name, role, until: S.day + KEEP, ...f }); S.events.push({ type: 'found1', n }); };
+      if (k === 'step') { const d = S.deals[a], s = this.shop(a), live = !!d && !!d.steps && (d.state === 'signed' || d.state === 'running'), did = o.did || []; if (live && !d.steps[b]) { d.steps[b] = true; if (s) delete s.missing[b]; did.push(b); }
+        const N = live ? (o.then || []).filter(t => { const [, i, st] = t.id.split(':'); return i === a && !d.steps[st] && !this.planned('step', a, 0, st); }) : []; // you did one yourself: they skip it
+        if (N.length) { p.out = { ...o, id: N[0].id, t: N[0].t, back: S.day + N[0].days, then: N.slice(1), did }; if (did.includes(b)) this.say(`${p.name}: ${low(D.STEPS[b].label)}, done. Next: ${low(N[0].t)}.`, 'good'); return; }
+        if (!did.length) return done(live ? 'That was done already.' : 'Nobody needs it any more.'); if (did.length > 1) return done(`Did ${did.length} things for the ${low(D.TYPES[a].name)}.`, `${did.map(q => ({ lot: 'The lot is checked', supply: 'There is a supplier', permit: 'The permit is here' })[q]).join('. ')}. You do not have to go anywhere for the ${low(D.TYPES[a].name)}.`); b = did[0]; return done(`${{ lot: 'Checked the lot', supply: 'Found a supplier', permit: 'Got the permit' }[b]} for the ${low(D.TYPES[a].name)}.`, `${{ lot: 'The lot is on the busy corner.', supply: 'There is a supplier now, at a fair price.', permit: 'City hall stamped the permit.' }[b]} One thing less for you to do for the ${low(D.TYPES[a].name)}.`); }
       if (k === 'own' || k === 'sup') { // the same as if you went, told by them
         const e = k === 'own' && S.errands.find(q => q.id === o.id.slice(4)); if (k === 'own' && !e) return done('Somebody did that already.'); let t = ''; const n = S.events.length; this.say = x => { t = t || x; };
         try { if (e) { S.errands = S.errands.filter(q => q !== e); this.apply(e.ok); } else this.visited('find-' + a); } finally { delete this.say; }

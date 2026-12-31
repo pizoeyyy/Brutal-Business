@@ -97,7 +97,7 @@
         const d = S.deals[id], def = D.DEALS[id];
         if (d.state === 'open' && !d.ready && day >= d.next && day <= d.until && !this.planned('meet', id, day)) out.push({ k: 'meet', id, label: 'Meet ' + this.who(id), short: this.who(id).split(' ').pop(), place: this.meetAt(id) });
         if (d.state === 'signed' || d.state === 'running') for (const st in D.STEPS)
-          if (!d.steps[st] && !this.planned('step', id, day, st)) out.push({ k: 'step', id, st, label: D.STEPS[st].label + ' for the ' + D.TYPES[id].name.toLowerCase(), short: { lot: 'Lot', supply: 'Supplier', permit: 'Permit' }[st], place: D.STEPS[st].place, lot: D.STEPS[st].place ? null : id });
+          if (!d.steps[st] && !this.planned('step', id, day, st) && !this.sentFor(`step:${id}:${st}`)) out.push({ k: 'step', id, st, label: D.STEPS[st].label + ' for the ' + D.TYPES[id].name.toLowerCase(), short: { lot: 'Lot', supply: 'Supplier', permit: 'Permit' }[st], place: D.STEPS[st].place, lot: D.STEPS[st].place ? null : id });
       }
       for (const e of S.errands) if (day >= e.from && day <= e.until && !this.planned('errand', e.id, day)) out.push({ k: 'errand', id: e.id, label: e.label, short: e.short, place: e.place || null, lot: e.lot || null });
       if (this.recs() >= 2 && S.day > 30 && !S.loans.some(l => l.kind === 'bank') && !S.bankOk && !S.shield && !S.slump && !this.planned('bank', 0, day)) out.push({ k: 'bank', label: 'Apply for a bank loan', short: 'Bank', place: 'bank' });

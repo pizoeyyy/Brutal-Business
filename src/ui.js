@@ -834,8 +834,9 @@
       ${shows('book') ? `<div class="list">${FP.row(`data-bookof="${s.id}"`, 'Record book', low(D.RECORDS[s.rec || 0] ? D.RECORDS[s.rec || 0].name : 'nothing written down'), 'dim')}</div>` : ''}<div class="sec"><h3>What customers say</h3>${s.reviews.slice(0, 4).map(r => `<div class="rev">${stars(r.stars)} <span class="dim">${dt(r.day)}</span><br>${esc(r.text)}</div>`).join('') || '<p class="dim">No reviews yet.</p>'}</div>`;
   }
   // ---- a lot where you build
+  let sgoes = ''; // who you would send for the papers
   function siteP() {
-    const id = siteId, d = sim.S.deals[id], x = FP.site(id, { sure }); return `${x.top}${segs('site:' + id, [['steps', 'To do', () => x.steps], d.nat && ['trust', 'Trust', () => vetP(id, true) + offP(id), sim.clues(id).bad], ['deal', 'The deal', () => `<p><b>What you agreed:</b> ${d.out ? 'No partner, no part of the profit to give away.' : sim.termsText(id, d.terms.better)}</p>${D.TYPES[id].perk ? `<p class="goodt">${D.TYPES[id].perk}</p>` : ''}${FP.verdict(id)}`], ['biz', 'Business', () => `${aboutP(id)}<button type="button" class="btn soft" data-goto="${id}">Show it on the map</button>${d.nat ? '' : offP(id)}`], ['tree', 'Tree', () => peekP(id)]])}`;
+    const id = siteId, d = sim.S.deals[id], x = FP.site(id, { sure, go: sgoes }); return `${x.top}${segs('site:' + id, [['steps', 'To do', () => x.steps], d.nat && ['trust', 'Trust', () => vetP(id, true) + offP(id), sim.clues(id).bad], ['deal', 'The deal', () => `<p><b>What you agreed:</b> ${d.out ? 'No partner, no part of the profit to give away.' : sim.termsText(id, d.terms.better)}</p>${D.TYPES[id].perk ? `<p class="goodt">${D.TYPES[id].perk}</p>` : ''}${FP.verdict(id)}`], ['biz', 'Business', () => `${aboutP(id)}<button type="button" class="btn soft" data-goto="${id}">Show it on the map</button>${d.nat ? '' : offP(id)}`], ['tree', 'Tree', () => peekP(id)]])}`;
   }
   const roomy = () => sim.S.shops.filter(s => s.staff.length < sim.slotsOf(s));
   const readyP = p => p.manager ? '' : p.trained > .85 ? 'Can be left alone.' : `${p.alone + p.beside < 4 ? 'New. ' : ''}Not ready to be alone: about ${Math.ceil((.86 - p.trained) / (p.learn * .15))} more days beside you.`;
@@ -1335,6 +1336,8 @@
     if (b.id === 'goal' && sim.learning() && !S.evening) return toast('You decide that after closing. Now watch how it goes.'); if (b.id === 'goal') { return goAim(S.evening && open !== 'evening' && S.cash >= 0 ? 'evening' : next1()[1]); }
     if (d.sg) { peekAt = ''; const [k, x] = d.sg.split('|'); sg[k] = x; sure = ''; if (S.events.length) redraw(S.events[0]); else panel(open, true); const b2 = document.querySelector(`[data-sg="${d.sg}"]`); if (b2) b2.focus({ preventScroll: true }); return; }
     if (d.walk) return walkTo(+d.walk);
+    if (d.sgoes) { sgoes = d.sgoes; return panel(open, true); }
+    if (d.sendall) { const [x, r] = d.sendall.split('|'), one = x.includes(':'), t = sim.sendOff(one ? 'step:' + x : sim.papers(x).map(q => q.id), r); if (t) { Sound.ding(); toast(`${S.office[r].name} goes now, and is back on ${dn(t)}, ${dt(t)}.`, 'good'); save2(); board(); } return refresh(); }
     if (d.send) { const i = d.send.lastIndexOf('|'), r = d.send.slice(i + 1), t = sim.sendOff(d.send.slice(0, i), r); if (t) { Sound.ding(); toast(`${S.office[r].name} goes now, and is back on ${dn(t)}.`, 'good'); } return goHub('firm', 'office'); }
     if (d.found) { const [n, id] = d.found.split('|'), f = S.found.find(x => x.n === +n), p = S.pool.find(x => x.id === +id); if (sim.foundTake(+n, id)) { Sound.ding(); toast(f.kind === 'land' ? 'The land is yours.' : `${p.name} starts tomorrow.`, 'good'); } return goHub('firm', 'office'); }
     if (d.foundno) { sim.foundDrop(+d.foundno); return goHub('firm', 'office'); }
