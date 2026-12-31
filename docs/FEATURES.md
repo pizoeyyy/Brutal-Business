@@ -399,3 +399,12 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 246 | A warning in time | A card, and a line on the report | A week before tax, three days before the rest. The first time as an explanation, later only when money is missing |
 | 247 | The tax, line by line | Money, Due dates, Tax, and on tax day | 3% of sales, 20% of profit above ₱200,000, a quarter more without records |
 | 248 | Recorded sounds | Everywhere. More, Settings turns them off | Coins, notes, hammer, stamp, phone, street, rain, evening. Made with ElevenLabs |
+
+## Added in version 24
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 249 | Day review | The first page of every evening | What each business kept, where you were and will be, what is due, and tonight's job. Nothing to scroll with a few shops. The first lessons keep their one short page |
+| 250 | Reports with only the report | Second page | Business, charts and staff. The cards above it moved to the day review |
+| 251 | Tonight is no tab any more | Its card on the day review, and the pop-up | Open it early from the card and you come back to the review. Otherwise it asks before Where I'll be |
+| 252 | One number for salaries | Top left, and due dates | Both show the whole sum on payday |
