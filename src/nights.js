@@ -100,7 +100,7 @@
       const e = s.eve; if (!e || e.day !== S.day) return; const good = e.m > 1.05, so = e.m > .98; let x = '';
       if (!r.open) x = `The ${this.called(s)} was closed, so your job last night was for nothing.`; else if (e.k === 'flavor') { const wx = this.weather(S.day); (s.tried = s.tried || {})[e.o + wx] = e.f; x = `${FLAVOR[e.o][0]} on ${WX[wx] || 'such a day'}: ${good ? 'people loved it' : so ? 'it was all right' : 'few people wanted it'}.`; }
       else if (e.k === 'spot') { (s.tried = s.tried || {})[e.o + this.dayKind(S.day)] = e.f; x = `${SPOT[e.o][0]}: ${good ? 'a very good place today' : so ? 'it was all right' : 'almost nobody was there'}.`; }
-      else if (e.k === 'book') { const lost = h.lost || 0, n = Math.round((h.want || 0) * (1 - 1 / e.m)); x = `About ${n} came because you called.${lost > 3 ? ` But ${lost} others left, because the line was too long.` : ''}`; }
+      else if (e.k === 'book') { const lost = (h.why || {}).long || 0, n = Math.round((h.want || 0) * (1 - 1 / e.m)); x = `About ${n} came because you called.${lost > 3 ? ` But ${lost} others left, because the line was too long.` : ''}`; }
       if (x) (S.jobNews = S.jobNews && S.jobNews.day === S.day ? S.jobNews : { day: S.day, L: [] }).L.push({ x, g: r.open && e.k === 'book' ? (h.lost || 0) < 4 : r.open && so });
     },
     creditNight() { // neighbors pay, or they do not

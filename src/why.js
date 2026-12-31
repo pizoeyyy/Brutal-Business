@@ -19,6 +19,13 @@
       const S = this.S, wx = this.weather(S.day), t = D.TYPES[s.type], w = this.word(S.day), H = s.hist.filter(x => x.open && x !== h).slice(-8); if (wx === 'rain' && (t.wx.rain || 1) < .85) return 'because of the rain'; if (wx === 'sun' && (t.wx.sun || 1) < .85) return 'because of the heat';
       if (w && w[1] < 1 && this.wordOf(s, S.day) < 1) return `because of this: ${low(w[0]).replace(/\.$/, '')}`; if (H.length && h.price > avg(H, x => x.price) * 1.06) return 'and your price is higher than before'; if (H.length && h.rep < avg(H, x => x.rep) - 4) return 'because word of the bad days gets around'; if (S.slump) return 'because times are hard'; return '';
     },
+    mainLoss(s, h) { // the one diagnosis: of selling out, a slow line and leftovers, the one that cost the most money. Every page asks here, so they never disagree
+      const t = D.TYPES[s.type], y = h.why || {}, keep = Math.max(0, (h.price || s.price) - this.unitCost(s)), long = y.long || 0, L = [['long', long > 3 ? long * keep : 0]];
+      if (t.stock) L.push(['soldout', (y.soldout || 0) * keep], ['left', Math.round((h.left || 0) * (1 - .66 * this.works1(s, 'keep'))) * this.unitCost(s)]); L.sort((a, b) => b[1] - a[1]); return L[0][1] > 0 ? L[0][0] : '';
+    },
+    lineFix(s) { // what helps against a slow line: hands, or gear when a salary costs more than the line does
+      if (s.staff.length >= this.slotsOf(s)) return 'gear'; return s.staff.length && this.handWorth(s).gain < 450 ? 'gear' : 'hands';
+    },
     shopWhy(s) { // what cost this shop money today, biggest first. amt: about how much
       const S = this.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1], out = [], at = S.shops.length > 1 ? ` at the ${this.called(s)}` : ''; if (!h || h.day !== S.day) return out;
       const H = s.hist.filter(x => x.open && x !== h).slice(-8), put = (k, amt, text, go) => { if (amt > 0) out.push({ k, id: s.id, amt: Math.round(amt), text, go }); };
@@ -27,7 +34,7 @@
       if (t.stock && gone > 2) put('soldout', gone * keep, `You ran out${at}. ${people(gone)} went home without one.`, ['Make more', `amount:${s.id}`]);
       if (t.stock && wasted > 2) put('left', wasted * this.unitCost(s), `${s1(h.left, t.item)} left over${at}${this.works1(s, 'keep') === 1 ? ', and a third of them is lost' : ' and thrown away'}.`, ['Make fewer', `amount:${s.id}`]);
       if (h.late) { const k = t.style, own = this.supOf(s).late > 0; put('late', h.want * .66 * keep, `${own ? `${D.SUPPLIERS[k][this.sup(k).at]} came late` : 'The delivery came late'}${at}. Half the morning was lost.`, own ? ['Change the supplier', `seller:${k}`] : null); }
-      if ((y.long || 0) > 2) put('long', y.long * keep, `${people(y.long)} left the line${at}. It was too slow.`, s.staff.length < this.slotsOf(s) ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
+      if ((y.long || 0) > 2) put('long', y.long * keep, `${people(y.long)} left the line${at}. It was too slow.`, this.lineFix(s) === 'hands' ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
       const want = avg(H, x => x.want), few = this.fewer(s, h); if (H.length > 2 && h.want < want * .82) put('quiet', (want - h.want) * keep, `Only ${people(h.want)} came${at}, usually ${Math.round(want)}${few ? `, ${few}` : ''}.`, ['Bring people in', 'promo:' + s.id]); if (out.length && out[out.length - 1].k === 'quiet' && /rain|weather/.test(few || '')) out[out.length - 1].wet = true; // nothing to fix
       if ((h.fresh || 0) > 20) put('fresh', h.fresh, `You are still new to this business${at}. About ${peso(h.fresh)} went into wrong orders and waste.`, ['How to learn it', `shops:${s.id}:run`]);
       if (h.loose > .05) put('loose', h.want * .4 * h.loose * keep + h.loose * .1 * h.rev, `Nobody looked after it${at} for ${this.unseen(s)} days. People get careless.`, ['Go there', 'evening:where']);
@@ -43,7 +50,7 @@
     weekWhy(s) { // why a business loses money for days, not only today
       const H = s.hist.filter(h => h.day > this.S.day - 7), on = H.filter(h => h.open), few = this.few(), at = ` at the ${this.called(s)}`, unit = this.unitCost(s), out = [], tot = f => sum(on, f), y = k => tot(h => (h.why && h.why[k] || 0)), keep = Math.max(0, s.price - unit), t = D.TYPES[s.type], put = (amt, text, go) => amt > 0 && out.push({ k: 'week', id: s.id, amt: Math.round(amt), text, go });
       const shut = H.filter(h => !h.open && (h.off || 'nobody') === 'nobody' && !(D.TYPES[s.type].weekdays && this.dow(h.day) > 4)).length, amount = `amount:${s.id}`, gone = y('soldout'), long = y('long'), waste = tot(h => h.left || 0) * (1 - .66 * this.works1(s, 'keep')); if (shut > 1) put(shut * Math.max(300, avg(on, h => h.rev - (h.sup || 0)) || 300), `Closed on ${shut} of the last ${H.length} days, and the rent goes on.`, s.staff.length ? ['See who works there', 'people:staff'] : ['Find someone', 'people:pool']);
-      if (t.stock) { put(gone * keep, `This week ${people(gone)} found nothing left${at}.`, ['Make more', amount]); put(waste * unit, `This week you threw away about ${s1(Math.round(waste), t.item)}${at}.`, ['Make fewer', amount]); } put(long * keep, `This week ${people(long)} left a line that was too slow${at}.`, s.staff.length < this.slotsOf(s) ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
+      if (t.stock) { put(gone * keep, `This week ${people(gone)} found nothing left${at}.`, ['Make more', amount]); put(waste * unit, `This week you threw away about ${s1(Math.round(waste), t.item)}${at}.`, ['Make fewer', amount]); } put(long * keep, `This week ${people(long)} left a line that was too slow${at}.`, this.lineFix(s) === 'hands' ? ['Find help', 'people:pool'] : ['Faster equipment', `shops:${s.id}:gear`]);
       if (keep < unit * .4) put(tot(h => h.units || 0) * (unit * .6 - keep * .5), `You keep only ${peso(keep)} of every ${peso(s.price)}${at}. That does not pay the costs.`, ['Change the price', `shops:${s.id}:price`]); if (!out.length) put(1, `Too few people buy to pay for rent and salaries${at}.`, ['Bring people in', `promo:${s.id}`]); return out.sort((a, b) => b.amt - a.amt)[0];
     },
     whyDay() { // the whole company. list: biggest reasons first

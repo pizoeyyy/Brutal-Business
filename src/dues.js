@@ -8,6 +8,16 @@
       const S = this.S, t = this.taxParts(), a = Math.min(1, this.power('accountant')), sloppy = this.recs() < 2, sum = t.sales + t.profit, due = this.taxDue(), left = Math.max(0, S.taxDay - S.day), gone = Math.max(1, QUARTER - left);
       const all = Math.round(due + (due / gone) * left); return { sales: S.qSales, rate: .03 - .01 * a, fromSales: Math.round(t.sales), profit: Math.round(S.qProfit), over: Math.max(0, Math.round(S.qProfit - FREE)), prate: .2 - .05 * a, fromProfit: Math.round(t.profit), extra: sloppy ? Math.round(sum * .25) : 0, due, all, left, gone, day: S.taxDay, aside: Math.round(all / QUARTER) };
     },
+    taxToday() { // what today adds to the tax: { today, sofar, day }. It is a hint, no money moves. 0 on the evening the tax was paid
+      const S = this.S, l = S.ledger[S.ledger.length - 1], sofar = this.taxDue(); if (!l || l.day !== S.day || S.day < 1 || l.tax) return { today: 0, sofar, day: S.taxDay }; const q = [S.qSales, S.qProfit];
+      S.qSales = Math.max(0, q[0] - (l.sales || 0)); S.qProfit = q[1] - this.constructor.profit(l); const before = this.taxDue(); [S.qSales, S.qProfit] = q; return { today: Math.max(0, sofar - before), sofar, day: S.taxDay };
+    },
+    taxBooks() { // the records that end the extra quarter: a daily cash count in the shops that make up three quarters of the business, the biggest first. { L: shops, cost, saves: by tax day }
+      if (this.recs() > 1) return null; const w = s => this.worth0(s), all = this.S.shops.reduce((a, s) => a + w(s), 0), L = []; let have = this.S.shops.filter(s => (s.rec || 0) > 1).reduce((a, s) => a + w(s), 0);
+      for (const s of this.S.shops.filter(s => (s.rec || 0) < 2).sort((a, b) => w(b) - w(a))) { if (have >= all * .75 - 1) break; L.push(s); have += w(s); }
+      let cost = 0; for (const s of L) for (let n = (s.rec || 0) + 1; n < 3; n++) cost += this.recCost(s, n); return { L, cost, saves: Math.round(this.taxPage().all * .2) };
+    },
+    buyTaxBooks() { const b = this.taxBooks(); if (!b || !b.L.length || this.S.cash < b.cost) return 0; for (const s of b.L) while ((s.rec || 0) < 2 && this.buyRecords(s.id)); return b.L.length; },
     owing() { // who still has to pay you: [{ s, who, amt, day }], the next one first. Sales that count, but are not in your hand yet
       return this.S.shops.filter(s => s.owed > 0 && s.creditDays).map(s => ({ s, who: D.TYPES[s.type].payer || 'Your customers', amt: Math.round(s.owed), day: Math.max(s.payDay, this.S.day + (this.S.evening ? 1 : 0)) })).sort((a, b) => a.day - b.day);
     },

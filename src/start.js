@@ -11,7 +11,7 @@
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
   const STEPS = [
     { id: 'guess', days: 4, goal: (g, s, t) => `Guess how many ${t.item}s people will buy`, done: g => g.S.guide.stars >= 3, news: ['Your price', (g, s, t) => `You can now change what one ${t.item} costs. Dearer means fewer customers, but more from each.`] },
-    { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and beat your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
+    { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and keep more than on your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
     { id: 'gear', days: 5, goal: () => 'Buy one thing for your shop', done: (g, s) => !!s.work || !!s.way || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
     { id: 'help', days: 7, goal: () => 'Hire a helper', done: g => Object.keys(g.S.staff).length > 0, news: ['A day off', (g, s) => { const p = g.S.staff[s.staff[0]]; return `${p ? p.name : 'Your helper'} makes mistakes when alone and new. Work together for a few days. Then stay home, and see how it goes.`; }] },
     { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return p && g.offOn(p, g.S.day + 1) ? `Stay at the shop tomorrow: it is ${p.name}’s free day` : `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['The whole town', () => 'Your shop can run without you for a day. That is how it grows. People will start to call you about new businesses, and you can plan your week below.'] },
@@ -45,10 +45,10 @@
     lesson(s = this.shop('stand')) {
       const S = this.S, t = D.TYPES[s.type], h = s.hist[s.hist.length - 1]; if (!h || !h.open || h.want === undefined) return null;
       const why = h.why || {}, keep = s.price - this.unitCost(s), out = t.stock ? why.soldout || 0 : 0, left = h.left || 0, wasted = Math.round(left * (1 - .66 * this.works1(s, 'keep'))), long = why.long || 0, dear = (why.price || 0) / Math.max(1, h.sold), off = (out + left) / Math.max(1, h.want), skill = t.stock ? off : long / Math.max(1, h.want);
-      const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > Math.max(15, h.want * .25) ? 2 : 3), away = out; let text;
-      if (t.stock && out > left && off >= .08) text = `You ran out. ${away} people went home without one, about ${peso(away * s.price)} you could have sold.`;
-      else if (t.stock && off >= .08) text = this.works1(s, 'keep') === 1 ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
-      else if (long > 3) text = `${t.stock && stars > 1 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}`;
+      const stars = Math.min(skill < .12 ? 3 : skill < .28 ? 2 : 1, t.stock && long > Math.max(15, h.want * .25) ? 2 : 3), away = out, main = this.mainLoss(s, h); let text;
+      if (main === 'soldout' && off >= .08) text = `You ran out. ${away} people went home without one, about ${peso(away * s.price)} you could have sold.`;
+      else if (main === 'left' && off >= .08) text = this.works1(s, 'keep') === 1 ? `${left} were left over. Most of them are still good tomorrow.` : `${left} were left over and thrown away. They cost you ${peso(wasted * this.unitCost(s))}.`;
+      else if (long > 3) text = `${t.stock && stars > 1 && off < .08 ? 'You guessed the amount well. But ' : ''}${long} people left because the line was too long.${S.staff[s.staff[0]] ? '' : ' You have only two hands.'}${off < .08 ? '' : out > left ? ` Another ${out} came too late, when you had run out.` : ` And ${left} were left over.`}`;
       else if (dear > .3 && this.can('guess')) text = 'Many people said it is expensive, but they paid.';
       else text = t.stock ? out > 5 ? `Almost exactly right. Only ${out} people went home without one.` : 'Almost exactly right. Nothing wasted, and nobody went home without one.' : 'Everyone who came was served.';
       const was = s.hist[s.hist.length - 2], gone = h.lost || 0, then = was && was.open ? was.lost || 0 : 0; // did what you changed help?

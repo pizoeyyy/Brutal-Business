@@ -61,7 +61,8 @@ Open `index.html` in a browser.
 ## Tests
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
-- `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
+- `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
+- `node test/agree.js` checks that every page tells the same story: one reason, one profit, one amount for tax.
 - Before every push that changes the game, raise the number behind `?v=` in `index.html` (all lines). Phones then load the new files together, not a mix of old and new ones.
 - `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
 - `node test/steer.js` checks the goal in the tree, the road to it, and the next thing to do.

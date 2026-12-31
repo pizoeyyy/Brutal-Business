@@ -229,7 +229,7 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 136 | Every business on its own line | Evening Reports | Today's profit, the last seven days, who ran it, and Failing, Bad day, Closed, New or Doing well. The worst comes first. Tap a line for its reasons and every number |
 | 137 | Failing | Evening Reports | At least three days on record, a loss over the last seven days and over the last three. One bad day is not failing |
 | 138 | Do this first | Evening Reports | One problem and one button, not a list |
-| 139 | Not from a business | Evening Reports | Your own food and home, bets, office and loans, apart from the shops |
+| 139 | From the shop to you | Evening Reports | What the shop made, then your own food and home, bets, office and loans, and what you kept |
 | 140 | Who is where tomorrow | Where I'll be | After you choose, every shop shows who runs it, or that it is closed |
 | 141 | Closed days | Calendar, Closed days | Three weeks ahead for every shop: open, no customers, nobody there, or builders, and why |
 | 142 | Choose when the builders come | Shop, Things | Up to three weeks ahead. The calendar shows closed, quiet and busy days for that shop, what a start day costs in sales, and the cheapest one. You can move it for free until they start |
@@ -433,7 +433,12 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 275 | Being built | Day review, reports, plan, my shop, newspaper | A shop with the builders in shows the day it opens again. It is never called failing for those days |
 | 276 | Messages | Every page on a phone | They appear above the big button, never over a title. The four big buttons on the map keep their places |
 | 277 | Sold, but not paid yet | Day review | What customers still owe you, and the day they pay |
-| 278 | From what you kept to your money | Reports, Today | Every line between the profit of the day and what your money really did. It adds up exactly |
+| 278 | In your hand | Reports, Today | Below what you kept: every line between the profit of the day and what your money really did. It adds up exactly |
 | 279 | Customers who pay later | Tree, and the day you become one | A warning that your money goes down at first, even on good days. Salaries, dues and payday count what is paid to you before |
 | 280 | Three people for every office job | People, Office | Somebody with experience, somebody cheap, and one who is hard to judge: pay, what they may bring a day, good and bad, interview |
 | 281 | Bought or built | Equipment | Things are paid, brought (tomorrow, or in three days for anything with an engine), and the shop stays open. Only parts of the house need builders |
+| 282 | One profit | Newspaper, Day review, Reports | A shop **makes** money, you **keep** what is left after home, office and the rest. The three pages show the same number |
+| 283 | One reason | Newspaper, Reports, Plan | Selling out, a slow line or leftovers: the one that cost the most money is named first, on every page. If two of them hurt, the second is named as the second |
+| 284 | One goal | Newspaper, map line | Your next goal is the same sentence in both. The big goal comes after the first weeks, under its own title |
+| 285 | Put aside for tax | Reports, Today | What today adds to the tax, how much it is so far, and the day you pay. No money moves, and it does not change what you kept. After the first weeks it leads to the tax page |
+| 286 | Buy the right records | Money, Due dates, Tax | One button buys the daily cash count for the shops the tax office looks at. It shows the price and what it saves by tax day, and the extra quarter is gone |
