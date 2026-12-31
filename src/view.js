@@ -1,13 +1,16 @@
 // Draws the town on a canvas. Reads the simulation, never changes it.
+// town3.js takes the same drawings and makes solid shapes out of them. Then this canvas only holds names, signs and marks.
 (function (root) {
   const D = root.DATA, N = D.N, W = 32, H = 16;
-  const P = (x, y, z) => [(x - y) * W, (x + y) * H - (z || 0)];
+  const rec = { on: false, last: null }, still = f => { const k = [rec.on, rec.last]; rec.on = true; rec.last = null; try { f(); } finally { [rec.on, rec.last] = k; } }; // for town3.js: every point then remembers where it is in the town
+  const P = (x, y, z) => { const p = [(x - y) * W, (x + y) * H - (z || 0)]; if (rec.on) { p.q = [x, y, z || 0]; rec.last = { p, q: p.q }; } return p; };
   let seed = 77; const rr = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const SHIRTS = ['#ffffff', '#ff9f1c', '#8ad1c2', '#f26ca7', '#b9e35a', '#8c4bb0', '#3f7be8', '#ffd23f', '#ff7a5c', '#5fc9b5', '#c9d6f2', '#2fa866'];
   const SKINS = ['#d99a6c', '#c98a5e', '#b97a50', '#e0a878'], HAIR = ['#2b1b2e', '#4a2333', '#2b1b2e', '#5a3a22', '#6b6b74'];
 
-  function poly(g, ps, f) { g.beginPath(); ps.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = f; g.fill(); }
+  function poly(g, ps, f) { if (g.pen3) return g.poly(ps, f); g.beginPath(); ps.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = f; g.fill(); }
   function box(g, x, y, dx, dy, z0, z1, t, l, r) {
+    if (g.pen3) return g.box(x, y, dx, dy, z0, z1, t, l, r);
     poly(g, [P(x, y + dy, z0), P(x + dx, y + dy, z0), P(x + dx, y + dy, z1), P(x, y + dy, z1)], l);
     poly(g, [P(x + dx, y + dy, z0), P(x + dx, y, z0), P(x + dx, y, z1), P(x + dx, y + dy, z1)], r);
     poly(g, [P(x, y, z1), P(x + dx, y, z1), P(x + dx, y + dy, z1), P(x, y + dy, z1)], t);
@@ -19,7 +22,7 @@
   const shadow = (g, w, d) => { g.globalAlpha = .17; poly(g, [P(0, d), P(w, d), P(w, 0), P(w + .7, .2), P(w + .7, d + .7), P(.3, d + .7)], '#1b3a5c'); g.globalAlpha = 1; };
   const circ = (g, x, y, r, f) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f; g.fill(); };
   const ell = (g, x, y, a, b, f) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fillStyle = f; g.fill(); };
-  const line = (g, pts, c, w) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
+  const line = (g, pts, c, w) => { if (g.pen3) return g.line(pts, c, w); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
 
   // ---- buildings: each draws from its own corner at (0,0) --------------
   function house(g, w, d, h, wall, roof, lit) {
@@ -28,7 +31,7 @@
     const win = lit ? '#ffe28a' : '#bfe9f5';
     wallL(g, w * .16, w * .4, d, h * .38, h * .74, win); wallL(g, w * .6, w * .82, d, 0, h * .68, shade(roof, -.35));
     wallR(g, w, d * .25, d * .5, h * .38, h * .74, win); wallR(g, w, d * .62, d * .85, h * .38, h * .74, win);
-    const o = .22, m = d / 2, z = h + 30;
+    const o = .22, m = d / 2, z = h + 30; if (g.pen3) return g.roof(w, d, h, z, o, roof, shade(wall, -.15), shade(roof, -.3));
     poly(g, [P(-o, d + o, h - 3), P(w + o, d + o, h - 3), P(w + o, m, z), P(-o, m, z)], roof);
     poly(g, [P(w, d, h), P(w, 0, h), P(w, m, z - 4)], shade(wall, -.15));
     poly(g, [P(w + o, d + o, h - 3), P(w + o, m, z), P(w + o, m, z - 6), P(w + o, d + o, h - 9)], shade(roof, -.3));
@@ -39,6 +42,7 @@
     for (let z = 16; z < h - 20; z += 30) { for (let u = .35; u < w - .5; u += .8) wallL(g, u, u + .45, d, z, z + 17, lit && (u * 7 + z) % 3 > 1 ? '#ffe28a' : '#bfe9f5'); for (let u = .35; u < d - .5; u += .8) wallR(g, w, u, u + .45, z, z + 17, lit && (u * 5 + z) % 4 > 1 ? '#ffe28a' : '#9fcfe4'); }
   }
   function sign(g, face, w, d, u, z, txt, size, col, o) {
+    if (g.pen3) return g.sign(face, w, d, u, z, txt, size, col, o);
     const p = face === 'y' ? P(u, d + (o || 0), z) : P(w + (o || 0), d - u, z);
     g.save(); face === 'y' ? g.transform(.894, .447, 0, 1, p[0], p[1]) : g.transform(.894, -.447, 0, 1, p[0], p[1]);
     g.font = `${size}px "Titan One", Fredoka, sans-serif`; g.textAlign = 'center'; g.fillStyle = col; g.fillText(txt, 0, 0); g.restore();
@@ -167,7 +171,7 @@
       for (const [x, y] of [[.05, d - .05], [w - .05, d - .05]]) line(g, [P(x, y), P(x, y, 80)], '#0a5b60', 4);
       const n = 8, r0 = .35; for (let i = 0; i < n; i++) { const u = -.2 + i * (w + .4) / n, v = u + (w + .4) / n, col = i % 2 ? '#fff6e6' : STALL[s.type].c; poly(g, [P(u, r0, 102), P(v, r0, 102), P(v, d + .4, 80), P(u, d + .4, 80)], col); poly(g, [P(u, d + .4, 80), P(v, d + .4, 80), P(v, d + .4, 73), P(u, d + .4, 73)], i % 2 ? '#d9cdb8' : STALL[s.type].d); }
       poly(g, [P(w + .2, r0, 102), P(w + .2, d + .4, 80), P(w + .2, d + .4, 73), P(w + .2, r0, 95)], STALL[s.type].d);
-      if (s.gear.seen) { const p = P(w / 2, 1.1, 104); poly(g, [[p[0] - 40, p[1] - 40], [p[0] + 40, p[1] - 2], [p[0] + 40, p[1] + 22], [p[0] - 40, p[1] - 16]], '#ffd23f'); g.save(); g.transform(.894, .447, 0, 1, p[0], p[1] + 2); g.font = '15px "Titan One",Fredoka,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#c21f3a'; g.fillText(s.level > 1 ? STALL[s.type].big : STALL[s.type].sign, 0, 0); g.restore(); }
+      if (s.gear.seen) { const p = P(w / 2, 1.1, g.pen3 ? 122 : 104); poly(g, [[p[0] - 40, p[1] - 40], [p[0] + 40, p[1] - 2], [p[0] + 40, p[1] + 22], [p[0] - 40, p[1] - 16]], '#ffd23f'); g.save(); g.transform(.894, .447, 0, 1, p[0], p[1] + 2); g.font = '15px "Titan One",Fredoka,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#c21f3a'; g.fillText(s.level > 1 ? STALL[s.type].big : STALL[s.type].sign, 0, 0); g.restore(); }
     } else {
       const f = face === 'y'; f ? box(g, .2, d, len - 1.15, .26, 0, 21, '#ffe9c2', shade(c, -.05), shade(c, -.3)) : box(g, w, .95, .26, len - 1.15, 0, 21, '#ffe9c2', shade(c, -.05), shade(c, -.3));
       awning(g, face, w, d, z - 5, c, '#fff6e6');
@@ -175,7 +179,7 @@
   }
   // where each piece of equipment stands: [along the front, out from it, height, size, drawn behind the staff?]
   const SPOT = { fast: [.6, .14, 21, .5], more: [-1.5, .14, 21, .5], keep: [-.42, -.55, 0, .8, 1], big: [.45, -.5, 0, .86, 1], nice: [-.55, .85, 0, .78], seen: [.4, .75, 0, .86] };
-  const spot = (L, k) => { const len = L.face === 'y' ? L.w : L.d, a = SPOT[k], u = k === 'more' || k === 'big' || k === 'seen' ? len + a[0] : a[0]; return L.face === 'y' ? P(L.x + u, L.y + L.d + a[1], a[2]) : P(L.x + L.w + a[1], L.y + L.d - u, a[2]); };
+  const spotAt = (L, k) => { const len = L.face === 'y' ? L.w : L.d, a = SPOT[k], u = k === 'more' || k === 'big' || k === 'seen' ? len + a[0] : a[0]; return L.face === 'y' ? [L.x + u, L.y + L.d + a[1], a[2], a[3]] : [L.x + L.w + a[1], L.y + L.d - u, a[2], a[3]]; }, spot = (L, k) => P(...spotAt(L, k));
   function site(g, L, prog, c) { // construction, 0..1
     const { w, d } = L; flat(g, 0, 0, w, d, '#d9a869'); flat(g, .3, .3, w - .6, d - .6, '#c48f52');
     if (prog < 0) { for (const [x, y] of [[.2, .2], [w - .2, .2], [.2, d - .2], [w - .2, d - .2]]) line(g, [P(x, y), P(x, y, 20)], '#fff', 4); line(g, [P(.2, d - .2, 15), P(w - .2, d - .2, 15), P(w - .2, .2, 15)], c, 3); return; }
@@ -284,23 +288,29 @@
   class View {
     constructor(cv, sim) {
       this.cv = cv; this.g = cv.getContext('2d'); this.sim = sim; this.cam = { x: 21.6, y: 25.4, z: 1.5 }; this.cache = new Map(); this.time = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
-      this.off = [0, 0]; this.cars = []; const kinds = ['jeep', 'trike', 'car', 'jeep', 'car2', 'trike', 'car', 'jeep'];
-      [...VR.map(v => [0, v]), ...HR2.map(v => [1, v])].forEach(([ax, v], i) => { const a = ax ? X0 : Y0, b = ax ? v > 40 ? X1 : XB : Y1; for (let k = 0; k < 6; k++) this.cars.push({ kind: kinds[(i * 3 + k) % 8], ax, lane: v + (k % 2 ? 1.12 : .12), v: (k % 2 ? -1 : 1) * (1.4 + (i * 7 + k * 3) % 6 * .1), a, b, p: a + (b - a) * ((k + (i * .37) % 1) / 6) }); });
+      this.off = [0, 0]; this.straight(); this.cars = []; const kinds = ['jeep', 'trike', 'car', 'jeep', 'car2', 'trike', 'car', 'jeep'];
+      [...VR.map(v => [0, v]), ...HR2.map(v => [1, v])].forEach(([ax, v], i) => { const a = ax ? X0 : Y0, b = ax ? v > 40 ? X1 : XB : Y1; for (let k = 0; k < 6; k++) this.cars.push({ s: 1, kind: kinds[(i * 3 + k) % 8], ax, lane: v + (k % 2 ? 1.12 : .12), v: (k % 2 ? -1 : 1) * (1.4 + (i * 7 + k * 3) % 6 * .1), a, b, p: a + (b - a) * ((k + (i * .37) % 1) / 6) }); });
       this.fx = []; this.owner = null; this.gulls = [0, 1, 2, 3].map(i => ({ a: i * 1.7, r: 8 + i * 5 }));
       this.resize(); if (this.w < 700) this.cam.z = 1.15;
     }
     resize() { const r = this.cv.getBoundingClientRect(); this.dpr = Math.min(2, root.devicePixelRatio || 1); this.w = Math.max(1, r.width); this.h = Math.max(1, r.height); this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); }
-    toScreen(x, y, z) { const p = P(x, y, z), c = P(this.cam.x, this.cam.y); return [(p[0] - c[0]) * this.cam.z + this.w / 2, (p[1] - c[1]) * this.cam.z + this.h / 2]; }
-    toTown(sx, sy) { const c = P(this.cam.x, this.cam.y), X = (sx - this.w / 2) / this.cam.z + c[0], Y = (sy - this.h / 2) / this.cam.z + c[1]; return [(X / W + Y / H) / 2, (Y / H - X / W) / 2]; }
+    straight() { this.look3(Math.PI / 4, Math.PI / 6); }
+    look3(az, el) { this.az = az; this.el = el; const u = W * Math.SQRT2; this.m = [u * Math.cos(az), -u * Math.sin(az), u * Math.sin(el) * Math.sin(az), u * Math.sin(el) * Math.cos(az), Math.cos(el) / Math.cos(Math.PI / 6)]; } // from which side and how high you look. The drawn town always has the same angle: then Q is P
+    turn(dx, dy) { if (!this.t3) return; this.fly = null; this.look3(Math.max(.1, Math.min(1.47, this.az - dx * .006)), Math.max(.4, Math.min(1.1, this.el + dy * .004))); } // the fronts of the shops always stay in sight
+    turned() { return [this.az, this.el]; }
+    Q(x, y, z) { const m = this.m; return [m[0] * x + m[1] * y, m[2] * x + m[3] * y - (z || 0) * m[4]]; }
+    toScreen(x, y, z) { const p = this.Q(x - this.cam.x, y - this.cam.y, z), k = this.cam.z; return [p[0] * k + this.w / 2, p[1] * k + this.h / 2]; }
+    back(X, Y) { const m = this.m, d = m[0] * m[3] - m[1] * m[2]; return [(X * m[3] - Y * m[1]) / d, (Y * m[0] - X * m[2]) / d]; }
+    toTown(sx, sy) { const p = this.back((sx - this.w / 2) / this.cam.z, (sy - this.h / 2) / this.cam.z); return [p[0] + this.cam.x, p[1] + this.cam.y]; }
     clampCam() { const c = this.cam; c.z = Math.max(this.w < 700 ? .11 : .13, Math.min(3, c.z)); c.x = Math.max(X0 + 1, Math.min(X1 - 1, c.x)); c.y = Math.max(Y0 + 1, Math.min(Y1 - 1, c.y)); }
     zoomAt(k, sx, sy) { const a = this.toTown(sx, sy); this.cam.z *= k; this.clampCam(); const b = this.toTown(sx, sy); this.cam.x += a[0] - b[0]; this.cam.y += a[1] - b[1]; this.clampCam(); }
     flyTo(x, y) { this.fly = { x, y }; }
     world(L) { const d = D.DISTRICTS[L.dist]; return [d.ox + L.x + L.w / 2, d.oy + L.y + L.d / 2]; }
     flyToPlace(id) { const p = this.world(D.LOTS[id] || D.PLACES[id]); this.flyTo(p[0], p[1]); }
-    flyBelow(x, y, px) { const a = this.toScreen(x, y, 0), b = this.toScreen(x + 1, y + 1, 0), d = px / Math.max(1, b[1] - a[1]); this.flyTo(x + d, y + d); } // the place ends up that much higher than the middle
+    flyBelow(x, y, px) { const d = this.back(0, px / this.cam.z); this.flyTo(x + d[0], y + d[1]); } // the place ends up that much higher than the middle
     flyToIsle(k) { const d = D.DISTRICTS[k]; this.flyTo(d.ox + 21, d.oy + 21); }
     here() { let best = 'old', bd = 1e9; for (const k in D.DISTRICTS) { const d = D.DISTRICTS[k], q = Math.hypot(d.ox + 21 - this.cam.x, d.oy + 21 - this.cam.y); if (q < bd) { bd = q; best = k; } } return best; }
-    pan(dx, dy) { this.fly = null; const k = 1 / this.cam.z; this.cam.x -= (dx * k / W + dy * k / H) / 2; this.cam.y -= (dy * k / H - dx * k / W) / 2; this.clampCam(); }
+    pan(dx, dy) { this.fly = null; const d = this.back(dx / this.cam.z, dy / this.cam.z); this.cam.x -= d[0]; this.cam.y -= d[1]; this.clampCam(); }
 
     sprite(key, b, draw) { // b: [left, top, right, bottom] in unit px
       const lv = Math.max(.5, Math.min(4, Math.ceil(this.cam.z * this.dpr * 2) / 2)), k = key + '@' + lv; let s = this.cache.get(k);
@@ -314,16 +324,15 @@
 
     draw(dt, speed) {
       const g = this.g, S = this.sim.S, T = this.sim.T, cam = this.cam; this.time += dt;
-      if (this.fly) { const k = Math.min(1, dt * 4); cam.x += (this.fly.x - cam.x) * k; cam.y += (this.fly.y - cam.y) * k; if (Math.hypot(this.fly.x - cam.x, this.fly.y - cam.y) < .05) this.fly = null; }
-      const c = P(cam.x, cam.y), k = cam.z * this.dpr; g.setTransform(1, 0, 0, 1, 0, 0);
+      if (this.fly) { const k = Math.min(1, dt * 4); cam.x += (this.fly.x - cam.x) * k; cam.y += (this.fly.y - cam.y) * k; const a = Math.PI / 4 - this.az, e = Math.PI / 6 - this.el; if (a || e) Math.abs(a) + Math.abs(e) < .004 ? this.straight() : this.look3(this.az + a * k, this.el + e * k); if (Math.hypot(this.fly.x - cam.x, this.fly.y - cam.y) < .05) { this.fly = null; if (a || e) this.straight(); } }
+      const c = this.Q(cam.x, cam.y), k = cam.z * this.dpr; g.setTransform(1, 0, 0, 1, 0, 0);
       const wx = this.sim.weather(S.day), night = S.phase === 'night', dark = night ? Math.min(1, Math.min(S.t / 1.6, (Sim.NIGHT - S.t) / 1.2)) : Math.max(0, (S.t - 50) / 10) * .45, lit = night || S.t > 53;
-      g.fillStyle = wx === 'rain' ? '#2b93a5' : '#17a9b8'; g.fillRect(0, 0, this.cv.width, this.cv.height);
-      g.setTransform(k, 0, 0, k, this.cv.width / 2 - c[0] * k, this.cv.height / 2 - c[1] * k);
-      this.sea(g); this.bridges(g);
       for (const v of this.cars) this.drive(v, this.calm.matches ? 0 : Math.min(dt * Math.min(speed, 3), .1));
-      this.moveOwner(dt * Math.min(speed, 8)); this.dt = dt; this.shown = [];
+      this.moveOwner(dt * Math.min(speed, 8)); this.dt = dt; this.shown = []; this.wx = wx;
       const base = () => g.setTransform(k, 0, 0, k, this.cv.width / 2 - c[0] * k, this.cv.height / 2 - c[1] * k);
-      this.wx = wx;
+      if (this.t3) { g.clearRect(0, 0, this.cv.width, this.cv.height); if (!this.hid) this.t3.draw(dt, dark, lit); return this.over(g, dt, base); }
+      g.fillStyle = wx === 'rain' ? '#2b93a5' : '#17a9b8'; g.fillRect(0, 0, this.cv.width, this.cv.height);
+      base(); this.sea(g); this.bridges(g);
       for (const { l, id } of PIECES) {
         if (l) { base(); this.off = [0, 0]; if (this.inView(l.x, l.y, l.w, l.d)) this.country(g, l, lit); continue; }
         const d = D.DISTRICTS[id], q = P(d.ox, d.oy), m = this.toScreen(d.ox + 21, d.oy + 21), hw = (N + 4) * W * cam.z, hh = (N + 4) * H * cam.z; if (m[0] < -hw || m[0] > this.w + hw || m[1] < -hh - 60 || m[1] > this.h + hh + 160 * cam.z) continue;
@@ -333,6 +342,16 @@
       this.off = [0, 0]; base();
       this.gull(g, dt); this.weatherFx(g, wx, dark, lit, base);
       this.floats(g, dt, T); this.boards(g, S);
+    }
+    over(g, dt, base) { // over the 3D town: only what is written, and marks
+      const S = this.sim.S, T = this.sim.T, z = this.cam.z; g.globalAlpha = 1;
+      for (const id of ISLES) {
+        const d = D.DISTRICTS[id], q = this.Q(d.ox, d.oy); if (!this.inView(d.ox, d.oy, N, N)) continue; base(); g.translate(q[0], q[1]); this.off = [d.ox, d.oy];
+        for (const w of T.walkers) if (D.LOTS[w.shop].dist === id && this.seen(w.x, w.y, 50 * z)) this.above(g, w);
+        for (const k in D.LOTS) { const L = D.LOTS[k], s = L.dist === id && this.seen(L.x + L.w / 2, L.y + L.d / 2, 330 * z) && S.shops.find(x => x.id === k); if (s) this.marks(g, k, L, s, S, T); }
+        const w = this.owner; if (w && w.dist === id && !w.inside) this.mine(g); const c = this.guest(id); if (c) this.talk(g, c); this.festive(g, id, S); this.label(g, id);
+      }
+      this.off = [0, 0]; base(); this.gull(g, dt); this.rain(g, this.wx); this.floats(g, dt, T); this.boards(g, S);
     }
     isle(g, id, S, T, lit, wx) {
       const cam = this.cam, list = [], land = LAND[id]; this.ground(g, id);
@@ -347,13 +366,16 @@
       if (id === 'old') { const L = D.LOTS.stand, n = Math.ceil(this.sim.copycats() / 2); [[L.x - 2.4, L.y + 1.2], [L.x + 4.1, L.y + 1.3], [L.x - 4.6, L.y + 5.9]].slice(0, n).forEach(a => list.push([a[0] + a[1] + 1.4, 6, { rival: 1 }, a[0], a[1]])); } // copies of your first shop
       list.sort((a, b) => a[0] - b[0]);
       for (const e of list) this.item(g, e, S, T, lit, wx);
-      g.globalAlpha = 1; const mth = D.date(S.day).m; if (!tiny && (mth === 11 || this.sim.fiesta(id, S.day))) this.party(g, id, mth === 11);
-      if (cam.z < .42) { const p = P(21, 21, 170), z = Math.max(1, .5 / cam.z); g.save(); g.translate(p[0], p[1]); g.scale(z, z); g.font = '30px "Titan One",Fredoka,sans-serif'; const t = D.DISTRICTS[id].name, w = g.measureText(t).width + 44; g.beginPath(); g.roundRect(-w / 2, -30, w, 48, 24); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#1c2350'; g.textAlign = 'center'; g.fillText(t, 0, 5); g.restore(); }
+      this.festive(g, id, S); this.label(g, id);
+    }
+    festive(g, id, S) { g.globalAlpha = 1; const mth = D.date(S.day).m; if (this.cam.z >= .3 && (mth === 11 || this.sim.fiesta(id, S.day))) this.party(g, id, mth === 11); }
+    label(g, id) { // the name of the district, from far away
+      const cam = this.cam; if (cam.z < .42) { const p = this.Q(21, 21, 170), z = Math.max(1, .5 / cam.z); g.save(); g.translate(p[0], p[1]); g.scale(z, z); g.font = '30px "Titan One",Fredoka,sans-serif'; const t = D.DISTRICTS[id].name, w = g.measureText(t).width + 44; g.beginPath(); g.roundRect(-w / 2, -30, w, 48, 24); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#1c2350'; g.textAlign = 'center'; g.fillText(t, 0, 5); g.restore(); }
     }
     party(g, id, xmas) { // lanterns in December, flags in a fiesta
       const L = LAND[id].lamps, t = this.calm.matches ? 0 : this.time;
-      if (xmas) L.forEach((l, i) => { if (!this.seen(l[0], l[1], 80)) return; const p = P(l[0], l[1], 40), c = ['#e8343f', '#ffd23f', '#2fa866', '#f26ca7'][i % 4]; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? 5 : 12; g.lineTo(p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); circ(g, p[0], p[1], 3.4, '#fff6c9'); line(g, [[p[0] - 3, p[1] + 11], [p[0] - 4 + Math.sin(t + i) * 2, p[1] + 22]], c, 2); });
-      else for (const r of [12, 26]) for (let a = 1; a < N - 2; a += 7) { if (!this.seen(r, a, 200) && !this.seen(a, r, 200)) continue; for (const f of [q => P(r + q * 4, a, 62 - Math.sin(q * Math.PI) * 14), q => P(a, r + q * 4, 62 - Math.sin(q * Math.PI) * 14)]) { const ps = []; for (let i = 0; i <= 8; i++) ps.push(f(i / 8)); line(g, ps, '#fff', 1.5); ps.forEach((p, i) => { if (i < 8) poly(g, [[p[0] - 5, p[1]], [p[0] + 5, p[1]], [p[0] + Math.sin(t * 2 + i) * 1.5, p[1] + 13]], ['#e8343f', '#ffd23f', '#3f7be8', '#2fa866', '#ff8f3d'][(i + a) % 5]); }); } }
+      if (xmas) L.forEach((l, i) => { if (!this.seen(l[0], l[1], 80)) return; const p = this.Q(l[0], l[1], 40), c = ['#e8343f', '#ffd23f', '#2fa866', '#f26ca7'][i % 4]; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? 5 : 12; g.lineTo(p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); circ(g, p[0], p[1], 3.4, '#fff6c9'); line(g, [[p[0] - 3, p[1] + 11], [p[0] - 4 + Math.sin(t + i) * 2, p[1] + 22]], c, 2); });
+      else for (const r of [12, 26]) for (let a = 1; a < N - 2; a += 7) { if (!this.seen(r, a, 200) && !this.seen(a, r, 200)) continue; for (const f of [q => this.Q(r + q * 4, a, 62 - Math.sin(q * Math.PI) * 14), q => this.Q(a, r + q * 4, 62 - Math.sin(q * Math.PI) * 14)]) { const ps = []; for (let i = 0; i <= 8; i++) ps.push(f(i / 8)); line(g, ps, '#fff', 1.5); ps.forEach((p, i) => { if (i < 8) poly(g, [[p[0] - 5, p[1]], [p[0] + 5, p[1]], [p[0] + Math.sin(t * 2 + i) * 1.5, p[1] + 13]], ['#e8343f', '#ffd23f', '#3f7be8', '#2fa866', '#ff8f3d'][(i + a) % 5]); }); } }
     }
     sea(g) { if (this.cam.z < .2) return; g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 3; g.lineCap = 'round'; const t = this.calm.matches ? 0 : this.time, a = this.toTown(this.w / 2, this.h / 2), R = Math.min(70, Math.hypot(this.w, this.h) / this.cam.z / 50 + 6); g.beginPath(); for (let i = 0; i < 150; i++) { const gx = (i * 37.7) % (2 * R), gy = (i * 61.3) % (2 * R), x = Math.floor((a[0] - gx + R) / (2 * R)) * 2 * R + gx, y = Math.floor((a[1] - gy + R) / (2 * R)) * 2 * R + gy; if (LANDS.some(L => x > L.x - 2 && x < L.x + L.w + 2 && y > L.y - 2 && y < L.y + L.d + 2) || ISLES.some(k => { const d = D.DISTRICTS[k]; return x > d.ox - 2 && x < d.ox + N + 2 && y > d.oy - 2 && y < d.oy + N + 2; })) continue; const p = P(x, y), o = Math.sin(t * .7 + i) * 9; g.moveTo(p[0] + o, p[1]); g.lineTo(p[0] + o + 26 + i % 4 * 9, p[1]); } g.stroke(); }
     bridges(g) { // to The Pier, the only island
@@ -379,7 +401,7 @@
     drive(v, dt) {
       const dir = Math.sign(v.v); let stop = false;
       for (const w of this.sim.T.walkers) { const o = D.DISTRICTS[D.LOTS[w.shop].dist], wx = w.x + o.ox, wy = w.y + o.oy, x = v.ax ? wx : wy, y = v.ax ? wy : wx, a = (x - (v.p + (dir > 0 ? 2.4 : 0))) * dir; if (a > 0 && a < 1.3 && y > v.lane - .3 && y < v.lane + 1.1) { stop = true; break; } }
-      v.s = (v.s === undefined ? 1 : v.s) + ((stop ? 0 : 1) - v.s) * Math.min(1, dt * 5); v.p += v.v * v.s * dt; if (v.p > v.b - 2.5) v.p = v.a; if (v.p < v.a) v.p = v.b - 2.5;
+      v.s += ((stop ? 0 : 1) - v.s) * Math.min(1, dt * 5); v.p += v.v * v.s * dt; if (v.p > v.b - 2.5) v.p = v.a; if (v.p < v.a) v.p = v.b - 2.5;
     }
     carsIn(list, x0, y0, x1, y1) { for (const v of this.cars) { const x = v.ax ? v.p : v.lane, y = v.ax ? v.lane : v.p; if (x >= x0 && x < x1 && y >= y0 && y < y1 && this.seen(x - this.off[0], y - this.off[1], 90 * this.cam.z)) list.push([x + y + .8 - this.off[0] - this.off[1], 4, v, x - this.off[0], y - this.off[1]]); } }
     country(g, L, lit) { // fields, huts and hills
@@ -423,15 +445,22 @@
       if (kind === 3) {
         const w = e[2], p = P(w.x, w.y), f = w.moving ? Math.floor(w.age * w.sp * 2.6) % 4 : 0, umb = wx === 'rain' || wx === 'storm' ? ['#e8343f', '#3f7be8', '#ffd23f', '#8c4bb0'][w.look % 4] : '', cup = w.cup ? D.TYPES[(this.sim.shop(w.shop) || { type: 'stand' }).type].color : '';
         g.globalAlpha = Math.min(1, w.age * 2, w.st === 'out' ? Math.max(0, w.life) : 1);
-        this.put(this.sprite(`p${w.reg || w.look}${f}${w.left ? 1 : 0}${umb}${cup}`, [-20, -60, 20, 8], q => person(q, { ...(w.reg ? this.known(w.reg) : this.look(w.look)), frame: f, left: w.left, umb, cup })), p[0], p[1]); g.globalAlpha = 1; if (w.reg && this.sim.guestHere()) { const b = this.calm.matches ? 0 : Math.abs(Math.sin(this.time * 4)) * 5; circ(g, p[0], p[1] - 60 - b, 12, '#ffd23f'); g.lineWidth = 2; g.strokeStyle = '#1c2350'; g.stroke(); g.fillStyle = '#1c2350'; g.font = '700 17px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', p[0], p[1] - 54 - b); } else if (w.hi && w.st === 'q') { g.fillStyle = '#e8343f'; g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('♥', p[0], p[1] - 44); }
-        const why = w.st === 'out' && w.life > 2.4 && this.cam.z > .5 && { long: 'Line too long', soldout: 'Sold out' }[w.why]; if (why) this.tag(g, p[0], p[1] - 52, why, '#c21f3a'); else if (w.st === 'q' && w.wait > 5.5 || w.mood === 'bad' && w.st === 'out' && w.life > 1.5) { circ(g, p[0], p[1] - 46, 6, '#fff'); g.fillStyle = '#c21f3a'; g.font = '700 10px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(w.mood === 'bad' ? '!' : '…', p[0], p[1] - 42.6); }
+        this.put(this.sprite(`p${w.reg || w.look}${f}${w.left ? 1 : 0}${umb}${cup}`, [-20, -60, 20, 8], q => person(q, { ...(w.reg ? this.known(w.reg) : this.look(w.look)), frame: f, left: w.left, umb, cup })), p[0], p[1]); g.globalAlpha = 1; this.above(g, w);
       }
       if (kind === 4) { const v = e[2], p = P(e[3], e[4]); return this.put(this.sprite('v' + v.kind + v.ax, [-95, -60, 95, 60], q => vehicle(q, v.kind, v.ax)), p[0], p[1]); }
-      if (kind === 5) { const w = e[2], p = P(...this.ownerAt()), f = w.moving ? Math.floor(w.age * 8) % 4 : 0, b = this.calm.matches ? 0 : Math.sin(this.time * 3) * 2; this.put(this.sprite(`own${f}${w.left ? 1 : 0}`, [-20, -60, 20, 8], q => { q.scale(1.16, 1.16); person(q, { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f', frame: f, left: w.left }); }), p[0], p[1]); poly(g, [[p[0] - 7, p[1] - 56 + b], [p[0] + 7, p[1] - 56 + b], [p[0], p[1] - 47 + b]], '#e8343f'); }
+      if (kind === 5) { const w = e[2], p = P(...this.ownerAt()), f = w.moving ? Math.floor(w.age * 8) % 4 : 0; this.put(this.sprite(`own${f}${w.left ? 1 : 0}`, [-20, -60, 20, 8], q => { q.scale(1.16, 1.16); person(q, { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f', frame: f, left: w.left }); }), p[0], p[1]); this.mine(g); }
+    }
+    mine(g) { const p = this.Q(...this.ownerAt()), b = this.calm.matches ? 0 : Math.sin(this.time * 3) * 2; poly(g, [[p[0] - 7, p[1] - 56 + b], [p[0] + 7, p[1] - 56 + b], [p[0], p[1] - 47 + b]], '#e8343f'); } // an arrow over you
+    above(g, w) { // what floats over a customer
+      const p = this.Q(w.x, w.y); if (w.reg && this.sim.guestHere()) { const b = this.calm.matches ? 0 : Math.abs(Math.sin(this.time * 4)) * 5; circ(g, p[0], p[1] - 60 - b, 12, '#ffd23f'); g.lineWidth = 2; g.strokeStyle = '#1c2350'; g.stroke(); g.fillStyle = '#1c2350'; g.font = '700 17px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', p[0], p[1] - 54 - b); } else if (w.hi && w.st === 'q') { g.fillStyle = '#e8343f'; g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('♥', p[0], p[1] - 44); }
+        const why = w.st === 'out' && w.life > 2.4 && this.cam.z > .5 && { long: 'Line too long', soldout: 'Sold out' }[w.why]; if (why) this.tag(g, p[0], p[1] - 52, why, '#c21f3a'); else if (w.st === 'q' && w.wait > 5.5 || w.mood === 'bad' && w.st === 'out' && w.life > 1.5) { circ(g, p[0], p[1] - 46, 6, '#fff'); g.fillStyle = '#c21f3a'; g.font = '700 10px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(w.mood === 'bad' ? '!' : '…', p[0], p[1] - 42.6); }
     }
     waits(g, c) { // they wait, and when you are there you talk
-      const p = P(c.x, c.y), w = this.owner, talk = w && w.there && (!c.way || w.way === c.way && w.gone >= 1) && w.dist === c.dist && !w.inside, t = this.calm.matches ? 0 : this.time; this.put(this.sprite('met' + c.key, [-22, -64, 22, 10], q => { q.scale(1.16, 1.16); person(q, { ...c.look, frame: 0, left: true }); }), p[0], p[1]);
-      const o = talk && Math.floor(t / 1.4) % 2 ? P(...this.ownerAt()) : p, y = o[1] - (o === p ? 62 : 76); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(o[0] - 17, y - 15, 34, 19, 9); g.moveTo(o[0] - 4, y + 3); g.lineTo(o[0] + 5, y + 3); g.lineTo(o[0], y + 10); g.fill();
+      const p = P(c.x, c.y); this.put(this.sprite('met' + c.key, [-22, -64, 22, 10], q => { q.scale(1.16, 1.16); person(q, { ...c.look, frame: 0, left: true }); }), p[0], p[1]); this.talk(g, c);
+    }
+    talk(g, c) {
+      const p = this.Q(c.x, c.y), w = this.owner, talk = w && w.there && (!c.way || w.way === c.way && w.gone >= 1) && w.dist === c.dist && !w.inside, t = this.calm.matches ? 0 : this.time;
+      const o = talk && Math.floor(t / 1.4) % 2 ? this.Q(...this.ownerAt()) : p, y = o[1] - (o === p ? 62 : 76); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(o[0] - 17, y - 15, 34, 19, 9); g.moveTo(o[0] - 4, y + 3); g.lineTo(o[0] + 5, y + 3); g.lineTo(o[0], y + 10); g.fill();
       if (talk) for (let i = 0; i < 3; i++) circ(g, o[0] - 8 + i * 8, y - 5 - Math.max(0, Math.sin(t * 7 - i)) * 2, 2.3, '#5b628a'); else { circ(g, o[0], y - 5.5, 6, '#e3e6f2'); line(g, [[o[0], y - 9], [o[0], y - 5.5], [o[0] + 3, y - 4]], '#1c2350', 1.6); }
     }
     prop(g, e) { // a rival's cart, or road work
@@ -460,7 +489,7 @@
       }
       const key = s.type + s.level + (s.gear.seen ? 's' : '') + Object.keys(s.missing).join('') + '/' + (s.fl || 0) + '.' + (s.size || 0) + '/' + L.w + L.face, r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s), B = this.bounds(L.w, L.d, 130 + tl);
       this.put(this.sprite('b' + key + (lit ? 'n' : ''), B, c => shopBack(c, s, L, lit)), p[0], p[1]);
-      const bad = [], things = back => { for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !!SPOT[x[0]][4] === back && !(stall(s) && x[0] === 'seen')) { const q = spot(L, x[0]), z = SPOT[x[0]][3]; this.put(this.sprite('g' + x[2] + z, [-36, -62, 36, 10], c => { ell(c, 2, 0, 25 * z, 7 * z, 'rgba(27,58,92,.16)'); c.scale(z, z); Gear.draw(c, x[2]); }), q[0], q[1]); if (s.use && this.cam.z > .45) { const st = this.sim.itemState(s, x[0]); if (st === 'worn' || st === 'broken') bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); } } };
+      const things = back => { for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !!SPOT[x[0]][4] === back && !(stall(s) && x[0] === 'seen')) { const q = spot(L, x[0]), z = SPOT[x[0]][3]; this.put(this.sprite('g' + x[2] + z, [-36, -62, 36, 10], c => { ell(c, 2, 0, 25 * z, 7 * z, 'rgba(27,58,92,.16)'); c.scale(z, z); Gear.draw(c, x[2]); }), q[0], q[1]); } };
       things(true); const side = () => this.sim.onMenu(s).slice(0, 2).forEach(([x], i) => { const len = L.face === 'y' ? L.w : L.d, u = len + .12 + i * .62, v = .3 - i * .1, q = L.face === 'y' ? P(L.x + u, L.y + L.d - v) : P(L.x + L.w - v, L.y + L.d - u); this.put(this.sprite('m' + x.pic, [-36, -62, 36, 10], c => { ell(c, 2, 0, 19, 6, 'rgba(27,58,92,.18)'); c.scale(.78, .78); Gear.draw(c, x.pic); }), q[0], q[1]); }); if (stall(s)) side();
       if (r && r.open && S.phase === 'day') r.serv.forEach((v, i) => {
         if (v.who === 'owner' && !this.ownerIn) return;
@@ -468,22 +497,27 @@
         const bob = v.cur && !this.calm.matches ? Math.abs(Math.sin(this.time * 7 + i)) * 1.6 : 0; this.put(this.sprite('s' + v.who + o.shirt, [-20, -60, 20, 8], c => person(c, { ...o, apron: true })), q[0], q[1] - bob);
       });
       this.put(this.sprite('f' + key, B, c => shopFront(c, s, L)), p[0], p[1]);
-      things(false); for (const [x, y, c] of bad) { circ(g, x, y, 11, '#fff'); circ(g, x, y, 9, c); g.fillStyle = '#fff'; g.font = '700 14px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y + 5); } // worn out or broken
-      if (this.cam.z > .5) { const k = this.sim.knowOf(s.type); if (k < 1) { const q = P(L.x + L.w / 2, L.y + L.d / 2), x = q[0] - 34, y = q[1] - (stall(s) ? 128 : 150 + tl), n = Math.round(k * 100); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 5, y - 5, 78, 22, 11); g.fill(); g.fillStyle = '#dfe3f0'; g.beginPath(); g.roundRect(x, y, 34, 12, 6); g.fill(); g.fillStyle = '#1d8050'; g.beginPath(); g.roundRect(x, y, Math.max(8, 34 * k), 12, 6); g.fill(); g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'left'; g.fillStyle = '#1c2350'; g.fillText(n + '%', x + 39, y + 10.5); } } // how well you know this business
+      things(false);
       if (this.sim.works(s, S.day)) this.put(this.sprite('works' + id, B, c => { const f = L.face === 'y', len = f ? L.w : L.d, q = (u, z) => f ? P(u, L.d + .55, z) : P(L.w + .55, L.d - u, z); for (const z of [30, 62]) line(c, [q(-.1, z), q(len + .1, z)], '#c98f4c', 6); for (let i = 0; i <= 3; i++) line(c, [q(i * len / 3, 0), q(i * len / 3, 84)], '#e2b277', 4); line(c, [q(0, 0), q(len / 3, 30)], '#a87439', 3); line(c, [q(len * 2 / 3, 30), q(len, 62)], '#a87439', 3); for (const u of [.1, len - .1]) { const a = q(u, 0); poly(c, [[a[0] - 7, a[1] + 8], [a[0] + 7, a[1] + 8], [a[0] + 2, a[1] - 14], [a[0] - 2, a[1] - 14]], '#ff7a2f'); poly(c, [[a[0] - 5, a[1] - 1], [a[0] + 5, a[1] - 1], [a[0] + 3.4, a[1] - 6], [a[0] - 3.4, a[1] - 6]], '#fff'); } }), p[0], p[1]);
-      const o = P(L.x + L.w / 2, L.y + L.d / 2);
+      this.marks(g, id, L, s, S, T);
+    }
+    marks(g, id, L, s, S, T) { // names, and what is wrong
+      const r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s) + (stall(s) ? 0 : s.level * 6), bad = []; if (s.use && this.cam.z > .45) for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !(stall(s) && x[0] === 'seen')) { const st = this.sim.itemState(s, x[0]); if (st !== 'worn' && st !== 'broken') continue; const a = spotAt(L, x[0]), q = this.Q(...a), z = a[3]; bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); }
+      for (const [x, y, c] of bad) { circ(g, x, y, 11, '#fff'); circ(g, x, y, 9, c); g.fillStyle = '#fff'; g.font = '700 14px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y + 5); } // worn out or broken
+      if (this.cam.z > .5) { const k = this.sim.knowOf(s.type); if (k < 1) { const q = this.Q(L.x + L.w / 2, L.y + L.d / 2), x = q[0] - 34, y = q[1] - (stall(s) ? 128 : 150 + tl), n = Math.round(k * 100); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 5, y - 5, 78, 22, 11); g.fill(); g.fillStyle = '#dfe3f0'; g.beginPath(); g.roundRect(x, y, 34, 12, 6); g.fill(); g.fillStyle = '#1d8050'; g.beginPath(); g.roundRect(x, y, Math.max(8, 34 * k), 12, 6); g.fill(); g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'left'; g.fillStyle = '#1c2350'; g.fillText(n + '%', x + 39, y + 10.5); } } // how well you know this business
+      const o = this.Q(L.x + L.w / 2, L.y + L.d / 2);
       if (Object.keys(s.missing).length && !this.calm.matches) for (let i = 0; i < 4; i++) { const a = (this.time * .35 + i / 4) % 1; g.globalAlpha = .55 * (1 - a); circ(g, o[0] + Math.sin(i * 3 + this.time) * 9, o[1] - 76 - tl - a * 70, 9 + a * 13, '#5c5670'); g.globalAlpha = 1; }
       const own = s.name && this.cam.z > .42 && !(r && S.phase === 'day' && !r.open); if (own) this.tag(g, o[0], o[1] - (stall(s) ? 122 : 142 + tl), s.name, '#1d8050');
       if (s.party && S.day - s.party.day < 7) this.bunting(g, L, tl);
       if (r && S.phase === 'day') { const txt = !r.open ? r.why : r.stock <= 0 && S.t < 47 ? 'Sold out' : r.spilled && S.t - r.spilled < 2.5 ? 'Spill!' : ''; if (txt) this.tag(g, o[0], o[1] - (stall(s) ? 122 : 142 + tl), txt, r.open ? '#c21f3a' : '#1c2350'); }
     }
     bunting(g, L, tl) { // little flags and balloons in the first week
-      const t = this.calm.matches ? 0 : this.time, C = ['#e8343f', '#ffd23f', '#2fa866', '#2f6fd6', '#f26ca7'], f = L.face === 'y', len = f ? L.w : L.d, q = (u, z) => f ? P(L.x + u, L.y + L.d + .3, z) : P(L.x + L.w + .3, L.y + L.d - u, z), z = 96, ps = []; for (let i = 0; i <= 10; i++) ps.push(q(i * len / 10, z - Math.sin(i / 10 * Math.PI) * 16));
+      const t = this.calm.matches ? 0 : this.time, C = ['#e8343f', '#ffd23f', '#2fa866', '#2f6fd6', '#f26ca7'], f = L.face === 'y', len = f ? L.w : L.d, q = (u, z) => f ? this.Q(L.x + u, L.y + L.d + .3, z) : this.Q(L.x + L.w + .3, L.y + L.d - u, z), z = 96, ps = []; for (let i = 0; i <= 10; i++) ps.push(q(i * len / 10, z - Math.sin(i / 10 * Math.PI) * 16));
       for (const u of [0, len]) { const a = q(u, 0), b = q(u, z); line(g, [a, b], '#e2b277', 4); for (let i = 0; i < 3; i++) { const x = b[0] + (i - 1) * 13 + Math.sin(t * 1.4 + i + u) * 3, y = b[1] - 26 - (i === 1 ? 12 : 0); line(g, [b, [x, y + 11]], '#ffffff', 1.4); circ(g, x, y, 11, C[(i + (u ? 2 : 0)) % 5]); circ(g, x - 3.5, y - 4, 2.6, 'rgba(255,255,255,.7)'); } }
       line(g, ps, '#fff', 2); ps.forEach((p, i) => { if (i < 10) { const n = ps[i + 1]; poly(g, [p, n, [(p[0] + n[0]) / 2 + Math.sin(t * 2 + i) * 1.5, (p[1] + n[1]) / 2 + 17]], C[i % 5]); } });
     }
     tag(g, x, y, txt, bg) { g.font = '600 13px Fredoka,sans-serif'; const w = g.measureText(txt).width + 18; g.beginPath(); g.roundRect(x - w / 2, y - 12, w, 23, 11); g.fillStyle = bg; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(txt, x, y + 4.5); }
-    gull(g, dt) { if (this.calm.matches) return; for (const b of this.gulls) { b.a += dt * .12; const p = P(N / 2 + Math.cos(b.a) * (18 + b.r * .5), N / 2 + Math.sin(b.a) * (18 + b.r * .5), 170), f = Math.sin(this.time * 5 + b.r) * 4; line(g, [[p[0] - 10, p[1] - f], [p[0], p[1]], [p[0] + 10, p[1] - f]], '#fff', 2.6); } }
+    gull(g, dt) { if (this.calm.matches) return; for (const b of this.gulls) { b.a += dt * .12; const p = this.Q(N / 2 + Math.cos(b.a) * (18 + b.r * .5), N / 2 + Math.sin(b.a) * (18 + b.r * .5), 170), f = Math.sin(this.time * 5 + b.r) * 4; line(g, [[p[0] - 10, p[1] - f], [p[0], p[1]], [p[0] + 10, p[1] - f]], '#fff', 2.6); } }
     weatherFx(g, wx, dark, lit, base) {
       const storm = wx === 'storm'; if (storm) wx = 'rain';
       const S = this.sim.S, w = this.cv.width, h = this.cv.height; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply';
@@ -492,13 +526,17 @@
       if (dark > 0) { g.globalAlpha = dark; g.fillStyle = '#4353a8'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
       g.restore();
       if (lit) { g.save(); g.globalCompositeOperation = 'lighter'; const s = this.sprite('glow', [-70, -70, 70, 70], q => { const a = q.createRadialGradient(0, 0, 2, 0, 0, 68); a.addColorStop(0, 'rgba(255,214,120,.55)'); a.addColorStop(1, 'rgba(255,190,90,0)'); q.fillStyle = a; q.fillRect(-70, -70, 140, 140); }); g.globalAlpha = Math.max(.25, dark); if (this.cam.z > .3) for (const [id, o] of this.shown) { const d = D.DISTRICTS[id]; this.off = [d.ox, d.oy]; for (const l of LAND[id].lamps) if (this.seen(l[0], l[1], 120 * this.cam.z)) { const p = P(l[0], l[1]); this.put(s, p[0] + o[0], p[1] + o[1] - 44); } } this.off = [0, 0]; g.restore(); }
+      this.rain(g, storm ? 'storm' : wx);
+    }
+    rain(g, wx) {
+      const storm = wx === 'storm'; if (storm) wx = 'rain';
       if (wx === 'rain') { g.save(); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.strokeStyle = 'rgba(235,245,255,.5)'; g.lineWidth = 1.5; g.beginPath(); const t = this.calm.matches ? 0 : this.time * 620; for (let i = 0; i < (storm ? 330 : 130); i++) { const x = (i * 97.3 + t * (storm ? .9 : .22)) % (this.w + 60) - 30, y = (i * 53.7 + t * (1 + i % 3 * .16)) % (this.h + 40) - 20; g.moveTo(x, y); g.lineTo(x + (storm ? 11 : 3.4), y + 15); } g.stroke(); g.restore(); }
     }
     floats(g, dt, T) {
       for (const f of T.fx.splice(0)) if (this.fx.length < 46) this.fx.push(f);
       g.textAlign = 'center'; g.font = '600 14px Fredoka,sans-serif'; g.lineWidth = 4; g.lineJoin = 'round';
       this.fx = this.fx.filter(f => (f.t += dt * (f.bad ? .55 : .95)) < 1);
-      if (this.cam.z > .3) for (const f of this.fx) { const o = D.DISTRICTS[f.d || 'old'], p = P(f.x + o.ox, f.y + o.oy); g.globalAlpha = Math.min(1, (1 - f.t) * 2.5); g.strokeStyle = f.bad ? '#c21f3a' : '#1c2350'; g.fillStyle = f.bad ? '#fff' : '#ffe28a'; const y = p[1] - 50 - f.t * 28; g.strokeText(f.txt, p[0], y); g.fillText(f.txt, p[0], y); } g.globalAlpha = 1;
+      if (this.cam.z > .3) for (const f of this.fx) { const o = D.DISTRICTS[f.d || 'old'], p = this.Q(f.x + o.ox, f.y + o.oy); g.globalAlpha = Math.min(1, (1 - f.t) * 2.5); g.strokeStyle = f.bad ? '#c21f3a' : '#1c2350'; g.fillStyle = f.bad ? '#fff' : '#ffe28a'; const y = p[1] - 50 - f.t * 28; g.strokeText(f.txt, p[0], y); g.fillText(f.txt, p[0], y); } g.globalAlpha = 1;
     }
     person(sx, sy) { // which customer is under the finger. The known one counts from further away
       let best = null; for (const w of this.sim.T.walkers) { if (w.st === 'out' && !w.reg) continue; const o = D.DISTRICTS[D.LOTS[w.shop].dist], a = this.toScreen(w.x + o.ox, w.y + o.oy, 24), r = Math.max(w.reg ? 30 : 20, 26 * this.cam.z), d = Math.hypot(a[0] - sx, (a[1] - sy) * .8); if (d < r && (w.st === 'q' && !w.hi || w.reg) && (!best || d - (w.reg ? 40 : 0) < best.d)) best = { w, d: d - (w.reg ? 40 : 0) }; } return best && best.w;
@@ -520,6 +558,6 @@
       return best;
     }
   }
-  View.pen = { person, circ, ell, poly, line };
+  View.pen = { person, circ, ell, poly, line }; View.kit = { P, still, rec, LAND, LANDS, ISLES, PIECES, placeDraw, shopBack, shopFront, site, vacant, stall, upOf, SPOT, STALL };
   root.View = View;
 })(this);

@@ -484,3 +484,6 @@ Fixed in version 40: the town stopped drawing while customers walked away from a
 | 314 | Which business comes first? | Big decisions | One gets your best people for a week, the others get less, and their managers notice |
 | 315 | Every evening ends with "Where" | Evening | You always see where you will be tomorrow and confirm it with one tap. Sick or typhoon: the page says why you stay home, which shops close, and when you choose again. An errand or meeting that falls on a typhoon moves to the next free day |
 | 316 | Covering a new branch | New branches | You run a new branch yourself only until somebody works there. Then you choose freely again |
+| 317 | The town in 3D | Town | The same town, solid, with sun, shadows that move with the day, lit windows and street lamps at night. Turn it with two fingers, the right mouse button, or Q and E. Flying to a shop looks straight again |
+| 318 | Never too heavy | Settings, "The town" | The 3D town comes a second after the start and only with a graphics chip. When it runs slowly it uses fewer pixels, then no shadows, then the drawn town comes back. You can also choose it yourself |
+| 319 | Traffic is back | Town | Jeepneys, tricycles and cars drive again and stop for people. A mistake had hidden them |

@@ -53,7 +53,7 @@ Open `index.html` in a browser.
 - `src/council.js`: the pages of these meetings. Without 3D everybody sits side by side in a picture.
 - `src/askview.js`: the question card, and the page of a failing business. Only returns HTML.
 - `src/hub.js`: the pages behind Business, Deals and Money, and the name of the way back. Only returns HTML.
-- `src/scene.js`: the office in 3D. It and `src/three.min.js` (three.js 0.188, MIT licence, its notice is in the file) are only loaded when the office page opens.
+- `src/scene.js`: the office in 3D. It and `src/three.min.js` (three.js 0.188, MIT licence, its notice is in the file) are only loaded when needed: for the office page, and three.js also for the town.
 - `src/room.js`: the meeting room in 3D. Loaded together with `scene.js`, only when somebody sits down.
 - `src/report.js`: what your people tell you in the evening, and the days for the charts. Also runs in Node.
 - `src/reportview.js`: the charts and the voices. Only returns HTML.
@@ -65,7 +65,8 @@ Open `index.html` in a browser.
 - `src/pages.js`: how record pages, footage, letters and the Grow page look.
 - `src/growview.js`: the garage of a shop: what it can do (`traits()` in `src/steer.js`), the parts you can fit (`buys()` there gives the order), and the next business. Only returns HTML.
 - `src/gear.js`: pictures of equipment and record books.
-- `src/view.js`: draws the town on a canvas.
+- `src/view.js`: draws the town on a canvas. Under the 3D town it only draws names, signs and marks.
+- `src/town3.js`: the town in 3D. Its pen takes the drawings of `view.js` and makes solid shapes out of them, so a new building is still drawn only once, in `view.js`. Loaded with `src/three.min.js` a second after the game has started, and only when the device has a graphics chip. Without one, when it runs too slowly, or when the player says so in the settings, the drawn town stays.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
 - `src/sound.js`: a generated tune, and the recorded sounds in `sounds/` (made with ElevenLabs). A soft tone takes their place if they do not load, for example when you open the file directly.
 - `src/purse.js`: your money on the top left, and what flies in and out of it.
