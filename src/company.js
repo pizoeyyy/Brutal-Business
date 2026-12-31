@@ -42,10 +42,10 @@
     setCare(id, on) { for (const s of this.S.shops) if (id === 'all' || s.id === id) s.care = on; if (id === 'all') this.S.careAll = on; },
     drag(s) { const c = this.cond(s); return { slow: 1 + Math.max(0, 70 - c) / 70 * .35, less: 1 - Math.max(0, 60 - c) / 60 * .25 }; }, // worn shops are slower and put people off
     wear(s, r) { // at closing time
-      this.itemsNight(s, r); const S = this.S, t = D.TYPES[s.type]; s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand / this.vol(s))) * (this.how(s).wear || 1); let cost = this.chances(s, r);
+      this.itemsNight(s, r); const S = this.S, t = D.TYPES[s.type], was = s.cond = this.cond(s); if (r.open) s.cond -= (.4 + .35 * Math.min(1.2, r.sold / t.demand / this.vol(s))) * (this.how(s).wear || 1); let cost = this.chances(s, r);
       if (s.care) { const c = this.careCost(s); cost += c; this.book('repair', -c); s.cond = Math.min(96, s.cond + 1.8); }
       else if (r.open && s.cond < 55 && this.rnd() < (55 - s.cond) / 55 * .08) { const c = Math.round(this.worth0(s) * .8 / 50) * 50; cost += c; this.book('repair', -c); s.cond += 22; S.mods.push({ on: s.id, demand: .45, days: 2, until: S.day + 2, why: 'Something broke' }); this.say(`Something broke at the ${nameOf(s)}. The repair cost ${peso(c)}, and it runs at half speed for two days.`, 'bad'); }
-      s.cond = clamp(s.cond, 5, 100); if (s.cond < 68 && !s.care && !S.toldWorn) { S.toldWorn = true; S.events.push({ type: 'worn', id: s.id }); } return cost;
+      s.cond = clamp(s.cond, 5, 100); if (r.open && !s.care) this.notice(s, 'place', was, s.cond, r); if (s.cond < 68 && !s.care && !S.toldWorn) { S.toldWorn = true; S.events.push({ type: 'worn', id: s.id }); } return cost;
     },
     // ---- logistics ---------------------------------------------------------------
     vanned() { // the shops your vans reach: the ones that cost most to supply

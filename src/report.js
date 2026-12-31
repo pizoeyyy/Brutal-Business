@@ -12,18 +12,19 @@
     fresh: () => ['We ordered the wrong things again. We are all still learning this.', 'Is there somebody who knows how this is done?'],
     price: (h, t) => ['Many said that it is expensive. Some did not buy.', `They look at the price of one ${t.item}, and then at me.`],
     worn: (h, t, x) => [`The ${x.item} is getting old. It slows us down.`, `Something is wrong with the ${x.item}.`],
+    old: (h, t, x) => [`The ${x.item} will not last much longer. We should think about a new one.`, `I fixed the ${x.item} again today. It is getting old.`],
     side: (h, t, x) => [`${x.n} people took the ${x.name}. They like it.`, `The ${x.name} went well. ${x.n} today.`],
     slow: () => ['I am still slow. It is better when you are beside me.', 'I am still learning where everything is.'],
     good: h => [`A good day. ${h.units} people bought something.`, 'No problems today, Boss.', 'People were in a good mood today.'],
   };
-  const MOOD = { late: -1, soldout: 0, left: 0, long: -1, quiet: 0, loose: -1, fresh: 0, price: 0, worn: -1, side: 1, slow: 0, good: 1, till: -1, slip: 0 };
+  const MOOD = { late: -1, soldout: 0, left: 0, long: -1, quiet: 0, loose: -1, fresh: 0, price: 0, worn: -1, old: 0, side: 1, slow: 0, good: 1, till: -1, slip: 0 };
   const add = {
     dayTalk(s) { // [{ p, k, text, mood, go }] from the people who worked in this shop today
       const S = this.S, h = s.hist[s.hist.length - 1], t = D.TYPES[s.type]; if (!h || h.day !== S.day || !h.open) return [];
       const crew = s.staff.map(i => S.staff[i]).filter(p => p && (h.who || []).includes(p.name)); if (!crew.length) return [];
       const why = this.shopWhy(s), go = k => (why.find(x => x.k === k) || {}).go || null, y = h.why || {}, L = [], put = (k, x, to) => L.push({ k, x, go: to === undefined ? go(k) : to });
       for (const w of why) if (['late', 'soldout', 'left', 'long', 'quiet', 'loose', 'fresh'].includes(w.k)) put(w.k, { sup: this.supOf(s).late ? D.SUPPLIERS[t.style][this.sup(t.style).at] : 'The delivery', alone: crew.length < 2 && !h.owner });
-      const worn = this.tired().find(x => x.s === s); if (worn) put('worn', { item: low(this.itemName(s, worn.k || worn.g)) }, `shops:${s.id}:gear`); if ((y.price || 0) > h.want * .25) put('price', {}, `shops:${s.id}:price`);
+      const worn = this.tired(45).find(x => x.s === s); if (worn) put(worn.at < 30 ? 'worn' : 'old', { item: low(this.itemName(s, worn.k)) }, `shops:${s.id}:store`); if ((y.price || 0) > h.want * .25) put('price', {}, `shops:${s.id}:price`);
       const side = h.menu && this.sideDay(s).sort((a, b) => b.n - a.n)[0]; if (side && side.n > 4 && side.got > 0) put('side', { n: side.n, name: low(side.x.n) }, `shops:${s.id}:menu`);
       const said = [], m = this.managerOf(s.id); crew.sort((a, b) => (b === m) - (a === m) || b.trained - a.trained);
       for (const p of crew.slice(0, 3)) {

@@ -3,7 +3,7 @@
 (function (root) {
   const D = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.DATA;
   const LAST = { seen: 60, keep: 70, nice: 55, fast: 65, more: 60, big: 80 }; // days of normal work in a small shop until it falls apart
-  const WORN = 30, low = t => t[0].toLowerCase() + t.slice(1), name = (s, k) => D.GEAR[s.type].find(x => x[0] === k)[1], small = s => !!D.START[s.type];
+  const WORN = 30, LOW = 45, ROOM = 70, low = t => t[0].toLowerCase() + t.slice(1), name = (s, k) => D.GEAR[s.type].find(x => x[0] === k)[1], small = s => !!D.START[s.type];
   const add = {
     itemName(s, k) { return name(s, k); },
     itemAt(s, k) { return !s.gear[k] ? 0 : s.use && s.use[k] !== undefined ? s.use[k] : 100; },
@@ -14,12 +14,23 @@
     againCost(s, k) { return Math.max(100, Math.round(D.gearCost(s.type, k) * (small(s) ? .45 : .3) * (100 - this.itemAt(s, k)) / 100 / 50) * 50); }, // the seller takes the old one back
     itemsNight(s, r) { // called after closing
       if (!r.open) return; const S = this.S, t = D.TYPES[s.type], load = .6 + .4 * Math.min(1.4, r.sold / t.demand / this.vol(s));
-      for (const k in s.gear) { const a = this.itemState(s, k), c = this.itemAt(s, k); s.use = s.use || {}; s.use[k] = Math.max(0, c - this.itemWear(s, k) * load); const b = this.itemState(s, k); if (a === b || b !== 'worn' && b !== 'broken') continue;
-        this.say(`${name(s, k)} at the ${this.called(s)}: ${b === 'worn' ? 'worn out, it only helps half as much' : 'broken'}.`, 'bad');
+      for (const k in s.gear) { const a = this.itemState(s, k), c = this.itemAt(s, k); s.use = s.use || {}; s.use[k] = Math.max(0, c - this.itemWear(s, k) * load); const b = this.itemState(s, k); this.notice(s, k, c, s.use[k], r); if (a === b || b !== 'worn' && b !== 'broken') continue;
         if (!S.toldItem && !this.asker(s)) { S.toldItem = S.day; S.events.push({ type: 'wearout', id: s.id, k }); } }
     },
+    // ---- people tell you before it is too late ----------------------------------------------
+    notice(s, k, was, now, r) { // k: a piece of equipment, or 'place' for the shop itself. Three times: getting old, worn, broken
+      const S = this.S, marks = k === 'place' ? [ROOM, 55] : [LOW, WORN, 0], hit = marks.some(m => was > m && now <= m), old = (s.rpt || {})[k], bad = now <= marks[1]; if (!hit && !(bad && (!old || S.day - old.day > 6))) return; // still not fixed: they say it again after a week
+      const crew = this.staffOn(s, S.day), p = this.seniorOf(s.id) || crew[0], by = p && crew.includes(p) ? p : crew[0]; if (!by && !r.owner) return; (s.rpt = s.rpt || {})[k] = { day: S.day, who: by ? by.id : '', again: !hit && !!old };
+    },
+    roomWear(s) { return s.care ? 0 : .7 * (this.how(s).wear || 1); }, // the place itself, on an ordinary day
+    reports() { // what they told you today: [{ s, k, by, at, text }], worst first. by: nothing if you saw it yourself
+      const S = this.S, L = []; for (const s of S.shops) for (const k in s.rpt || {}) {
+        const x = s.rpt[k], room = k === 'place', at = room ? this.cond(s) : this.itemAt(s, k); if (x.day !== S.day || !room && !s.gear[k] || at > (room ? ROOM : LOW)) continue; const n = room ? '' : low(name(s, k)), d = room ? 0 : Math.max(1, Math.round((at - WORN) / this.itemWear(s, k)));
+        L.push({ s, k, at, by: S.staff[x.who] || null, text: (x.again ? 'Still not fixed. ' : '') + (room ? at < 55 ? 'This place is falling apart. Something can break any day.' : 'Things squeak and leak here. We need repairs.' : at <= 0 ? `The ${n} is broken. It does nothing now.` : at <= WORN ? `The ${n} is worn out. It only helps half as much.` : `The ${n} is getting old. In about ${d} day${d > 1 ? 's' : ''} it is worn out.`) });
+      } return L.sort((a, b) => a.at - b.at);
+    },
     again(id, k, cost) { // buy the same thing again
-      const s = this.shop(id), c = cost || (s && this.againCost(s, k)); if (!s || !s.gear[k] || this.itemAt(s, k) > 80 || this.S.cash < c) return false; this.book('repair', -c); s.use = s.use || {}; s.use[k] = 100; this.S.req = (this.S.req || []).filter(q => q.shop !== id || q.k !== k); return true;
+      const s = this.shop(id), c = cost || (s && this.againCost(s, k)); if (!s || !s.gear[k] || this.itemAt(s, k) > 80 || this.S.cash < c) return false; this.book('repair', -c); s.use = s.use || {}; s.use[k] = 100; if (s.rpt) delete s.rpt[k]; this.S.req = (this.S.req || []).filter(q => q.shop !== id || q.k !== k); return true;
     },
     tired(max) { const L = []; for (const s of this.S.shops) for (const k in s.gear) if (this.itemAt(s, k) < (max || WORN)) L.push({ s, k, at: this.itemAt(s, k), c: this.againCost(s, k) }); return L.sort((a, b) => a.at - b.at); }, // worst first
     // ---- somebody else asks, you approve ------------------------------------------------

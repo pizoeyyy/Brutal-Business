@@ -414,3 +414,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 256 | How well each supplier knows you | Choosing a supplier, Suppliers page, evening Calendar | A bar in four steps for each of them. Under yours: what the next step saves a day, and what it takes |
 | 257 | What a visit or gift changed | Day review, the same evening | The new part of the bar is green. A gift can be sent from the supplier card |
 | 258 | A friendship about to fade | Day review | Shown in the last week before it fades, with Visit |
+| 259 | Map button | Left of the goal line, under your money | Opens the five parts of town, with how many businesses you have in each. A tap beside it closes it |
+| 260 | Store tab | Your business, between People and Grow | Every piece of equipment with its health in percent, worst first, and the days it still has. Below it the place itself, repairs and maintenance |
+| 261 | People report worn equipment | Day review | At 45% (getting old), 30% (worn) and 0% (broken), by the person who worked there. Again after a week if nothing was done. If you were alone, you notice it yourself |

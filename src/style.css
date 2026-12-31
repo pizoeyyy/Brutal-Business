@@ -13,7 +13,7 @@ header>*{pointer-events:auto}
 #cash{font:400 31px/1.15 'Titan One',Fredoka,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#cash.neg{color:var(--red)}
 #hp{display:flex;align-items:center;gap:8px}#hp i{flex:1;height:13px;border-radius:7px;background:#e3e0ee;overflow:hidden}#hp b{display:block;height:100%;border-radius:7px;background:#ff5d5d;transition:width .5s}
 #date{font-size:15px;font-weight:600;color:var(--dim);line-height:1.1}
-#isles{display:flex;flex-wrap:wrap;gap:6px;max-width:330px}#isles[hidden]{display:none}#isles button{background:#fff;border-radius:16px;padding:0 13px;min-height:36px;font-size:15px;font-weight:600;box-shadow:0 3px 0 #1b3a5c33}#isles button[aria-pressed=true]{background:var(--yellow)}
+#under{display:flex;gap:6px;align-items:flex-start}#isles{position:relative;flex:none}#isles[hidden]{display:none}#mapb{display:grid;justify-items:center;align-content:center;width:52px;height:44px;border-radius:14px;background:#fff;font-size:13px;font-weight:600;line-height:1;gap:1px;box-shadow:0 3px 0 #1b3a5c33}#mapb[aria-expanded=true]{background:var(--yellow)}.places{position:absolute;left:0;top:50px;z-index:5;display:grid;gap:2px;width:220px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 10px 30px #10194055}.places button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:13px;text-align:left}.places b{font-weight:600;font-size:16px}.places small{font-size:13px;color:var(--dim)}.places button:hover{background:#f1f3fa}.places button[aria-pressed=true]{background:var(--yellow)}.places [aria-pressed=true] small{color:var(--ink)}
 #goal{background:var(--ink);color:#fff;border-radius:18px;padding:7px 16px;font-size:15px;text-align:left;max-width:min(400px,60vw);min-height:36px}
 nav{position:fixed;right:14px;top:12px;display:flex;gap:8px;z-index:3}
 nav button{position:relative;width:68px;height:62px;border-radius:18px;background:#fff;box-shadow:0 5px 0 #1b3a5c44;display:grid;place-items:center;align-content:center;gap:1px;font-size:14px;line-height:1}
@@ -74,10 +74,10 @@ label.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointe
  #dock{grid-template-columns:minmax(0,1fr);bottom:8px;width:calc(100vw - 14px);gap:12px}#speed{grid-template-columns:repeat(4,minmax(0,1fr));order:-1;padding:5px;border-radius:16px;width:min(300px,100%);justify-self:center;box-shadow:0 4px 0 var(--wood2)}#speed button{height:44px}#choose{order:-2;margin:0}
  #board{padding:6px;gap:4px;border-radius:18px}.day{height:88px;border-radius:11px}.day em{font-size:14px;flex-direction:column;gap:1px}.day .m{height:28px;width:22px}.day small{font-size:13px;margin-bottom:8px}
  aside{left:0;right:0;width:100%;top:auto;bottom:0;height:min(61vh,600px);border-radius:24px 24px 0 0}#toasts{left:8px;top:122px}
- .day q{font-size:0;width:9px;height:9px;padding:0;border-radius:5px;background:#1d8050;top:5px;right:4px}#isles button{font-size:14px}#date{font-size:14px}
+ .day q{font-size:0;width:9px;height:9px;padding:0;border-radius:5px;background:#1d8050;top:5px;right:4px}#date{font-size:14px}
  .pin{font-size:14px;padding:0 12px 0 6px}
 }
-@media(max-width:520px){nav{flex-direction:column;gap:2px;top:5px;right:6px}nav button{width:58px;height:44px;box-shadow:0 2px 0 #1b3a5c44}nav svg{width:17px;height:17px}#goal{max-width:calc(100vw - 80px)}#cash{font-size:25px}#toasts{max-width:calc(100vw - 80px)}}
+@media(max-width:520px){nav{flex-direction:column;gap:2px;top:5px;right:6px}nav button{width:58px;height:44px;box-shadow:0 2px 0 #1b3a5c44}nav svg{width:17px;height:17px}#goal{max-width:calc(100vw - 138px)}#cash{font-size:25px}#toasts{max-width:calc(100vw - 80px)}}
 @media(max-height:560px){.day{height:78px}.day .m{height:30px}#speed button{height:36px}aside{bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #ring{position:fixed;border:4px solid var(--yellow);border-radius:24px;box-shadow:0 0 0 3px var(--ink);pointer-events:none;z-index:6;animation:ring 1.6s ease-in-out infinite}
@@ -332,3 +332,7 @@ aside.eve{display:flex;flex-direction:column}.page0{flex:1 0 auto}.eve .stick{bo
 .ties{width:100%}.ties i{background:linear-gradient(90deg,#e8743f var(--a,0%),#1d8050 var(--a,0%) var(--b,0%),#d9dcea var(--b,0%))}.sel .bo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.sel .bo b{font-size:14px}.sel .bo small{grid-column:1/-1;line-height:1.25}.card:has(.sup3 .bo) .btns .btn{flex:1 1 76px;padding-inline:6px}.sel .bo .ties,.rowb .ties,.buy .ties,.nonbiz .ties{margin:3px 0}.duer.met .ties{grid-column:1;margin:4px 0}
 .duer.met u{grid-row:1/4}
 .fullc .nonbiz:has(.ties) .btn{display:block;margin-top:8px}
+@media(max-width:420px){.day.now em{font-size:12.5px;letter-spacing:-.3px}}
+/* ---- the store tab ---- */
+.store{display:grid;gap:8px}.store h3{margin:6px 0 0}.hp2{font-style:normal;font-weight:600;font-size:15px}.duer.eqr>*{min-width:0}.duer.eqr em,.duer.eqr u{grid-row:1/4}
+.hp2.so{color:#8a4a00}

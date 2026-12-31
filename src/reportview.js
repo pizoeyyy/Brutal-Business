@@ -27,7 +27,7 @@
     }
     function voices(all) { // what your people say, and one tap to do something about it
       const g = sim(), L = g.allTalk(), many = g.S.shops.length > 1, show = all ? L : L.slice(0, 5); if (!L.length) return '<p class="dim">Nobody worked for you today, so nobody has anything to tell.</p>';
-      const btn = x => !x.go ? '' : `<button type="button" class="link in" data-go="${x.go}">${x.k === 'till' ? 'Ask about it' : x.label || { worn: 'See equipment', price: 'Look at the price', side: 'See the menu' }[x.k] || 'Look'}</button>`;
+      const btn = x => !x.go ? '' : `<button type="button" class="link in" data-go="${x.go}">${x.k === 'till' ? 'Ask about it' : x.label || { worn: 'See the store', old: 'See the store', price: 'Look at the price', side: 'See the menu' }[x.k] || 'Look'}</button>`;
       return `<div class="vcs">${show.map(x => `<div class="vc">${pface(x.p, x.mood, 48)}<div><b>${esc(x.p.name)}</b>${many ? `<small>${esc(tname(x.s.id))}</small>` : ''}<p>“${esc(x.text)}”</p>${btn(x)}</div></div>`).join('')}</div>${L.length > show.length ? `<button type="button" class="more1" data-voices="1">Hear ${L.length - show.length} more</button>` : ''}<p class="dim">They tell you what they saw. Compare it with the numbers: not everybody says everything.</p>`;
     }
     return { charts, voices };
