@@ -35,6 +35,9 @@ Open `index.html` in a browser.
 - `src/slots.js`: three places to keep a game.
 - `src/boss.js`: the evenings of a large company: the big decisions, and what managers do by themselves. Also runs in Node.
 - `src/tree.js`: the rules of the menu and of becoming another business. Also runs in Node.
+- `src/clues.js`: clues for tomorrow: the last day, the weather, the seasons.
+- `src/stake.js`: counter offers, and money in a business that somebody else runs.
+- `src/stakeview.js`: the pages for both. Only returns HTML.
 - `src/treeview.js`: the pages Menu and Tree of a shop. Only returns HTML.
 - `src/nights.js`: the one job you do every evening, and how well you know your first business. Also runs in Node.
 - `src/trade.js`: why many businesses are harder than one: learning, shops nobody sees, paperwork. Also runs in Node.

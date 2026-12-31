@@ -128,7 +128,7 @@
       if (S.case) add('A court case', -.05); if (S.slump) add('Hard times', -.3); if (S.shield) add('Under court protection', -.5); return out;
     },
     firmWorth(k = 1) { // the whole company, for everyone who owns a part of it
-      const S = this.S, q = clamp(1 + this.firmSees().reduce((a, x) => a + x[1], 0), .2, 1.7), land = Object.keys(S.land).reduce((a, id) => a + this.landNet(id), 0); return Math.max(0, Math.max(0, this.month().profit / 28) * 84 * q * k + land + S.cash - this.debt());
+      const S = this.S, q = clamp(1 + this.firmSees().reduce((a, x) => a + x[1], 0), .2, 1.7), land = Object.keys(S.land).reduce((a, id) => a + this.landNet(id), 0); return Math.max(0, Math.max(0, this.month().profit / 28) * 84 * q * k + land + (S.stakes || []).reduce((a, k) => a + this.stakeWorth(k), 0) + S.cash - this.debt());
     },
     seekBuyer() { const S = this.S; if (S.buyer || S.shops.length < 8 || S.shield || S.float || S.day - (S.lastBuyer || -99) < 56) return false; S.buyer = { day: S.day + 21 }; Object.values(S.staff).forEach(p => this.warm(p, -.1)); return true; },
     finish(how, whole) { const S = this.S; S.ended = { how, whole: Math.round(whole), mine: Math.round(whole * S.own), purse: Math.round(S.purse), day: S.day, shops: S.shops.length, people: Object.keys(S.staff).length, health: Math.round(S.health), own: S.own, start: S.shops[0].type, life: S.life ? 1 : 0 }; S.events = [{ type: 'ended' }]; },

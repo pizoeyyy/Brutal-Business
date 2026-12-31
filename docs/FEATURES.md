@@ -353,3 +353,16 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 215 | The end of one life | Card | Days, where the money went, who stole. A reload does not undo it. It stays in the list of what you built before |
 | 216 | The tree before you choose | Start screen, What it can become | Tap a step: what it costs, how long it is closed, what it brings a day |
 | 217 | The tree of a deal | A call, the terms, Deals, Find, a place you build | Shows the tier it starts on, the steps you skip, and what comes after |
+
+## Added in version 21
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 218 | The calendar every evening | Where I’ll be | Two weeks, or the whole month. Tap a day and choose where you will be on that day |
+| 219 | What you sold, next to the amount | Where I’ll be, How many. Also in Business | Today: made, sold, wanted, price, profit. Five days of what people wanted and what you sold. Red means that people went home with nothing |
+| 220 | A clue about the weather | The same page | What this weather does to this shop, and how many people wanted one the last time |
+| 221 | Seasons with a name | Top of the screen, the clues, Calendar, Seasons | Summer, rain, cool season, Christmas. They were always in the sales. A card comes a week before a season that changes your sales |
+| 222 | Counter offers | The card with the terms | Four things to ask for, the numbers before and after, what is good and bad, and how likely a yes is. You ask once |
+| 223 | Only put money in | A deal, after one meeting | They run it, you get a part of the profit every Sunday. Good and bad, and next to running it yourself |
+| 224 | Your investments | Deals, Invested | What you paid, what came back, each Sunday. Look at their books, ask for missing money, sell your part |
+| 225 | An investment can fail | Cards | They ask for more money, they close, or they disappear. Checks and a contract help |

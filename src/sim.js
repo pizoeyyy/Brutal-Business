@@ -78,7 +78,7 @@
     }
     note(cat, amt) { const L = this.today(); L[cat] = (L[cat] || 0) + amt; if (cat === 'sales') this.S.qSales += amt; }
     today() { const l = this.S.ledger; if (!l.length || l[l.length - 1].day !== this.S.day) { l.push({ day: this.S.day }); if (l.length > 120) l.shift(); } return l[l.length - 1]; }
-    static profit(L) { return ['sales', 'supplies', 'wages', 'rent', 'home', 'interest', 'mistakes', 'refund', 'fines', 'share', 'other', 'tax', 'repair', 'stolen', 'guard', 'waste', 'bills', 'lots', 'haul', 'abroad', 'ads', 'bets', 'mix', 'night'].reduce((a, k) => a + (L[k] || 0), 0); }
+    static profit(L) { return ['sales', 'supplies', 'wages', 'rent', 'home', 'interest', 'mistakes', 'refund', 'fines', 'share', 'other', 'tax', 'repair', 'stolen', 'guard', 'waste', 'bills', 'lots', 'haul', 'abroad', 'ads', 'bets', 'mix', 'night', 'stake'].reduce((a, k) => a + (L[k] || 0), 0); }
 
     // ---- planning -------------------------------------------------------
     dist(id) { return (D.LOTS[id] || D.PLACES[id] || D.LOTS.stand).dist; }
@@ -542,10 +542,11 @@
       else if (S.health <= 4) { S.sick = 2; S.events.push({ type: 'sick' }); }
       this.people();
       // the real goal: a week off that pays for itself
+      this.stakeNight(); this.seasonNight();
       const L = this.today(), p = Sim.profit(L); S.qProfit += p - (L.tax || 0); this.ownerNight(p - (L.tax || 0));
       if (A.k === 'rest' && !S.sick) { S.free++; S.freeSum = (S.freeSum || 0) + p; } else { S.free = 0; S.freeSum = 0; }
       if (S.freeSum > 0) { S.bestFree = S.bestFree || {}; S.bestFree[S.ch] = Math.max(S.bestFree[S.ch] || 0, S.free); }
-      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or ' + (S.life ? 'your one life is over.' : 'you lose ' + (this.reach() ? 'shops.' : 'the new shops.')), 'bad'); if (S.broke >= 5 && !(this.dumpLand() && S.cash >= -this.limit() && !(S.broke = 0))) this.fall();
+      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or ' + (S.life ? 'your one life is over.' : 'you lose ' + (this.reach() ? 'shops.' : 'the new shops.')), 'bad'); if (S.broke >= 5 && !(this.lastThings() && S.cash >= -this.limit() && !(S.broke = 0))) this.fall();
       S.evening = S.stop === 'day' || (S.stop === 'week' && this.dow(S.day) === 6);
       this.guideNight(); this.openedNight(); this.funNight(); this.bigMoments(p); T.walkers = []; S.phase = 'night'; S.t = 0;
     }
@@ -685,11 +686,11 @@
     }
 
     // ---- deals ----------------------------------------------------------
-    termsOf(id, better) { const x = D.DEALS[id]; return { cost: better && x.betterCost || x.cost, fund: x.fund, share: better && x.betterShare !== undefined ? x.betterShare : x.share, credit: id === 'canteen' ? (better ? 7 : 14) : (D.TYPES[id].creditDays || 0), better: !!better }; }
+    termsOf(id, better) { if (typeof better === 'string') return this.counterTerms(id, better); const x = D.DEALS[id]; return { cost: better && x.betterCost || x.cost, fund: x.fund, share: better && x.betterShare !== undefined ? x.betterShare : x.share, credit: id === 'canteen' ? (better ? 7 : 14) : (D.TYPES[id].creditDays || 0), better: !!better }; }
     haggle(id) { const S = this.S, st = this.shop('stand'); return S.deals[id].better = this.rnd() < .2 + st.rep / 220 + S.health / 330 + (S.deals[id].soft || 0); }
     called(s) { return s.name || D.TYPES[s.type].name.toLowerCase(); }
-    sign(id, better, safe) { const d = this.S.deals[id]; delete d.better; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say((safe ? 'You signed a contract with ' : 'You shook hands with ') + this.who(id) + '. Now the real work starts.', 'good'); }
-    walkAway(id) { const d = this.S.deals[id]; delete d.better; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
+    sign(id, better, safe) { const d = this.S.deals[id]; delete d.better; delete d.asked; d.state = 'signed'; d.steps = {}; d.terms = this.termsOf(id, better); d.build = Math.ceil(D.DEALS[id].build * (this.perk('builder') ? .5 : 1)); d.paid = false; d.ready = false; this.S.events.shift(); this.say((safe ? 'You signed a contract with ' : 'You shook hands with ') + this.who(id) + '. Now the real work starts.', 'good'); }
+    walkAway(id) { const d = this.S.deals[id]; delete d.better; delete d.asked; d.state = 'hidden'; d.met = 0; d.back = this.S.day + 21; d.no = this.S.day + 14; this.S.events.shift(); }
     ownCost(id) { const t = this.S.deals[id].terms; return this.buildCost(t); }
     buildCost(t) { const n = t.cost * this.S.eco.ix.build, k = n > 1e6 ? 10000 : n > 1e5 ? 1000 : 100; return Math.round((n - t.fund) / k) * k; } // materials go up and down
     startBuild(id) { const d = this.S.deals[id], c = this.ownCost(id); if (d.paid || this.S.cash < c || this.S.shield) return false; d.paid = true; d.sum = c; this.book('build', -c); this.tempted(id); this.offerSite(id); return true; }
@@ -751,5 +752,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

@@ -12,7 +12,7 @@
     lookOf(id) { const d = this.S.deals[id]; return d && d.who ? D.OTHERS[d.who - 1][1] : D.DEALS[id].look; },
     meetAt(id) { return this.S.deals[id].who ? 'cafe' : D.DEALS[id].place; },
     termsText(id, better) {
-      const x = D.DEALS[id], t = this.termsOf(id, better), text = better ? x.better : x.terms; if (!this.S.deals[id].who) return text;
+      const x = D.DEALS[id], t = this.termsOf(id, better), text = better ? x.better : x.terms, own = typeof better === 'string' && better !== 'less'; if (own && !t.share) return `You pay ${peso(this.buildCost(t))} for everything. Nobody takes a part of the profit.`; if (!this.S.deals[id].who && !own) return text;
       return t.share ? `${this.who(id)} ${t.fund ? `pays ${peso(t.fund)} and ` : ''}takes ${Math.round(t.share * 100)}% of profit.` : text.split(x.who).join(this.who(id));
     },
     friends() { // people who know you well enough to tell you the truth
@@ -24,7 +24,7 @@
     badOdds(known) { const f = this.friends(); return known ? clamp(.5 - .06 * f, .15, .5) : clamp(.6 - .04 * f, .25, .6); },
     stranger(id, known) { // someone new on the phone
       const d = this.S.deals[id]; if (d.out || known) { const used = Object.values(this.S.deals).map(x => x.who), free = D.OTHERS.map((x, i) => i + 1).filter(i => !used.includes(i)), L = free.length ? free : [1]; d.who = L[Math.floor(this.dice(id, 3) * L.length)]; }
-      const bad = this.badOdds(known), r = this.dice(id, 1); d.nat = r < bad * .25 ? 'runs' : r < bad ? 'skims' : 'fine'; delete d.better; d.chk = {}; d.safe = d.ready = d.out = false; d.hole = d.flee = 0; delete d.man;
+      const bad = this.badOdds(known), r = this.dice(id, 1); d.nat = r < bad * .25 ? 'runs' : r < bad ? 'skims' : 'fine'; delete d.better; delete d.asked; d.chk = {}; d.safe = d.ready = d.out = false; d.hole = d.flee = 0; delete d.man;
     },
     other(id) { // drop this one and ask around for somebody else
       const S = this.S, d = S.deals[id]; if (!d || !(d.state === 'open' || d.state === 'signed' && !d.paid)) return false;
