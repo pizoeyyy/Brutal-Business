@@ -545,7 +545,7 @@
       const L = this.today(), p = Sim.profit(L); S.qProfit += p - (L.tax || 0); this.ownerNight(p - (L.tax || 0));
       if (A.k === 'rest' && !S.sick) { S.free++; S.freeSum = (S.freeSum || 0) + p; } else { S.free = 0; S.freeSum = 0; }
       if (S.freeSum > 0) { S.bestFree = S.bestFree || {}; S.bestFree[S.ch] = Math.max(S.bestFree[S.ch] || 0, S.free); }
-      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or you lose ' + (this.reach() ? 'shops.' : 'the new shops.'), 'bad'); if (S.broke >= 5 && !(this.dumpLand() && S.cash >= -this.limit() && !(S.broke = 0))) this.fall();
+      S.broke = S.cash < -this.limit() ? S.broke + 1 : 0; if (S.broke === 1) this.say('You owe everyone. Get back above −₱' + this.limit().toLocaleString('en-US') + ' within 5 days or ' + (S.life ? 'your one life is over.' : 'you lose ' + (this.reach() ? 'shops.' : 'the new shops.')), 'bad'); if (S.broke >= 5 && !(this.dumpLand() && S.cash >= -this.limit() && !(S.broke = 0))) this.fall();
       S.evening = S.stop === 'day' || (S.stop === 'week' && this.dow(S.day) === 6);
       this.guideNight(); this.openedNight(); this.funNight(); this.bigMoments(p); T.walkers = []; S.phase = 'night'; S.t = 0;
     }
@@ -731,10 +731,11 @@
     }
     owedTotal() { return this.S.loans.reduce((a, l) => a + l.left, 0) + (this.S.tab ? this.S.tab.owe : 0); }
     bust() { // bankruptcy is a reset, not an ending
-      const S = this.S; delete S.again; if (this.reach()) return this.fireSale(); const L = S.ledger.slice(-30), sum = {}; for (const d of L) for (const k in d) if (k !== 'day') sum[k] = (sum[k] || 0) + d[k];
+      const S = this.S; delete S.again; if (this.reach() && !S.life) return this.fireSale(); const L = S.ledger.slice(-30), sum = {}; for (const d of L) for (const k in d) if (k !== 'day') sum[k] = (sum[k] || 0) + d[k];
       const names = { supplies: 'Supplies', wages: 'Wages', rent: 'Rent', home: 'Home', interest: 'Loan interest', mistakes: 'Missing cash', refund: 'Refunds for mistakes', fines: 'Fines', build: 'Building new shops', share: 'Partners', tax: 'Tax', repair: 'Maintenance and repairs', haul: 'Delivery vans', abroad: 'Business abroad', bills: 'Office bills', ads: 'Advertising', other: 'Everything else' };
       const why = Object.entries(sum).filter(e => names[e[0]] && e[1] < 0).sort((a, b) => a[1] - b[1]).slice(0, 4).map(e => [names[e[0]], -e[1]]);
       const thieves = this.payees().filter(p => p.took || p.grab).map(p => [p.name, (p.took || 0) + (p.grab || 0)]);
+      if (S.life) { this.finish('broke', 0); Object.assign(S.ended, { why, thieves }); return; } // one life: it ends here
       S.events = [{ type: 'bust', only: S.shops.length < 2, sales: sum.sales || 0, why, thieves }];
       S.sites = {}; for (const s of S.shops) if (s.id !== 'stand' && S.deals[s.id]) { S.deals[s.id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[s.id].trend }; }
       for (const id in S.deals) if (S.deals[id].state === 'signed') S.deals[id] = { state: 'hidden', met: 0, back: S.day + 30, trend: S.deals[id].trend };

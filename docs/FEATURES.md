@@ -344,3 +344,12 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 211 | More tabs, less scrolling | Deals, meetings, evening, health check, hire, borrow | A meeting or a deal fits on one screen of a phone |
 | 212 | When to promote somebody | Morning card, and the page of the business | Once for the first senior and once for the first store manager: when, what it costs, what you get |
 | 213 | Three slots | More, Games, and the start screen | Save, load, new game, copy, delete. Deleting and saving over a game ask first |
+
+## Added in version 20
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 214 | One life | Start screen, a switch, off by default | If you go broke the game ends. No copies, no save code. A big company may still ask the court or an investor first |
+| 215 | The end of one life | Card | Days, where the money went, who stole. A reload does not undo it. It stays in the list of what you built before |
+| 216 | The tree before you choose | Start screen, What it can become | Tap a step: what it costs, how long it is closed, what it brings a day |
+| 217 | The tree of a deal | A call, the terms, Deals, Find, a place you build | Shows the tier it starts on, the steps you skip, and what comes after |

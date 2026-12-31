@@ -30,6 +30,19 @@
         return `<button type="button" class="tn ${here ? 'here' : past ? 'past' : t === to ? 'bld' : nx ? f >= 1 ? 'nx rdy' : 'nx' : sd ? 'sd' : 'far'}" data-node="${t}" aria-pressed="${t === at}" aria-label="${T[t].name}. ${say}" style="grid-area:${r < 0 ? '1/2/2/-1' : `${c + 2}/${r + 2}`}">${PIC(sicon(t), 36)}<b>${T[t].name.replace('Electronics', 'Electro&shy;nics').replace('market', '&shy;market')}</b>${nx && t !== to ? f >= 1 ? '<small>Open</small>' : lbar(f) : here ? '<small>You are here</small>' : t === to ? '<small>Being built</small>' : run ? '<small>You run one</small>' : past && big ? '<small>Skipped</small>' : ''}</button>`; }, big = a.col && !s.root;
       return `<div class="sec treep"><div class="row"><h3>What it can become</h3><b class="dim">${seen[0]} of ${seen[1]} tried</b></div>${big ? `<p class="dim">It was already tier ${a.col + 1} on the day you opened it.</p>` : ''}<div class="tree">${[...Array(deep + 1)].map((_, i) => `<i class="tier ${i === a.col ? 'on' : ''}" style="grid-area:${i ? i + 2 : 1}/1"><small>Tier</small>${i + 1}</i>`).join('')}${node(a.r, -1, 0)}${P.p.map((p, r) => `<h4 style="grid-area:2/${r + 2}">${P.t[r]}</h4>${p.map((t, c) => node(t, r, c + 1)).join('')}`).join('')}</div>${detail(s, at, a)}</div>`;
     }
+    // the same tree before you own anything: what this business can become. o: { at: the step you look at, start: the first business of a new game }
+    function peek(id, type, o) {
+      const g = sim(), a = g.spotIn({ type }); if (!a) return ''; const P = D.TREE[a.r], s = Sim.shop(id, g.S.day, {}, type); s.rep = 70; s.staff = [];
+      const mine = a.row < 0 ? P.p : [P.p[a.row]], ahead = P.p.map((p, r) => a.row < 0 ? p : r === a.row ? p.slice(a.col) : []), plan = {}; ahead.forEach((L, r) => L.forEach((t, i) => { const q = Object.assign({}, s, { type: i ? L[i - 1] : type, root: a.r }); plan[t] = [g.pathPlan(q, t), g.goal1(q, t), i ? L[i - 1] : type]; }));
+      const all = [a.r, ...P.p.flat()], at = all.includes(o.at) ? o.at : type, deep = Math.max(...P.p.map(p => p.length));
+      const node = (t, r, c) => { const here = t === type && (a.row < 0 ? r < 0 : r === a.row), past = !here && a.col && (r < 0 || r === a.row && c < a.col), x = !here && !past && r >= 0 && ahead[r].includes(t) && plan[t][0];
+        return `<button type="button" class="tn ${here ? 'here' : past ? 'past' : x ? 'nx' : 'far'}" data-peek="${t}" aria-pressed="${t === at}" aria-label="${T[t].name}. ${here ? 'You start here' : past ? 'You skip this' : x ? `About ${num(x.cost)} pesos` : 'Another path'}" style="grid-area:${r < 0 ? '1/2/2/-1' : `${c + 2}/${r + 2}`}">${PIC(sicon(t), 28)}<b>${T[t].name.replace('Electronics', 'Electro&shy;nics').replace('market', '&shy;market')}</b>${here ? '<small>You start here</small>' : past ? '<small>Skipped</small>' : ''}</button>`; };
+      const t = T[at], x = plan[at], more = mine.length > 1 ? `${mine.length} paths` : 'One path', steps = Math.max(...ahead.map(L => L.length));
+      const say = at === type ? `<p>${steps ? `You start here. ${more}, up to ${steps} step${steps > 1 ? 's' : ''}. ${mine.length > 1 ? 'You choose later, when it runs well.' : 'You take a step when it runs well.'} Tap a step to look at it.` : 'This is the last step of its path. It can still get bigger and open branches.'}</p>`
+        : x ? `<p>${D.ABOUT[at]}</p><div class="kv three3 pay3"><div><b>₱${h.short(x[0].cost)}</b>about, to pay</div><div><b>${x[0].days} days</b>closed</div><div><b>${x[0].day > 0 ? '₱' + h.short(x[0].day) : 'little'}</b>a day, once learned</div></div><p class="dim">After ${a1(T[x[2]].name)}.${x[1] ? ` You get there by selling: ${low(x[1].x.n)}.` : ''}</p>`
+        : `<p>${D.ABOUT[at] || 'This is where the tree begins.'}</p><p class="dim">${a.row >= 0 && (at === a.r || P.p[a.row].includes(at)) ? 'You start higher, so you skip this one.' : `Another path. ${T[type].name} is not on it.`}</p>`;
+      return `<div class="treep peek"><div class="tree mini">${[...Array(deep + 1)].map((_, i) => `<i class="tier ${i === a.col ? 'on' : ''}" style="grid-area:${i ? i + 2 : 1}/1"><small>Tier</small>${i + 1}</i>`).join('')}${node(a.r, -1, 0)}${P.p.map((p, r) => `<h4 style="grid-area:2/${r + 2}">${P.t[r]}</h4>${p.map((t, c) => node(t, r, c + 1)).join('')}`).join('')}</div><div class="slip pathd"><h3>${t.name}</h3>${say}</div></div>`;
+    }
     const GO = [[/^Sell/, 'menu'], [/^Know|work alone/, ''], [/expansion/, 'grow']];
     function detail(s, to, a) {
       const g = sim(), S = g.S, t = T[to], stop = work(s); if (to === s.type) { const n = g.nextOn(s); return `<div class="slip pathd"><h3>${t.name}</h3><p>${n.length > 1 ? 'You start here. Tap a step to see what it takes. You choose one path now, and you can still change it later.' : n.length ? `The next step is ${a1(T[n[0]].name)}.` : 'This is tier 5, the end of this path. It can still get bigger, open branches, or change to another path.'}</p></div>`; }
@@ -48,6 +61,6 @@
       return `<button type="button" class="nextr" data-go="shops:${s.id}:tree">${PIC(sicon(to), 38)}<span><b>Next step: ${low(T[to].name)}</b>${f < 1 ? lbar(f) : ''}<small>${f < 1 ? `${N[0]}: ${low(N[2])}` : 'It is open. Look at the price'}</small></span><u aria-hidden="true">›</u></button>`;
     }
     const isReady = s => sim().nextOn(s).some(t => sim().mayMove(s, t) && sim().S.cash >= sim().pathPlan(s, t).cost);
-    return { menu, tree, nextRow, word, isReady, a1 };
+    return { menu, tree, peek, nextRow, word, isReady, a1 };
   };
 })(this);
