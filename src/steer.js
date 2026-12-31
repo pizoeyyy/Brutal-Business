@@ -36,8 +36,17 @@
         b(late(w), `Part of the money comes ${t.creditDays} days later`); b(some(wet) && wet(w), 'Rainy days are bad'); b(dear(w), 'The dearest first step'); b(many(w), `Needs ${t.slots} people`); b((t.wk || 1) < .7, 'Quiet at weekends'); b(some(bin) && bin(w), 'What is left in the evening is lost'); b(w.x.side, 'You change direction, and that costs a quarter more'); }
       return W;
     },
-    bestBuy(s) { // the equipment that pays itself back first: [kind, what it costs, a day more, days]
-      const L = D.GEAR[s.type].filter(g => !s.gear[g[0]] && !this.onWay(s, g[0]) && !(s.work && s.work.kind === g[0])).map(([k, n]) => { const x = this.upGuess(s, k), c = D.gearCost(s.type, k); return x && x.gain > 5 ? { k, n, cost: c, gain: x.gain, days: Math.ceil(c / x.gain) } : null; }).filter(x => x && x.days < 200).sort((a, b) => a.days - b.days); return L[0] || null;
+    fullCost(s, k) { return this.workCost(s, k) + (!s.work && this.workTime(s, k, false) > 0 ? Math.max(0, Math.min(...[false, true].map(o => this.workLoss(s, k, o, this.bestStart(s, k, o))))) : 0); }, // the price, and the sales you lose while they build
+    traits(s, q) { // what this shop can do on an ordinary day, from its own last week. q: the same shop with something new. null before two open days
+      const H = this.upLately(s); if (H.length < 2) return null; const avg = f => H.reduce((a, h) => a + (f(h) || 0), 0) / H.length, crew = Math.max(1, Math.round(avg(h => (h.who || []).length + (h.owner ? 1 : 0)))), bare = { ...s }; delete bare.work;
+      const of = x => { let a = 0, b = 0; if (x !== s) for (let d = this.S.day + 1; d < this.S.day + 8; d++) { a += this.demand(bare, d, true); b += this.demand(x, d, true); } return { come: avg(h => h.want) * (a ? b / a : 1), serve: this.served(x, 1e9, crew), each: 1.13 + .13 * this.works1(x, 'more'), price: this.fine(x), keep: (D.TYPES[s.type].stock ? .66 : .08) * this.works1(x, 'keep') }; };
+      let top = s; for (const [k] of D.GEAR[s.type]) top = this.upShop(top, k); for (const k of ['size', 'fl']) if (!this.growPlan(s, k).max) top = this.upShop(top, k); return { now: of(s), then: q ? of(q) : null, top: of(top) };
+    },
+    buys(s) { // everything you can buy for this shop, what pays itself back first on top: { k, n, pic, cost, gain: a day, days until it is paid back, why, first: what has to happen before }
+      const S = this.S, G = this.constructor.GROW, big = !this.learning() && (S.toldGrow || S.day > 20 || this.spotIn(s)), L = D.GEAR[s.type].filter(g => !s.gear[g[0]] && !this.onWay(s, g[0]) && !(s.work && s.work.kind === g[0])).map(([k, n, pic]) => ({ k, n, pic, cost: D.gearCost(s.type, k), first: '' }));
+      if (big) for (const k of ['size', 'fl']) { const p = this.growPlan(s, k), no = this.growNeeds(s).find(x => !x[1]); if (!p.max && !(s.work && s.work.kind === k)) L.push({ k, n: k === 'size' ? 'More space' : 'A better building', pic: k === 'size' ? 'table' : 'villa', cost: p.cost, first: p.need || (no ? `${no[0]}: ${low(no[2])}` : ''), big: true }); }
+      for (const x of L) { const g = this.upGuess(s, x.k); x.gain = g ? g.gain : null; x.why = g ? g.why : ''; x.hire = !!(g && g.hire); x.days = g && g.gain > 0 ? Math.ceil(this.fullCost(s, x.k) / g.gain) : 0; x.good = x.gain >= 15 && x.days <= 100 && !x.first; }
+      return L.sort((a, b) => b.good - a.good || (a.days || 1e6) - (b.days || 1e6) || a.cost - b.cost);
     },
   };
   const put = Sim => { for (const k in add) { if (Sim.prototype[k]) throw Error('name taken: ' + k); Sim.prototype[k] = add[k]; } };

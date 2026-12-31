@@ -1,9 +1,9 @@
-// Closing time: the calm evening. Pull the shutter down, count the money, read the paper, choose tomorrow, lights out.
-// Every number and every choice comes from the same rules as the evening pages. Only returns HTML, and never draws luck.
+// Closing time: pull the shutter down and count the money. Then comes the newspaper, and then the evening with its pages.
+// Every number comes from the same rules as those pages. Only returns HTML, and never draws luck.
 (function (root) {
   root.DuskPages = h => {
-    const { sim, num, sgn, esc, low, tname, dn, ic, I, PIC, sicon, threeS, lbar, plus, tr, pupil, pface, face, spot, goalText, goalNow, JOBS, own } = h, D = root.DATA, Sim = root.Sim;
-    const cap = t => t[0].toUpperCase() + t.slice(1), many = (n, a, b) => `${num(n)} ${n === 1 ? a : b || a + 's'}`, first = (t, n) => (String(t).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [t]).slice(0, n).join('').trim();
+    const { sim, num, sgn, esc, low, tname, ic, PIC, sicon, threeS, lbar, plus, tr, pupil, pface, face, goalText, goalNow, own } = h, D = root.DATA;
+    const many = (n, a, b) => `${num(n)} ${n === 1 ? a : b || a + 's'}`, first = (t, n) => (String(t).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [t]).slice(0, n).join('').trim();
     const last = s => { const x = s.hist[s.hist.length - 1]; return x && x.day === sim().S.day ? x : null; }, btn = (a, t, c) => `<button type="button" class="btn ${c || 'go'}" data-dusk="${a}">${t}</button>`;
     const CUST = [['#3a7bd5', '#d99a6c', '#2b1b2e', 'short'], ['#e8743f', '#c98a5e', '#2b1b2e', 'long'], ['#8a5bd0', '#e0ac80', '#3a2320', 'bun'], ['#1d8050', '#c98a5e', '#2b1b2e', 'cap']], guest = (m, z) => face(CUST[sim().S.day % CUST.length], '#dfe6fb', m, z);
     const said = (f, t, go) => go ? `<button type="button" class="dsaid" data-go="${go}">${f}<span>${t}</span></button>` : `<div class="dsaid">${f}<span>${t}</span></div>`;
@@ -32,13 +32,11 @@
       const g = sim(), S = g.S; if (S.shops.length < 2) return null; const L = S.shops.map(s => { const x = last(s), y = g.shopWhy(s)[0], u = g.loose(s), idle = g.idle(s, S.day) || s.work || s.party && s.party.day > S.day; if (!x || idle) return null; const p = Math.round(x.profit), k = !x.open ? 3 : p < 0 ? 2 + Math.min(.9, -p / 1e5) : u > .05 ? 1 + u : 0;
         return k ? { s, k, text: !x.open ? 'Nobody was there, so it stayed closed.' : u > .05 && (p >= 0 || !y) ? `You were not there for ${many(g.unseen(s), 'day')}. It gets careless.` : p < 0 ? `It lost ₱${num(-p)}. ${y ? first(y.text, 1) : ''}` : '' } : null; }).filter(Boolean); return L.sort((a, b) => b.k - a.k)[0] || null;
     }
-    const ask = () => { const J = sim().jobsTonight(); if (!J || !J.big || J.did) return -1; return J.L.findIndex(j => Sim.BOSS.REST[j.k] && sim().jobAsk(j).length); }; // the one hard question of a large company
-    const askT = j => j.k === 'fight' ? 'Who do you believe?' : JOBS[j.k](j)[0];
     function count(paper) {
-      const g = sim(), S = g.S, P = Math.round(g.whyDay().P), one = S.shops.length === 1, s = S.shops[0], x = last(s), L = one && x && x.open ? g.lesson(s) : null, G = S.guide || {}, O = opened(), away = S.act && S.act.k === 'rest' && !S.sick && O.some(q => !last(q).owner && last(q).profit > 0) && P > 0, bad = dark(), i = ask(), J = i >= 0 ? g.jobsTonight().L[i] : null;
-      const num1 = `<div class="dbig"><b class="cnt ${P < 0 ? 'badt' : 'goodt'}" data-n="${P}">${sgn(P)}</b>${P < 0 ? '<button type="button" class="link in" data-dusk="day">See why</button>' : ''}</div>`;
+      const g = sim(), S = g.S, P = Math.round(g.whyDay().P), one = S.shops.length === 1, s = S.shops[0], x = last(s), L = one && x && x.open ? g.lesson(s) : null, G = S.guide || {}, O = opened(), away = S.act && S.act.k === 'rest' && !S.sick && O.some(q => !last(q).owner && last(q).profit > 0) && P > 0, bad = dark();
+      const num1 = `<div class="dbig"><b class="cnt ${P < 0 ? 'badt' : 'goodt'}" data-n="${P}">${sgn(P)}</b></div>`;
       const icons = one ? '' : `<div class="dsh">${S.shops.slice(0, 12).map(q => { const y = last(q), off = !y || !y.open; return `<span class="${bad && bad.s === q ? 'dk' : off ? 'of' : ''}" title="${esc(tname(q.id))}">${PIC(sicon(q.type), 38)}</span>`; }).join('')}</div>${S.shops.length > 12 ? `<p class="dim mid">And ${S.shops.length - 12} more</p>` : ''}`;
-      const next = J ? btn('ask', J.k === 'fight' ? 'Who do you believe?' : 'One decision for tonight') : btn('paper', paper ? 'Read the paper' : `Plan ${dn(S.day + 1)}`);
+      const next = btn('paper', paper ? 'Read the paper' : 'Go on to the evening');
       if (away) { // the point of the whole game: it earned money and you were not there
         const best = O.filter(q => !last(q).owner).sort((a, b) => last(b).profit - last(a).profit)[0], y = last(best), p = crewOf(best), oops = y.oops || 0, c = D.CHAPTERS[S.ch], q = !g.learning() && !S.won && c && c.goals.find(z => z.k === 'free' && g.progress(z) < z.n), n = q ? Math.min(q.n, S.free) : 0;
         return `${p ? `<div class="mid">${pface(p, 1, 86)}</div>` : ''}<h2>${one ? 'Your shop ran without you' : `${O.length === 1 ? 'One shop' : `${O.length} shops`} ran without you`}</h2><p class="mid">You stayed home. ${one && p ? `${esc(p.name)} sold ${num(y.units || 0)} ${(y.units || 0) === 1 ? D.TYPES[best.type].item : D.many(D.TYPES[best.type].item)}${oops > 0 ? `, with ${many(oops, 'mistake')}` : ' without a mistake'}.` : `${num(O.reduce((a, z) => a + (last(z).units || 0), 0))} customers were served.`}</p>${num1}${icons}${q ? q.n <= 7 ? `<div class="ddots" role="img" aria-label="${n} of ${q.n} days">${[...Array(q.n)].map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div><p class="dim mid">${n} of ${q.n} days away in a row. That is your big goal.</p>` : `${lbar(n / q.n)}<p class="dim mid">${n} of ${q.n} days away in a row. That is your big goal.</p>` : ''}${bad ? said(PIC(sicon(bad.s.type), 48), `<b>${esc(tname(bad.s.id))}.</b> ${esc(bad.text)}`, `shops:${bad.s.id}:log`) : ''}${next}`;
@@ -47,32 +45,6 @@
       const cards = [goalCard(), learnCard()].filter(Boolean);
       return `<p class="dim mid">${one ? 'You kept today' : `Your ${S.shops.length} businesses. You kept today`}</p>${num1}${L ? `<div class="mid dst">${threeS(L.stars)}</div>` : ''}${icons}${line}${cards.length ? `<div class="dgr n${cards.length}">${cards.join('')}</div>` : ''}${next}`;
     }
-    // ---- one hard question, only in a large company
-    function question(paper) {
-      const g = sim(), J = g.jobsTonight(), S = g.S, on = btn('paper', paper ? 'Read the paper' : `Plan ${dn(S.day + 1)}`); if (J && J.did) return `<h2>${esc(J.did.t)}</h2><p class="mid">${esc(J.did.x)}</p>${on}`;
-      const i = ask(), j = J.L[i]; if (!j) return on; const A = g.jobAsk(j), W = id => S.staff[id], [t, x] = JOBS[j.k](j), where = p => { const s = g.where(p.id); return s ? `, runs the ${esc(low(tname(s.id)))}` : ''; }, fight = j.k === 'fight' && W(j.a) && W(j.b);
-      const top = fight ? said(pface(W(j.a), -1, 56), `<b>${esc(W(j.a).name)}</b>${where(W(j.a))}<br>“${esc(W(j.b).name)} takes money.”`) + said(pface(W(j.b), 0, 56), `<b>${esc(W(j.b).name)}</b>${where(W(j.b))}<br>“That is a lie.”`) : `<p class="mid">${x}</p>`;
-      return `<h2>${askT(j)}</h2>${top}<div class="dask">${A.map(o => `<button type="button" class="jobo" data-jobdo="${i}:${o[0]}" ${g.bossCost(j, o[0]) > Math.max(0, S.cash) ? 'disabled' : ''}><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span>${o[3] ? `<em>${esc(o[3])}</em>` : ''}</button>`).join('')}</div>${g.whoKnows(j) ? `<p class="dim mid">${g.whoKnows(j)}</p>` : ''}<div class="dtwo">${J.L.length > 1 ? btn('job', 'Something else', 'soft') : ''}${btn('paper', 'Not tonight', 'soft')}</div>`;
-    }
-    // ---- 3. tomorrow
-    function sky(nx) { const g = sim(), wx = g.forecast(nx), w = g.word(nx); return `<div class="dsky">${ic(I[wx] || I.cloud, 34)}<span><b>${dn(nx)}: ${{ sun: 'hot', cloud: 'cloudy', rain: 'rain', storm: 'typhoon' }[wx]}</b>${wx === 'storm' ? '<br>Everything stays shut.' : w ? `<br>${esc(w[0])} <b class="${w[1] > 1 ? 'goodt' : 'badt'}">${w[1] > 1 ? 'More people.' : 'Fewer people.'}</b>` : g.payday(nx) ? '<br>Payday, so people spend more.' : ''}</span></div>`; }
-    function places(nx) { // at most three: your shop, home, and somebody who waits. The rest is one tap away
-      const g = sim(), S = g.S, A = g.actions(nx), now = g.planFor(nx), same = (a, b) => a && b && a.k === b.k && a.id === b.id && a.st === b.st, R = [], put = a => { if (a && R.length < 3 && !R.some(b => same(a, b))) R.push(a); }, free = a => !(g.idle(g.shop(a.id), nx) || g.works(g.shop(a.id), nx) && g.shop(a.id).work.shut), shops = A.filter(a => a.k === 'shop' && free(a)), bad = a => (h.lack(g.shop(a.id), nx) || [0])[0];
-      const cur = A.find(a => same(a, now)); if (cur && cur.k === 'shop') put(cur); else put(shops.slice().sort((a, b) => bad(b) - bad(a))[0]); put(A.find(a => a.k === 'rest')); if (cur) put(cur); put(A.find(a => a.k === 'meet')); if (shops.length > 1) put(shops.slice().sort((a, b) => bad(b) - bad(a)).find(a => !same(a, cur))); put(A.find(a => a.k === 'step' || a.k === 'errand' || a.k === 'bank'));
-      R.sort((a, b) => (b.k === 'shop') - (a.k === 'shop')); return `<div class="dpl" role="group" aria-label="Where will you be?">${R.map(a => { const [t, pic] = spot(a, a.label); return `<button type="button" data-pick="${A.indexOf(a)}" data-for="${nx}" aria-pressed="${same(a, now)}">${pic}<span>${esc(a.k === 'rest' ? 'Rest at home' : a.k === 'shop' ? t : a.label)}</span></button>`; }).join('')}</div>${A.length > R.length ? btn('where', `${A.length - R.length} more ${A.length - R.length > 1 ? 'places' : 'place'} to go`, 'link in') : ''}`;
-    }
-    function amounts(nx) { // the guess of the day: how many, and the price
-      const g = sim(), S = g.S, s = S.shops[0], t = D.TYPES[s.type], x = last(s), y = x && x.why || {}; if (S.shops.length > 1) { const n = (S.req || []).length + g.hrReady().length; return `<button type="button" class="drow" data-dusk="biz">${PIC('book1', 38)}<span><b>Amounts, prices and people</b><small>${n ? `${many(n, 'question')} from your people` : 'Everything goes on as today'}</small></span>${n ? `<em>${n}</em>` : ''}</button>`; }
-      if (!h.shopAt(s, nx) || g.works(s, nx) && s.work.shut) return ''; const box = (k, v, a, b, up, dn1) => `<div class="dstep"><button type="button" data-dusk="${k}-" aria-label="${dn1}">−</button><span><b>${v}</b>${a}<small>${b}</small></span><button type="button" data-dusk="${k}+" aria-label="${up}">+</button></div>`;
-      const how = !x || !x.open ? !S.shops[0].hist.some(q => q.open) ? `The woman next door says about ${g.tip0()}` : '' : (y.soldout || 0) > 5 ? `Today you ran out, ${num(y.soldout)} came too late` : x.left > 0 ? `Today ${num(x.left)} were left over` : 'Today it was just right', cost = g.unitCost(s) * s.batch;
-      const A = !t.stock ? '' : s.auto ? `<p class="mid dim">The shop makes about ${num(g.guess(s))} ${D.many(t.item)} by itself.</p>` : box('n', num(s.batch), D.many(t.item), cost > S.cash ? `<i class="badt">They cost ₱${num(cost)}. You do not have that</i>` : how, 'More', 'Fewer');
-      const keep = Math.round(s.price - g.unitCost(s)), B = g.can('guess') || !t.stock ? box('p', `₱${num(s.price)}`, `for one ${t.item}`, `You keep ₱${num(keep)} of it${y.price > Math.max(8, (x.want || 0) * .2) ? `. ${num(y.price)} said it is expensive` : ''}`, 'A higher price', 'A lower price') : ''; return A + B;
-    }
-    function plan() {
-      const g = sim(), S = g.S, nx = S.day + 1, storm = g.forecast(nx) === 'storm', asks = h.asksWhere(), T = h.todo(), J = g.jobsTonight(), W = asks ? (h.warn(nx).match(/<p.*?<\/p>/) || [''])[0] : '', tired = h.tired() && g.planFor(nx).k === 'rest', few = (k, pic, t, x) => `<button type="button" class="drow opt1" data-dusk="${k}">${pic}<span><b>${t}</b><small>${x}</small></span></button>`, X = [J && !J.did ? few('job', PIC(J.big ? 'book2' : 'table', 34), J.big ? 'One decision' : 'One job', 'If you like') : '', S.dare && !S.bet ? few('dare', h.boy(1, 34), 'A bet', `₱${num(S.dare.stake)}, if you like`) : ''].filter(Boolean);
-      const one = `${sky(nx)}${asks && !storm ? places(nx) : ''}${tired ? '<p class="mid badt">You are worn out, so tomorrow is set to rest.</p>' : S.health < 45 && !storm ? '<p class="mid badt">You are getting tired.</p>' : ''}${W}`, two = `${storm ? '' : amounts(nx)}${T ? `<div class="dtodo"><p>${T[0]}</p>${T[1]}</div>` : ''}${J && J.did ? `<div class="drow did">${PIC('book1', 38)}<span><b>${esc(J.did.t)}</b><small>Done for tonight</small></span></div>` : ''}${X.length ? `<div class="dex">${X.join('')}</div>` : ''}`;
-      return `${two ? `<div class="dcol">${one}</div><div class="dcol">${two}</div>` : one}<div class="dout">${btn('out', 'Lights out')}</div>`;
-    }
-    return { shut, count, question, plan, opened, ask };
+    return { shut, count, opened };
   };
 })(this);

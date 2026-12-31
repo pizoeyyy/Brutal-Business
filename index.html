@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2350'/%3E%3Cpath d='M6 14h20l-3-7H9zM8 15h16v10H8z' fill='%23ffd23f'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A calm business tycoon game set in a small isometric Filipino-style town. The player picks a first business, researches prices, pays salaries, plans each day of the week on a board, sends the owner to the store, a meeting, an errand or home to rest, hires staff, takes loans and opens new businesses in five districts, from food carts to hotels and software, buys land, builds relationships with suppliers, checks partners before signing, and looks out for corruption and thieves. Later the player can sell the company, go public or open abroad. Similar to Lemonade Tycoon.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Kalam:wght@400;700&family=Old+Standard+TT:wght@400;700&family=Titan+One&family=UnifrakturCook:wght@700&display=swap">
-<link rel="stylesheet" href="src/style.css?v=38">
+<link rel="stylesheet" href="src/style.css?v=39">
 </head>
 <body>
 <canvas id="town" aria-label="The town. Drag to look around, scroll or pinch to zoom, tap a shop to open it."></canvas>
@@ -26,7 +26,7 @@
 </header>
 <nav id="menu" aria-label="Panels"></nav>
 <aside id="panel" hidden></aside>
-<button id="office" type="button" data-dusk="office" hidden>Office</button>
+<button id="office" type="button" data-dusk="office" hidden>Skip</button>
 <section id="dusk" aria-label="Closing time" hidden></section>
 <div id="toasts" role="status"></div>
 <section id="dock">
@@ -38,65 +38,66 @@
 <div id="ring" hidden></div>
 <div id="coach" role="status" hidden></div>
 <div id="modal" hidden></div>
-<script src="src/data.js?v=38"></script>
-<script src="src/paths.js?v=38"></script>
-<script src="src/tiers.js?v=38"></script>
-<script src="src/more.js?v=38"></script>
-<script src="src/story.js?v=38"></script>
-<script src="src/sim.js?v=38"></script>
-<script src="src/company.js?v=38"></script>
-<script src="src/owner.js?v=38"></script>
-<script src="src/economy.js?v=38"></script>
-<script src="src/safety.js?v=38"></script>
-<script src="src/start.js?v=38"></script>
-<script src="src/team.js?v=38"></script>
-<script src="src/open.js?v=38"></script>
-<script src="src/items.js?v=38"></script>
-<script src="src/promo.js?v=38"></script>
-<script src="src/why.js?v=38"></script>
-<script src="src/choices.js?v=38"></script>
-<script src="src/fun.js?v=38"></script>
-<script src="src/chart.js?v=38"></script>
-<script src="src/days.js?v=38"></script>
-<script src="src/office.js?v=38"></script>
-<script src="src/books.js?v=38"></script>
-<script src="src/grow.js?v=38"></script>
-<script src="src/trade.js?v=38"></script>
-<script src="src/nights.js?v=38"></script>
-<script src="src/tree.js?v=38"></script>
-<script src="src/deals.js?v=38"></script>
-<script src="src/clues.js?v=38"></script>
-<script src="src/stake.js?v=38"></script>
-<script src="src/supply.js?v=38"></script>
-<script src="src/report.js?v=38"></script>
-<script src="src/ups.js?v=38"></script>
-<script src="src/dues.js?v=38"></script>
-<script src="src/payday.js?v=38"></script>
-<script src="src/steer.js?v=38"></script>
-<script src="src/boss.js?v=38"></script>
-<script src="src/gear.js?v=38"></script>
-<script src="src/view.js?v=38"></script>
-<script src="src/meet.js?v=38"></script>
-<script src="src/sound.js?v=38"></script>
-<script src="src/purse.js?v=38"></script>
-<script src="src/pages.js?v=38"></script>
-<script src="src/treeview.js?v=38"></script>
-<script src="src/firm.js?v=38"></script>
-<script src="src/stakeview.js?v=38"></script>
-<script src="src/supplyview.js?v=38"></script>
-<script src="src/reportview.js?v=38"></script>
-<script src="src/upview.js?v=38"></script>
-<script src="src/duesview.js?v=38"></script>
-<script src="src/payview.js?v=38"></script>
-<script src="src/steerview.js?v=38"></script>
-<script src="src/builtview.js?v=38"></script>
-<script src="src/paperview.js?v=38"></script>
-<script src="src/dusk.js?v=38"></script>
-<script src="src/slots.js?v=38"></script>
-<script src="src/savecode.js?v=38"></script>
-<script src="src/cloudkey.js?v=38"></script>
-<script src="src/cloud.js?v=38"></script>
-<script src="src/accountview.js?v=38"></script>
-<script src="src/ui.js?v=38"></script>
+<script src="src/data.js?v=39"></script>
+<script src="src/paths.js?v=39"></script>
+<script src="src/tiers.js?v=39"></script>
+<script src="src/more.js?v=39"></script>
+<script src="src/story.js?v=39"></script>
+<script src="src/sim.js?v=39"></script>
+<script src="src/company.js?v=39"></script>
+<script src="src/owner.js?v=39"></script>
+<script src="src/economy.js?v=39"></script>
+<script src="src/safety.js?v=39"></script>
+<script src="src/start.js?v=39"></script>
+<script src="src/team.js?v=39"></script>
+<script src="src/open.js?v=39"></script>
+<script src="src/items.js?v=39"></script>
+<script src="src/promo.js?v=39"></script>
+<script src="src/why.js?v=39"></script>
+<script src="src/choices.js?v=39"></script>
+<script src="src/fun.js?v=39"></script>
+<script src="src/chart.js?v=39"></script>
+<script src="src/days.js?v=39"></script>
+<script src="src/office.js?v=39"></script>
+<script src="src/books.js?v=39"></script>
+<script src="src/grow.js?v=39"></script>
+<script src="src/trade.js?v=39"></script>
+<script src="src/nights.js?v=39"></script>
+<script src="src/tree.js?v=39"></script>
+<script src="src/deals.js?v=39"></script>
+<script src="src/clues.js?v=39"></script>
+<script src="src/stake.js?v=39"></script>
+<script src="src/supply.js?v=39"></script>
+<script src="src/report.js?v=39"></script>
+<script src="src/ups.js?v=39"></script>
+<script src="src/dues.js?v=39"></script>
+<script src="src/payday.js?v=39"></script>
+<script src="src/steer.js?v=39"></script>
+<script src="src/boss.js?v=39"></script>
+<script src="src/gear.js?v=39"></script>
+<script src="src/view.js?v=39"></script>
+<script src="src/meet.js?v=39"></script>
+<script src="src/sound.js?v=39"></script>
+<script src="src/purse.js?v=39"></script>
+<script src="src/pages.js?v=39"></script>
+<script src="src/treeview.js?v=39"></script>
+<script src="src/firm.js?v=39"></script>
+<script src="src/stakeview.js?v=39"></script>
+<script src="src/supplyview.js?v=39"></script>
+<script src="src/reportview.js?v=39"></script>
+<script src="src/upview.js?v=39"></script>
+<script src="src/duesview.js?v=39"></script>
+<script src="src/payview.js?v=39"></script>
+<script src="src/steerview.js?v=39"></script>
+<script src="src/builtview.js?v=39"></script>
+<script src="src/paperview.js?v=39"></script>
+<script src="src/dusk.js?v=39"></script>
+<script src="src/growview.js?v=39"></script>
+<script src="src/slots.js?v=39"></script>
+<script src="src/savecode.js?v=39"></script>
+<script src="src/cloudkey.js?v=39"></script>
+<script src="src/cloud.js?v=39"></script>
+<script src="src/accountview.js?v=39"></script>
+<script src="src/ui.js?v=39"></script>
 </body>
 </html>

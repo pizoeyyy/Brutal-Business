@@ -10,7 +10,8 @@ Open `index.html` in a browser.
 
 - Tap a day on the week board, then a place, to decide where you will be.
 - Drag to look around, scroll or pinch to zoom, tap a shop to open it.
-- Pause, Play, Fast (8x), or End day. Space pauses. Every evening is closing time: pull the shutter down, count the money, read The Barangay Times, choose tomorrow, lights out. All other pages are behind Office. More, Settings brings back the evening with all pages at once.
+- Pause, Play, Fast (8x), or End day. Space pauses. Every evening is closing time: pull the shutter down, count the money, read The Barangay Times. Then come the evening pages with their tabs: Day review, Reports, Calendar, Plan, Where I'll be. Skip goes straight to them, and More, Settings turns closing time off.
+- Business, Deals, Money and More fill the whole screen. The day waits while one of them is open.
 - The game saves every morning and evening in the browser. More, Save code turns the whole game into text or a small file, to keep it or to play on another device. A game with one life has none.
 
 ## Files
@@ -41,7 +42,7 @@ Open `index.html` in a browser.
 - `src/stakeview.js`: the pages for both. Only returns HTML.
 - `src/supply.js`: who you buy from, and what the menu sold beside the main thing. Also runs in Node.
 - `src/supplyview.js`: the card and the rows for both. Only returns HTML.
-- `src/dusk.js`: closing time, the evening one thing after the other. Only returns HTML. The steps and the shutter are in `src/ui.js`.
+- `src/dusk.js`: closing time, the shutter and the count. Only returns HTML. The steps and the movement of the shutter are in `src/ui.js`.
 - `src/report.js`: what your people tell you in the evening, and the days for the charts. Also runs in Node.
 - `src/reportview.js`: the charts and the voices. Only returns HTML.
 - `src/ups.js`: before and after an upgrade: the guess, the measure, what else changed. Also runs in Node.
@@ -50,6 +51,7 @@ Open `index.html` in a browser.
 - `src/nights.js`: the one job you do every evening, and how well you know your first business. Also runs in Node.
 - `src/trade.js`: why many businesses are harder than one: learning, shops nobody sees, paperwork. Also runs in Node.
 - `src/pages.js`: how record pages, footage, letters and the Grow page look.
+- `src/growview.js`: the garage of a shop: what it can do (`traits()` in `src/steer.js`), the parts you can fit (`buys()` there gives the order), and the next business. Only returns HTML.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
