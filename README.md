@@ -47,6 +47,7 @@ Open `index.html` in a browser.
 - `src/ask.js`: what your people ask you during the day, and what is left for the evening. Also runs in Node.
 - `src/desk.js`: the weekly report of each person in the office. Also runs in Node.
 - `src/save.js`: a business that loses money: why, what each fix would bring, two weeks to save it. Also runs in Node.
+- `src/send.js`: sending office people on errands: land, hiring, papers, suppliers. And the liaison. Also runs in Node.
 - `src/askview.js`: the question card, and the page of a failing business. Only returns HTML.
 - `src/hub.js`: the pages behind Business, Deals and Money, and the name of the way back. Only returns HTML.
 - `src/scene.js`: the office in 3D. It and `src/three.min.js` (three.js 0.188, MIT licence, its notice is in the file) are only loaded when the office page opens.
@@ -74,6 +75,7 @@ Open `index.html` in a browser.
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
 - `node test/opens.js` checks what opens after the first steps, and that offers wait for the first step in the tree.
+- `node test/send.js` checks errands for the office people: who goes, what they bring back, and that land never brings free money.
 - `node test/savecode.js` checks save codes: old ones, cut ones, wrong ones, and that the same game comes back.
 - `node test/agree.js` checks that every page tells the same story: one reason, one profit, one amount for tax.
 - Before every push that changes the game, raise the number behind `?v=` in `index.html` (all lines). Phones then load the new files together, not a mix of old and new ones.

@@ -23,6 +23,9 @@ const T = {
     const g = make(8), s = g.S.shops[0], S = g.S; calm(g); delete s.gear.nice; const fair = D.gearCost(s.type, 'nice'); S.req = [{ n: 1, shop: s.id, k: 'nice', kind: 'new', fair, cost: fair, by: 'Ana', who: s.staff[0], why: 'People want to sit down.', day: S.day }]; assert.equal(g.reqTonight().length, 0); assert.equal(g.asked().k, 'buy'); const c = S.cash; assert(g.askDone(true)); assert.equal(S.cash, c - fair); assert.equal(S.req.length, 0);
   },
   'without people nobody asks, and the evening shows everything'() { const g = make(9), s = g.S.shops[0]; calm(g); s.use.fast = 5; s.staff = []; assert.equal(g.asked(), null); assert(!g.byDay(s, 'fast')); },
+  'one person fewer never brings more than the salary, and counts what is not served'() {
+    const g = make(14), s = g.S.shops[0], w = s.staff.map(i => g.S.staff[i].wage), v = g.without(s, 1), n = s.staff.length; assert(v < Math.max(...w)); assert.equal(s.staff.length, n, 'only a guess, nobody moved'); const cash = g.S.cash; g.rescue(s); assert.equal(g.S.cash, cash);
+  },
   'days that run without a stop have no questions, so the evening list keeps them'() { const g = make(13), s = g.S.shops[0]; calm(g); s.use.fast = 5; g.S.stop = 'none'; assert.equal(g.asked(), null); assert(!g.byDay(s, 'fast')); },
   'a sold shop does not break an open question'() { const g = make(10), s = g.S.shops[0]; calm(g); g.T.shops.stand.stock = 1; g.T.shops.stand.topped = false; assert(g.asked()); delete g.T.shops[s.id]; assert(g.askDone(true)); },
   'every office job has a report with real numbers, and one evening a week'() {

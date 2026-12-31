@@ -117,7 +117,7 @@
     // ---- positions ---------------------------------------------------------
     headOf(id) { const s = this.shop(id); return s && s.staff.map(i => this.S.staff[i]).find(p => p && p.head === id && !p.quit); },
     makeHead(id) { const p = this.S.staff[id], s = this.where(id); if (!p || !s || p.quit || p.days < 20 || this.S.shops.length < 2 && this.steps(s) < 4 || this.headOf(s.id)) return false; p.head = s.id; p.wage += 200; p.asked = p.since = this.S.day; this.warm(p, .6); return true; },
-    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 5, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case }[role]; },
+    wanted(role) { const S = this.S; return { hr: Object.keys(S.staff).length > 5, ops: S.shops.length > 4, auditor: this.bosses().filter(b => b.role !== 'partner').length > 3, lawyer: !!S.case, liaison: S.shops.length > 1 && this.tasks().filter(t => t.own).length > 1 }[role]; },
     bosses() { // everyone who decides something for you
       const S = this.S, out = []; for (const p of Object.values(S.staff)) if (p.manager) out.push({ p, role: 'area', at: p.manager }); else if (p.head) out.push({ p, role: 'head', at: p.head });
       for (const b of this.mates()) out.push(b);
@@ -133,7 +133,7 @@
       for (const s of S.shops) { const h = this.headOf(s.id), by = S.office.hr && !this.managerOf(s.id) ? null : h; if (!by || s.staff.length >= Math.max(2, this.needed(s)) || s.staff.length >= this.slotsOf(s) || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
-      const S = this.S, p = S.office.ops; if (!p) return;
+      const S = this.S, p = S.office.ops; if (!p || p.out) return;
       if (S.day % 3 === 0) for (const id in S.deals) { const d = S.deals[id]; if (d.state !== 'signed' && d.state !== 'running') continue; const st = Object.keys(D.STEPS).find(k => !d.steps[k] && !this.planned('step', id, 0, k)), s = this.shop(id); if (st) { d.steps[st] = true; if (s) delete s.missing[st]; this.say(`${p.name}: ${low(D.STEPS[st].label)}, done for the ${low(D.TYPES[id].name)}.`, 'good'); break; } }
       const free = (S.cash - this.payGuess() - 5000) * (S.spend || 0); if (free <= 0) return; this.onBudget(free);
       for (const s of S.shops) if (this.stale(s) > 0 && this.versionCost(s) < free) { this.release(s.id); this.say(`${p.name} brought out a new version for the ${nameOf(s)}.`, 'good'); return; }

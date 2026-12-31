@@ -1,0 +1,48 @@
+// Sending somebody from the office on an errand: looking for land, finding people, papers at city hall, suppliers. They are gone for some days and come back with something. Runs in Node too.
+(function (root) {
+  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA, low = t => t[0].toLowerCase() + t.slice(1), KEEP = 10, REST = 14;
+  const GOOD = { land: ['accountant', 'ops'], hire: ['hr'], office: ['hr'], step: ['ops', 'buyer'], sup: ['buyer'], ask: ['marketing', 'buyer', 'care'] }; // who is as good at it as a liaison
+  const DAYS = { land: 3, hire: 2, office: 2, sup: 2, ask: 1, lot: 1, supply: 1, permit: 2 };
+  const add = {
+    outOf(role) { const p = this.S.office[role]; return p && p.out || null; },
+    tasks() { // what somebody could do for you now: { id, kind, days, t, s, own: it would cost you a day of your own }
+      const S = this.S, T = [], on = id => Object.values(S.office).some(p => p.out && p.out.id === id), put = (id, kind, days, t, s, own) => on(id) || T.push({ id, kind, days, t, s, own: !!own }), had = k => S.day - ((S.sent || {})[k] || -99) < REST || (S.found || []).some(f => f.kind === k);
+      for (const id in S.deals) { const d = S.deals[id]; if (d.state !== 'signed' && d.state !== 'running') continue; for (const st in D.STEPS) if (!d.steps[st] && !this.planned('step', id, 0, st)) put(`step:${id}:${st}`, 'step', DAYS[st], D.STEPS[st].label, `For the ${low(D.TYPES[id].name)}`, true); }
+      for (const e of S.errands) if (/^(rivals|tie-find)-/.test(e.id) && !this.planned('errand', e.id)) put('own:' + e.id, e.id[0] === 'r' ? 'ask' : 'sup', e.id[0] === 'r' ? DAYS.ask : DAYS.sup, e.label, 'It was on your own list', true);
+      const need = S.shops.filter(s => s.staff.length < this.slotsOf(s)).sort((a, b) => this.needed(b) - b.staff.length - this.needed(a) + a.staff.length)[0]; if (need && !had('hire')) put('hire:' + need.id, 'hire', DAYS.hire, 'Find somebody good', `For the ${this.called(need)}${this.needed(need) > need.staff.length ? '. It needs one more' : ''}`);
+      if (S.shops.length > 1 && !had('land')) put('land', 'land', DAYS.land, 'Look for land', 'Owners who sell a little cheaper');
+      const k = Object.keys(D.STYLES).filter(q => this.supSpend(q) && this.canAsk(q) && !S.errands.some(e => e.id === 'tie-find-' + q)).sort((a, b) => this.supSpend(b) - this.supSpend(a))[0]; if (k) put('sup:' + k, 'sup', DAYS.sup, 'Find a cheaper supplier', `For ${low(D.STYLES[k].name)}`);
+      return T;
+    },
+    runners(task) { // who could go: { role, p, days, good, lose: what their desk brings in a day }
+      return Object.keys(this.S.office).filter(r => !this.outOf(r)).map(role => { const p = this.S.office[role], good = role === 'liaison' || GOOD[task.kind].includes(role); return { role, p, good, days: task.days + (good ? 0 : 1), lose: Math.round(this.worth(role) * (role === 'trainer' ? 1 : this.power(role)) / 10) * 10 }; }).sort((a, b) => (b.role === 'liaison') - (a.role === 'liaison') || b.good - a.good || a.lose - b.lose);
+    },
+    sendOff(id, role) { const x = this.tasks().find(t => t.id === id), r = x && this.runners(x).find(q => q.role === role), S = this.S; if (!r) return false; r.p.out = { id, kind: x.kind, t: x.t, s: x.s, back: S.day + r.days + 1, good: r.good }; (S.sent = S.sent || {})[x.kind] = S.day; return r.p.out.back; },
+    sendMorning() {
+      const S = this.S; this.liaisonCands(); S.found = (S.found || []).filter(f => f.until > S.day && (f.kind !== 'hire' || this.shop(f.shop) && f.L.some(i => S.pool.some(p => p.id === i))));
+      for (const role in S.office) { const p = S.office[role], o = p.out; if (o && S.day >= o.back) { delete p.out; this.cameBack(role, p, o); } }
+    },
+    cameBack(role, p, o) {
+      const S = this.S, [k, a, b] = o.id.split(':'), done = (t, x) => { this.offNote(role, t); S.events.push({ type: 'note', t: `${p.name} is back`, x: x || t }); }, open = f => { const n = S.foundN = (S.foundN || 0) + 1; S.found.push({ n, by: p.name, role, until: S.day + KEEP, ...f }); S.events.push({ type: 'found1', n }); };
+      if (k === 'step') { const d = S.deals[a], s = this.shop(a); if (!d || !d.steps || d.steps[b]) return done('That was done already.'); d.steps[b] = true; if (s) delete s.missing[b]; return done(`${{ lot: 'Checked the lot', supply: 'Found a supplier', permit: 'Got the permit' }[b]} for the ${low(D.TYPES[a].name)}.`, `${{ lot: 'The lot is on the busy corner.', supply: 'There is a supplier now, at a fair price.', permit: 'City hall stamped the permit.' }[b]} One thing less for you to do for the ${low(D.TYPES[a].name)}.`); }
+      if (k === 'own' || k === 'sup') { // the same as if you went, told by them
+        const e = k === 'own' && S.errands.find(q => q.id === o.id.slice(4)); if (k === 'own' && !e) return done('Somebody did that already.'); let t = ''; const n = S.events.length; this.say = x => { t = t || x; };
+        try { if (e) { S.errands = S.errands.filter(q => q !== e); this.apply(e.ok); } else this.visited('find-' + a); } finally { delete this.say; }
+        t = t.replace(/^You /, `${p.name} `).replace('would you', 'we'); if (S.events.length > n) return this.offNote(role, t || o.t); return done(t || o.t); } // a card of its own tells it already
+      if (k === 'land') { const R = D.LOTS, mine = Object.keys(R).filter(i => !S.land[i] && this.shop(i)).sort((x, y) => this.lotRent(y) - this.lotRent(x)).slice(0, 2), free = Object.keys(R).filter(i => !S.land[i] && !this.shop(i)).sort((x, y) => this.landPrice(x) - this.landPrice(y)), L = mine.concat(free.slice(0, 6).sort(() => this.rnd() - .5)).slice(0, 3); // never so cheap that buying and selling again pays: selling costs 6%
+        if (!L.length) return done('Nobody sells anything now.'); this.offNote(role, `Found ${L.length} pieces of land.`); return open({ kind: 'land', L: L.map(i => ({ id: i, was: this.landPrice(i), c: Math.round(this.landPrice(i) * (1 - (o.good ? .03 : .01) - .02 * p.skill * this.rnd()) / 1000) * 1000 })) }); }
+      const s = this.shop(a); if (!s) return done('That shop is not ours any more.'); const L = []; for (let i = 0; i < (o.good ? 3 : 2); i++) { const q = this.applicant(), was = q.skill; q.skill = Math.max(q.skill, .5 + this.rnd() * .4); q.wage += Math.round((q.skill - was) * 11) * 10; q.honest = q.honest || this.rnd() < .7; q.seen = S.day; if (o.good) q.bg = { bad: false, t: 'Asked the last boss. Nothing bad.', day: S.day }; S.pool.push(q); L.push(q.id); }
+      this.offNote(role, `Found ${L.length} people for the ${this.called(s)}.`); open({ kind: 'hire', shop: s.id, L });
+    },
+    foundTake(n, id) { // you choose one of what they brought
+      const S = this.S, f = (S.found || []).find(q => q.n === n); if (!f) return false;
+      if (f.kind === 'hire') { if (!this.hire(+id, f.shop)) return false; f.L = f.L.filter(i => i !== +id); } else { const x = f.L.find(q => q.id === id); if (!x || S.land[id] || S.cash < x.c) return false; this.book('land', -x.c); S.land[id] = { paid: x.c, day: S.day }; }
+      S.found = S.found.filter(q => q !== f); return true;
+    },
+    foundDrop(n) { this.S.found = (this.S.found || []).filter(q => q.n !== n); },
+    // who wants to be your liaison: own dice, so the rest of the town stays as it was
+    liaisonCands() { const S = this.S, c = S.cands.liaison; if (S.office.liaison || c && S.day - c.seen < 7) return; const next = S.nextId; let x = (S.day + 3) * 48271 + 77; this.rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; for (let i = 0; i < 5; i++) this.rnd(); try { const p = this.applicant(); p.id = 1e6 + (S.offId = (S.offId || 0) + 1); p.seen = S.day; p.role = 'liaison'; p.note = this.pick(['Knows everybody at city hall.', 'Drove a jeepney for ten years. Knows every street.', 'Sold land for an uncle.', 'Delivered papers for a law office.']); p.wage = Math.round(D.OFFICE.liaison.wage * (1 + this.reach() * .3) * (.9 + this.rnd() * .25) / 10) * 10; S.cands.liaison = p; } finally { delete this.rnd; S.nextId = next; } },
+  };
+  const put = Sim => { for (const k in add) { if (Sim.prototype[k]) throw Error('name taken: ' + k); Sim.prototype[k] = add[k]; } };
+  if (node) module.exports = put; else put(root.Sim);
+})(this);

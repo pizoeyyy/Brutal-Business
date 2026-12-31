@@ -405,6 +405,7 @@
     auditor: { name: 'Auditor', wage: 1200, needs: 2, time: true, short: 'Checks managers and the office for corruption', does: 'Looks for corruption every day. Slow, but never stops looking.', sign: 'Several people decide things for you' },
     care: { name: 'Customer care', wage: 700, needs: 0, short: 'Answers complaints', does: 'Calls people who got a wrong order. You give back half as much, and shops with a bad name slowly recover.', sign: 'Many wrong orders, or big shops with a bad name' },
     lawyer: { name: 'Lawyer', wage: 1400, needs: 0, time: true, short: 'Goes to court for you', does: 'Goes to the middle court hearings for you, and makes winning more likely.', sign: 'You are in court' },
+    liaison: { name: 'Liaison', wage: 600, needs: 0, time: true, short: 'Runs errands for you', does: 'Goes to city hall, looks for land, finds people and suppliers. Always the quickest one to send, and no other work stays undone meanwhile.', sign: 'You spend your own days on errands' },
   };
   // What people with power can do with it. cut: share of the money that passes them, once they are bold. cat: the cost it hides in.
   const GRAFT = {

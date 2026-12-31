@@ -465,10 +465,12 @@ Fixed in version 40: the town stopped drawing while customers walked away from a
 
 | # | Feature | Where | What it does |
 |---|---|---|---|
-| 298 | Deals and Money without tabs | Deals, Money | Each starts with one page: what waits for you first, then a list. Every page inside has a way back with a name. The same button at the bottom, and Back on a phone, go one step up |
+| 298 | Deals and Money without tabs | Deals, Money | Each starts with one page: what waits for you first, then a list. Every page inside has a way back with a name. The same button at the bottom, and Back on a phone, go one step up. Under "Really yours to spend" are four buttons: what you owe, borrow, records, living costs |
 | 299 | Deliveries, Office, People, Repairs | Business | Four doors on top of your businesses, each with one line that says if something is wrong |
 | 300 | Reports from the office | Business, Office | Each person has one evening a week. They say what they found with real numbers, and one thing you could do |
 | 301 | The office in 3D | Business, Office | Everybody at their desk, whoever has a report stands. three.js is loaded only for this page. Without WebGL the picture is left out |
 | 302 | Your people ask during the day | Town | More food, a repair, something new. At most two a day, and the day waits. The evening shows only what you put off. An owner without staff still does it in the evening |
 | 303 | Why a business fails | Business, Reports | A red card for each. Where the money goes, up to three fixes with what each could bring, then save it or sell it. After 14 days you see then and now |
 | 304 | Arrows to the next business | Town | Left and right at the sides, with the name of the business. A tap on the name opens it |
+| 305 | Errands for the office | Business, Office | Send somebody to look for land, find people, find a cheaper supplier, get a permit, check a lot or check prices. They are gone for some days, their desk brings nothing meanwhile, and they bring back up to three things to choose from |
+| 306 | Liaison | Business, Office, hiring | A new office job. Good at every errand, and no desk waits |

@@ -1,9 +1,9 @@
 // Reports from the office: once a week each person tells you what they did, what they found, and one thing you could do. Only numbers the game really has. Also runs in Node.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA, peso = n => '₱' + Math.round(Math.abs(n)).toLocaleString('en-US'), near = n => Math.round(n / 10) * 10, ORD = Object.keys(D.OFFICE);
+  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA, peso = n => '₱' + Math.round(Math.abs(n)).toLocaleString('en-US'), near = n => Math.round(n / 10) * 10, ORD = Object.keys(D.OFFICE).filter(k => k !== 'liaison'); // a liaison comes back with something instead
   const add = {
     deskDay(role) { const S = this.S, L = ORD.filter(k => S.office[k]), i = L.indexOf(role); return S.day + (i - S.day % 7 + 14) % 7; }, // everybody has an evening of the week, so at most one comes on an ordinary evening
-    deskNow() { const S = this.S; return ORD.filter(k => S.office[k] && this.deskDay(k) === S.day); },
+    deskNow() { const S = this.S; return ORD.filter(k => S.office[k] && !S.office[k].out && this.deskDay(k) === S.day); },
     deskWorth(role) { const p = this.S.office[role]; return !p || !p.days ? 0 : (p.gain || 0) / p.days; },
     deskReport(role) { // { line: in one sentence, say, facts: [[number, what it is, tone]], tip, go: [button, where] }
       const S = this.S, p = S.office[role], O = S.shops, wk = this.deskWorth(role) * 7, H = s => s.hist.slice(-7), sum = (L, k) => L.reduce((a, x) => a + (x[k] || 0), 0); if (!p) return null;
