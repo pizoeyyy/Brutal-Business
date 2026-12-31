@@ -43,9 +43,9 @@
       const crew = Math.max(0, this.needed(Object.assign({}, s, { size: (s.size || 0) + 1 })) - Math.max(1, s.staff.length)); // people you would have to hire
       return Math.round((k === 'size' ? .25 * R * m * this.lift(s, MORE, R) - s.rent * .85 * this.vol(s) * .25 - (crew > 0 ? 450 * this.wages() : 0) : R * .045 + R * m * (1 - Math.min(1, t.wx.rain || 1)) * .03 - w * .006) / 10) * 10;
     },
-    growNeeds(s) { // [what, done, how far]
+    growNeeds(s) { // [what, done, how far, days left when only time is missing, how far from 0 to 1]
       const S = this.S, H = s.hist.filter(h => h.day > S.day - 15), P = Math.round(H.reduce((a, h) => a + h.profit, 0)), age = S.day - Math.max(s.opened, s.grown || 0), want = nice(this.worth0(s) * 14 * .08), wait = s.grown > s.opened ? 14 : 21;
-      return [[s.grown > s.opened ? 'Two weeks since the last work' : 'Open for three weeks', age >= wait, `${clamp(age, 0, wait)} of ${wait} days`], [`₱${want.toLocaleString('en-US')} profit in two weeks`, P >= want, `₱${Math.max(0, P).toLocaleString('en-US')} so far`], ['Customers like it', s.rep >= 55, s.rep >= 55 ? 'They do' : 'Too many bad reviews']];
+      return [[s.grown > s.opened ? 'Two weeks since the last work' : 'Open for three weeks', age >= wait, `${clamp(age, 0, wait)} of ${wait} days`, Math.max(0, wait - age), clamp(age / wait, 0, 1)], [`₱${want.toLocaleString('en-US')} profit in two weeks`, P >= want, `₱${Math.max(0, P).toLocaleString('en-US')} so far`, 0, clamp(P / want, 0, 1)], ['Customers like it', s.rep >= 55, s.rep >= 55 ? 'They do' : 'Too many bad reviews', 0, clamp(s.rep / 55, 0, 1)]];
     },
     mayGrow(s) { return !s.work && !(s.party && this.S.day < s.party.day) && this.growNeeds(s).every(x => x[1]); },
     growDays(s, k, open) { return GROW[k].days(s[k] || 0) * (open ? 2 : 1); },

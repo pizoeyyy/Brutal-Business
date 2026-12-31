@@ -10,7 +10,7 @@ Open `index.html` in a browser.
 
 - Tap a day on the week board, then a place, to decide where you will be.
 - Drag to look around, scroll or pinch to zoom, tap a shop to open it.
-- Pause, Play, Fast (8x), or End day. Space pauses. Every evening is closing time: pull the shutter down, count the money, read The Barangay Times. Then come the evening pages with their tabs: Review, Reports, Upgrades, Calendar, Plan, Where. Skip goes straight to them, and More, Settings turns closing time off.
+- Pause, Play, Fast (8x), or End day. Space pauses. Every evening is closing time: pull the shutter down, count the money, read The Barangay Times. Then come the evening pages with their tabs: Review, Reports, Improve, Calendar, Plan, Where. Skip goes straight to them, and More, Settings turns closing time off.
 - Business, Deals, Money and More fill the whole screen. The day waits while one of them is open.
 - The game saves every morning and evening in the browser. More, Save code turns the whole game into text or a small file, to keep it or to play on another device. A game with one life has none.
 
@@ -43,7 +43,9 @@ Open `index.html` in a browser.
 - `src/supply.js`: who you buy from, and what the menu sold beside the main thing. Also runs in Node.
 - `src/supplyview.js`: the card and the rows for both. Only returns HTML.
 - `src/dusk.js`: closing time, the shutter and the count. Only returns HTML. The steps and the movement of the shutter are in `src/ui.js`.
-- `src/upkeep.js`: the Upgrades tab of the evening: maintenance, what the goal needs, the best thing to buy, how many branches. Only returns HTML.
+- `src/upkeep.js`: Repairs, for one shop or all of them, and the Improve tab of the evening for all shops together. Only returns HTML.
+- `src/moves.js`: moving people between shops: who can go, two who change places, what would help. Also runs in Node.
+- `src/moveview.js`: the Move tab of People. Only returns HTML.
 - `src/ask.js`: what your people ask you during the day, and what is left for the evening. Also runs in Node.
 - `src/desk.js`: the weekly report of each person in the office. Also runs in Node.
 - `src/save.js`: a business that loses money: why, what each fix would bring, two weeks to save it. Also runs in Node.
@@ -62,8 +64,8 @@ Open `index.html` in a browser.
 - `src/treeview.js`: the pages Menu and Tree of a shop. Only returns HTML.
 - `src/nights.js`: the one job you do every evening, and how well you know your first business. Also runs in Node.
 - `src/trade.js`: why many businesses are harder than one: learning, shops nobody sees, paperwork. Also runs in Node.
-- `src/pages.js`: how record pages, footage, letters and the Grow page look.
-- `src/growview.js`: the garage of a shop: what it can do (`traits()` in `src/steer.js`), the parts you can fit (`buys()` there gives the order), and the next business. Only returns HTML.
+- `src/pages.js`: how record pages, footage and letters look.
+- `src/growview.js`: the Improve page of a shop, the same by day and in the evening. Upgrades: what the shop can do (`traits()` in `src/steer.js`) and the parts you can fit (`buys()` there gives the order). Repairs. Expand: more space, a better building, one more shop, the next business, and what is missing before the builders come (`growNeeds()` in `src/grow.js`). Only returns HTML.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas. Under the 3D town it only draws names, signs and marks.
 - `src/town3.js`: the town in 3D. Its pen takes the drawings of `view.js` and makes solid shapes out of them, so a new building is still drawn only once, in `view.js`. Loaded with `src/three.min.js` a second after the game has started, and only when the device has a graphics chip. Without one, when it runs too slowly, or when the player says so in the settings, the drawn town stays.
@@ -86,6 +88,7 @@ Open `index.html` in a browser.
 - `node test/agree.js` checks that every page tells the same story: one reason, one profit, one amount for tax.
 - Before every push that changes the game, raise the number behind `?v=` in `index.html` (all lines). Phones then load the new files together, not a mix of old and new ones.
 - `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
+- `node test/moves.js` checks moving people: full shops, changing places, store managers, what you leave behind.
 - `node test/steer.js` checks the goal in the tree, the road to it, and the next thing to do.
 - `node test/dues.js` checks due dates, the tax, the warnings, and the moment for new equipment.
 - `node test/ups.js` checks before and after an upgrade, also against the same game without it.

@@ -39,7 +39,9 @@
         b(late(w), `Part of the money comes ${t.creditDays} days later`); b(some(wet) && wet(w), 'Rainy days are bad'); b(dear(w), 'The dearest first step'); b(many(w), `Needs ${t.slots} people`); b((t.wk || 1) < .7, 'Quiet at weekends'); b(some(bin) && bin(w), 'What is left in the evening is lost'); b(w.x.side, 'You change direction, and that costs a quarter more'); }
       return W;
     },
-    fullCost(s, k) { return this.workCost(s, k) + (!s.work && this.workTime(s, k, false) > 0 ? Math.max(0, Math.min(...[false, true].map(o => this.workLoss(s, k, o, this.bestStart(s, k, o))))) : 0); }, // the price, and the sales you lose while they build
+    buildLoss(s, k) { return s.work || this.workTime(s, k, false) <= 0 ? 0 : Math.max(0, Math.min(...[false, true].map(o => this.workLoss(s, k, o, this.bestStart(s, k, o))))) * Math.max(.1, Math.min(1, (s.price - this.unitCost(s)) / s.price)); }, // what the shop does not earn while they build: the lost sales, without the supplies you then do not need
+    easyWay(s, k) { const l = [false, true].map(o => this.workLoss(s, k, o, this.bestStart(s, k, o))); return l[1] < l[0] - 60; }, // is it cheaper to stay open while they build?
+    fullCost(s, k) { return this.workCost(s, k) + this.buildLoss(s, k); },
     traits(s, q) { // what this shop can do on an ordinary day, from its own last week. q: the same shop with something new. null before two open days
       const H = this.upLately(s); if (H.length < 2) return null; const avg = f => H.reduce((a, h) => a + (f(h) || 0), 0) / H.length, crew = Math.max(1, Math.round(avg(h => (h.who || []).length + (h.owner ? 1 : 0)))), bare = { ...s }; delete bare.work;
       const of = x => { let a = 0, b = 0; if (x !== s) for (let d = this.S.day + 1; d < this.S.day + 8; d++) { a += this.demand(bare, d, true); b += this.demand(x, d, true); } return { come: avg(h => h.want) * (a ? b / a : 1), serve: this.served(x, 1e9, crew), each: 1.13 + .13 * this.works1(x, 'more'), price: this.fine(x), keep: (D.TYPES[s.type].stock ? .66 : .08) * this.works1(x, 'keep') }; };
