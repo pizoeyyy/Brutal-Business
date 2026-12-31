@@ -332,7 +332,7 @@
   ];
   // Equipment. Six real things per business: [what it fixes, name, picture]. Pictures live in gear.js.
   const GEAR = {
-    fishball: [['seen', 'Painted sign', 'board'], ['keep', 'Small freezer', 'chest'], ['fast', 'Second fryer', 'stove'], ['nice', 'Shade and stools', 'umbrella'], ['more', 'Cold gulaman', 'juice'], ['big', 'Bigger cart', 'cart']],
+    fishball: [['seen', 'Painted sign', 'board'], ['keep', 'Small freezer', 'chest'], ['fast', 'Second fryer', 'stove'], ['nice', 'Shade and stools', 'umbrella'], ['more', 'Drinks cooler', 'juice'], ['big', 'Bigger cart', 'cart']],
     sarisari: [['seen', 'Bright sign', 'board'], ['keep', 'Wall shelves', 'rack'], ['fast', 'Coin drawer and till', 'till'], ['nice', 'Bench outside', 'bench'], ['more', 'Cold drinks fridge', 'fridge'], ['big', 'Second counter', 'cart']],
     barber: [['seen', 'Neon sign', 'neon'], ['keep', 'Clean towel shelf', 'rack'], ['fast', 'Electric clippers', 'grinder'], ['nice', 'Waiting sofa', 'sofa'], ['more', 'Shave and hair wash', 'sink'], ['big', 'Second chair', 'chair']],
     phonefix: [['seen', 'Neon sign', 'neon'], ['keep', 'Parts drawers', 'locker'], ['fast', 'Heat station', 'sealer'], ['nice', 'Waiting bench', 'bench'], ['more', 'Cases and chargers', 'phone'], ['big', 'Second work table', 'till']],

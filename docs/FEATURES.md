@@ -429,3 +429,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 271 | Which way do you want to go? | The tree, before you have a goal, or Change | The directions side by side: first step, last step, good and bad, price, and what to sell to get there |
 | 272 | Three ways to grow | My shop, Grow | Equipment, bigger or a branch, and the tree, each with one line that says what it is for. Equipment names the best one to buy now |
 | 273 | For your goal | Menu, equipment | What your goal needs is marked and comes first |
+| 274 | Advice follows your goal | Newspaper, evening report, map line | The next thing to do for the goal you chose. Urgent problems still come first |
+| 275 | Being built | Day review, reports, plan, my shop, newspaper | A shop with the builders in shows the day it opens again. It is never called failing for those days |
+| 276 | Messages | Every page on a phone | They appear above the big button, never over a title. The four big buttons on the map keep their places |

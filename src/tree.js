@@ -65,7 +65,7 @@
       const g = this.goal1(s, to); if (g) L.push([`Sell ${g.n} of this: ${low(g.x.n)}`, g.got >= g.n, `${Math.min(g.got, g.n)} of ${g.n}`, 'sell']);
       const know = this.knowOf(s.type), can = s.staff.filter(i => S.staff[i] && S.staff[i].trained >= .85).length, team = [0, 0, 1, 2, 4][tier], grown = (s.size || 0) + (s.fl || 0), size = [0, 0, 1, 2, 3][tier];
       if (tier === 1) L.push([`Know the ${low(D.TYPES[s.type].name)} well`, know >= .8, know >= .8 ? `You know ${Math.round(know * 100)}%` : `You know ${Math.round(know * 100)}%, it takes 80%`, 'know']);
-      else { L.push([team > 1 ? `${team} people who can work alone` : 'One person who can work alone', can >= team, `${Math.min(can, team)} of ${team}`, 'team']); L.push([size > 1 ? `${size} expansions or better buildings` : 'One expansion or better building', grown >= size, `${Math.min(grown, size)} of ${size}`, 'size']); }
+      else { L.push([team > 1 ? `${team} people who can work alone` : 'One person who can work alone', can >= team, `${Math.min(can, team)} of ${team}`, 'team']); L.push([size > 1 ? `More space or a better building, ${size} times` : 'More space or a better building, once', grown >= size, `${Math.min(grown, size)} of ${size}`, 'size']); }
       return L.concat([good]);
     },
     oldTools(s) { return Math.round(Object.keys(s.gear).reduce((a, k) => a + D.gearCost(s.type, k) * MOVE.sell * this.itemAt(s, k) / 100, 0) / 100) * 100; },

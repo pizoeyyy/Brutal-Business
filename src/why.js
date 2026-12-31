@@ -36,9 +36,9 @@
       const need = this.needBuy(s, h); if (h.profit < 0 || S.shops.length === 1 && h.profit < this.living()) { if (!need) put('thin', Math.abs(h.profit), `You lose money on every ${t.item}${at}: it costs more than ₱${price}.`, ['Change the price', `shops:${s.id}:price`]); else if (h.units < need) put('thin', (need - h.units) * keep, `Too few buyers${at}. At ₱${price} you keep ${peso(keep)} each, so rent, ${h.wage ? 'salaries' : ''}${h.wage && S.shops.length === 1 ? ' and ' : ''}${S.shops.length === 1 ? 'your food' : ''} need ${need} buyers. ${h.units} came.`.replace('rent, need', 'the rent needs').replace('rent, your food need', 'rent and your food need').replace('rent, salaries need', 'rent and salaries need'), ['Look at the price', `shops:${s.id}:price`]); }
       return out.sort((a, b) => b.amt - a.amt);
     },
-    health7(s) { // is this business in trouble? One bad day is not trouble. st: fail, bad, shut, fresh, good
-      const S = this.S, H = s.hist.filter(h => h.day > S.day - 7), h = H.length && H[H.length - 1].day === S.day ? H[H.length - 1] : null, week = Math.round(sum(H, x => x.profit)), n = H.length, late = sum(H.slice(-3), x => x.profit);
-      return { week, n, st: n > 2 && week < 0 && late < 0 ? 'fail' : h && !h.open ? 'shut' : h && h.profit < 0 ? 'bad' : n < 3 ? 'fresh' : 'good' };
+    health7(s) { // is this business in trouble? One bad day is not trouble, and a day with the builders in is no trouble at all. st: work, fail, bad, shut, fresh, good
+      const S = this.S, H = s.hist.filter(h => h.day > S.day - 7), h = H.length && H[H.length - 1].day === S.day ? H[H.length - 1] : null, week = Math.round(sum(H, x => x.profit)), n = H.length, A = H.filter(x => x.off !== 'works'), late = sum(A.slice(-3), x => x.profit);
+      return { week, n, st: this.works(s, S.day) && s.work.shut ? 'work' : A.length > 2 && sum(A, x => x.profit) < 0 && late < 0 ? 'fail' : h && !h.open ? 'shut' : h && h.profit < 0 ? 'bad' : n < 3 ? 'fresh' : 'good' };
     },
     weekWhy(s) { // why a business loses money for days, not only today
       const H = s.hist.filter(h => h.day > this.S.day - 7), on = H.filter(h => h.open), few = this.few(), at = ` at the ${this.called(s)}`, unit = this.unitCost(s), out = [], tot = f => sum(on, f), y = k => tot(h => (h.why && h.why[k] || 0)), keep = Math.max(0, s.price - unit), t = D.TYPES[s.type], put = (amt, text, go) => amt > 0 && out.push({ k: 'week', id: s.id, amt: Math.round(amt), text, go });

@@ -79,7 +79,7 @@
     },
     // ---- called by the simulation -----------------------------------------------------------------------
     growMorning() {
-      if (!this.S.toldTown && !this.S.events.length) { const s = this.S.shops.find(s => this.room(s) < 15); if (s) { this.S.toldTown = this.S.day; this.S.events.push({ type: 'note', t: `The town knows your ${this.called(s)}`, x: `Nearly everybody who wants it comes already. From here on, every expansion of this place brings less than the one before. To grow faster: take the next step of its tree, or open somewhere else.` }); } }
+      if (!this.S.toldTown && !this.S.events.length) { const s = this.S.shops.find(s => this.room(s) < 15); if (s) { this.S.toldTown = this.S.day; this.S.events.push({ type: 'note', t: `The town knows your ${this.called(s)}`, x: `Nearly everybody who wants it comes already. From here on, more space here brings less than the one before. To grow faster: take the next step of its tree, or open somewhere else.` }); } }
       const S = this.S; for (const k in S.sites || {}) { const x = S.sites[k]; if (x.days > 0 && !--x.days) S.events.push({ type: 'branch', id: k }); }
       this.riseHint(); if (!S.toldGrow && !this.learning() && S.events.length < 2) { const s = S.shops.find(s => this.mayGrow(s) && S.cash > Math.min(this.growPlan(s, 'size').cost, this.growPlan(s, 'fl').cost) * .5); if (s) { S.toldGrow = S.day; S.events.push({ type: 'grow', id: s.id }); } }
     },

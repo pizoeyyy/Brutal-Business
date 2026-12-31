@@ -353,6 +353,9 @@ const T = {
     await S(() => { const S = BB.sim.S; S.evening = true; S.toldGrow = 1; }); assert.match(await S(() => { const w = BB.sim.treeNext(); return w.goal + w.x.to; }), /restaurantsnack/);
     await p.click('[data-aimx]'); assert.equal(await p.locator('.wayc.on').count(), 1); await p.click('.wayc:not(.on) [data-aim] >> nth=0'); assert.notEqual(await S(() => BB.sim.S.shops[0].goal), 'restaurant'); assert(!/undefined|NaN/.test(await p.textContent('#panel')));
     await S(() => { const g = BB.sim, s = g.S.shops[0]; g.setTreeGoal('stand', 'snack'); g.become(s, 'snack'); }); assert.match(await p.textContent('.card'), /reached the goal/); await p.click('[data-ev=totree]'); assert(await see(p, '.goalc.none, .wayl, .treep'));
+    await S(() => { const g = BB.sim, S = g.S, s = S.shops[0]; s.work = { kind: 'gear', days: 3, shut: true, from: S.day }; s.work.kind = 'path:' + g.nextOn(s)[0]; s.hist.push({ day: S.day, open: false, off: 'works', profit: -900, rev: 0, units: 0, want: 0, why: {} }); S.events = []; }); await S(() => BB.sim.S.evening = false); while (await p.locator('#panel [data-act=close]').isVisible()) await p.click('#panel [data-act=close]'); await p.click('#menu button >> nth=0');
+    assert.match(await p.textContent('.srow'), /Being built, opens/); await p.click('.srow');
+    assert.match(await p.textContent('.todo1'), /Being built\. It opens/); assert.match(await p.textContent('.one1'), /Closed while they build/);
   },
   async 'the tree: look at every step, become the next one, and the save opens'(p) {
     const S = f => p.evaluate(f); await ready(p); await S(() => { const S = BB.sim.S; S.cash = 9e4; S.toldMenu = 1; S.shops[0].rep = 80; if (S.first) S.first.v = 1; S.shops[0].made = { [BB.sim.goal1(S.shops[0], 'snack').x.k]: 9999 }; S.events = [{ type: 'pathopen', id: 'stand', to: 'snack' }]; }); await p.click('[data-ev=totree]'); assert.equal(await p.locator('.tn').count(), 13);
