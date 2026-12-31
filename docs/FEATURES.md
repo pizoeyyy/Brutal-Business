@@ -408,3 +408,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 250 | Reports with only the report | Second page | Business, charts and staff. The cards above it moved to the day review |
 | 251 | Tonight is no tab any more | Its card on the day review, and the pop-up | Open it early from the card and you come back to the review. Otherwise it asks before Where I'll be |
 | 252 | One number for salaries | Top left, and due dates | Both show the whole sum on payday |
+| 253 | Suppliers with good and bad sides | When you choose one, at the start and later | Three people, each with plus and minus lines in pesos a day, worked out from your own shop. All three fit on a phone at the start |
+| 254 | A reason to look at your supplier | Day review, only when there is one | A late delivery, or a cheaper offer from someone you know. Compare opens the choice |
+| 255 | The money you paid to open leaves | Top left, on a new game | It counts down from ₱10,000 |

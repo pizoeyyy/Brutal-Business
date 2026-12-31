@@ -1,7 +1,7 @@
 // Your money on the top left: it counts up and down, coins fly in when you earn, and notes fly out when you spend.
 (function (root) {
   root.Purse = h => { // h: { el: the number, text(n), from(): where money comes from on the screen, sound(kind) }
-    let who = null, goal = 0, show = 0, wait = 0, lastFly = -9e3, lastCoin = -9e3, tap = { x: 0, y: 0, t: -9e3 }; const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let who = null, from0, goal = 0, show = 0, wait = 0, lastFly = -9e3, lastCoin = -9e3, tap = { x: 0, y: 0, t: -9e3 }; const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
     document.addEventListener('pointerdown', e => { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
     const layer = () => { let l = document.getElementById('fly'); if (!l) { l = document.createElement('div'); l.id = 'fly'; l.setAttribute('aria-hidden', 'true'); document.body.append(l); } return l; };
     function one(kind, a, b, delay, big) { // one coin or note on a small arc
@@ -9,7 +9,7 @@
       e.className = kind; layer().append(e); const f = e.animate([{ transform: at(a[0], a[1], .5, 0), opacity: 0 }, { opacity: 1, offset: .15 }, { transform: at(mx, my < 6 ? 6 : my, big ? 1.15 : 1, r), offset: .5 }, { transform: at(b[0], b[1], .55, r * 2), opacity: .9 }], { duration: 760, delay, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' }); f.onfinish = () => e.remove();
     }
     function tag(n) { // the amount, next to the number
-      const r = h.el.getBoundingClientRect(); if (!r.width) return; const e = document.createElement('b'); e.className = n > 0 ? 'in' : 'out'; e.textContent = (n > 0 ? '+' : '−') + h.text(Math.abs(n)); layer().querySelectorAll('b').forEach(x => x.remove()); layer().append(e); e.style.left = Math.round(r.left) + 'px'; e.style.top = Math.round(r.bottom + 2) + 'px';
+      const r = h.el.getBoundingClientRect(); if (!r.width) return; const e = document.createElement('b'); e.className = n > 0 ? 'in' : 'out'; e.textContent = (n > 0 ? '+' : '−') + h.text(Math.abs(n)); layer().querySelectorAll('b').forEach(x => x.remove()); layer().append(e); e.style.left = Math.round(r.left) + 'px'; const c = document.querySelector('#modal .card'), over = c && c.offsetHeight && c.getBoundingClientRect().top < r.bottom + 34; e.style.top = over ? '4px' : Math.round(r.bottom + 2) + 'px'; /* never over the title of a pop-up */
       const f = e.animate(still() ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(-8px) scale(.8)' }, { opacity: 1, transform: 'none', offset: .15 }, { opacity: 1, transform: 'none', offset: .75 }, { opacity: 0, transform: `translateY(${n > 0 ? -10 : 14}px)` }], { duration: 1900, fill: 'both' }); f.onfinish = () => e.remove();
     }
     function fly(n) {
@@ -18,12 +18,12 @@
     }
     return {
       step(sim, selling) { // on every frame. selling: a day is running, so single sales only send one small coin
-        const c = sim.S.cash, now = performance.now(); if (who !== sim) { who = sim; goal = show = c; wait = 0; h.el.textContent = h.text(c); return; }
+        const c = sim.S.cash, now = performance.now(); if (who !== sim) { who = sim; goal = show = from0 === undefined ? c : from0; from0 = undefined; wait = 0; h.el.textContent = h.text(goal); return; }
         if (c !== goal) { const n = c - goal; goal = c; if (selling && n > 0) { if (now - lastCoin > 420 && !still()) { lastCoin = now; const r = h.el.getBoundingClientRect(), f = h.from(); if (r.width && f[1] > 0) one('coin', f, [r.left + 20, r.top + 4], 0); } } else wait += n; }
         if (Math.abs(wait) >= 1 && now - lastFly > 500) { lastFly = now; fly(wait); wait = 0; }
         if (show !== goal) { const d = goal - show; show = Math.abs(d) < 1 || still() ? goal : show + d * .14; const t = h.text(show); if (h.el.textContent !== t) h.el.textContent = t; }
       },
-      reset() { who = null; },
+      reset(v) { who = null; from0 = v; }, // v: count from this amount, so what you paid to open is seen leaving
     };
   };
 })(this);
