@@ -450,3 +450,13 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 292 | The garage | My shop, Grow | One page for upgrades. On top your shop with its tier (I to V) and five bars: people who come, how many you can serve, who buys one more, what is saved, the price they accept. Tap a part and the green piece shows what it adds, with its price, what it earns a day and when it is paid back. The best buy is marked. More space, a better building and a second place are parts too |
 | 293 | The tree, tier by tier | My shop, Grow, What it can become | The tree is the first thing on its page: what is done, what is open with its price and progress, and what is locked. The road to your goal is gold |
 | 294 | Whole-screen pages | Business, Deals, Money, More | Every page fills the screen. On a phone the money is one line on top and the four buttons are at the bottom. On a computer lists stand side by side. The day waits while a page is open |
+
+## Added in version 40
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 295 | The Upgrades tab | Every evening | What wears out, worst first, with one button each and one for all of them. Then your goal and the upgrade that pays itself back first. "Next" stops here only when something has to be fixed or the goal is ready |
+| 296 | What the goal needs, always in sight | Upgrades tab, garage, tree | Every requirement is ticked or has a bar with numbers. "Do this first" shows where to start. Under it, what each later tier asks for |
+| 297 | How many branches | Business, Upgrades tab, garage, the shop itself | The same businesses stand together with their number, their week and how many more fit in town. Each shop says which branch it is |
+
+Fixed in version 40: the town stopped drawing while customers walked away from a branch with a cup.

@@ -33,6 +33,12 @@
       const s = this.shop(id), c = cost || (s && this.againCost(s, k)); if (!s || !s.gear[k] || this.itemAt(s, k) > 80 || this.S.cash < c) return false; this.book('repair', -c); s.use = s.use || {}; s.use[k] = 100; if (s.rpt) delete s.rpt[k]; this.S.req = (this.S.req || []).filter(q => q.shop !== id || q.k !== k); return true;
     },
     tired(max) { const L = []; for (const s of this.S.shops) for (const k in s.gear) if (this.itemAt(s, k) < (max || WORN)) L.push({ s, k, at: this.itemAt(s, k), c: this.againCost(s, k) }); return L.sort((a, b) => a.at - b.at); }, // worst first
+    wearList(s) { // everything that wears down in this shop: { s, k, at, c: what it costs to fix, days: until it is worn out, due: time to fix it }
+      const L = Object.keys(s.gear).map(k => { const at = this.itemAt(s, k); return { s, k, at, c: this.againCost(s, k), days: Math.max(1, Math.round((at - WORN) / this.itemWear(s, k))), due: at < LOW }; }), at = this.cond(s); return L.concat([{ s, k: 'place', at, c: this.fixCost(s), days: 0, due: at < ROOM }]).sort((a, b) => a.at - b.at);
+    },
+    fixAll(id) { // everything that is due, in one shop or in all of them, worst first. How many were fixed
+      let n = 0; for (const x of this.S.shops.filter(s => id === 'all' || String(s.id) === String(id)).flatMap(s => this.wearList(s)).filter(x => x.due).sort((a, b) => a.at - b.at)) if (x.k === 'place' ? this.service(x.s.id) : this.again(x.s.id, x.k)) n++; return n;
+    },
     // ---- somebody else asks, you approve ------------------------------------------------
     asker(s) { const S = this.S; return this.managerOf(s.id) || S.office.ops || S.office.buyer || null; },
     requests() { // what people want to buy with your money
