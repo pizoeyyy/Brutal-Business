@@ -22,7 +22,7 @@
       const left = avg(H, h => h.left), long = avg(H, h => (h.why || {}).long), few = n => n < 2.5; let gain = more * keep, why = '';
       if (k === 'more') { gain = U * .13 * keep; why = 'some people buy two'; }
       else if (k === 'keep') { gain = t.stock ? left * .66 * this.unitCost(s) : avg(H, h => h.sup) * .08; why = !t.stock ? 'supplies cost you less' : few(left) ? 'You throw almost nothing away now, so it saves little.' : `You throw away about ${Math.round(left)} a day now. Most of it would still be good the next day.`; }
-      else if (k === 'fast') why = few(long) ? 'Almost nobody leaves the line now, so it brings little.' : `About ${Math.round(long)} people leave the line every day. With this, more of them stay.`;
+      else if (k === 'fast') why = few(long) ? (avg(H, h => (h.why || {}).soldout) > 5 ? 'People leave because you are sold out, not because of the line. Make more first.' : 'Almost nobody leaves the line now, so it brings little.') : `About ${Math.round(long)} people leave the line every day. With this, more of them stay.`;
       else if (more < W * (R - 1) * .5) why = 'More people would come, but your line is already long. Help or speed first, then this.'; else if (k === 'nice') why = 'It also makes people like the place, and that grows slowly.';
       return out(then, gain, why);
     },

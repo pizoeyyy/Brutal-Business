@@ -425,3 +425,7 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 267 | Choose who lends you money | Payday, when you are short. Also on the warning before something is due | Every lender side by side: good, bad, how much in all, and when. Marks the cheapest one that is enough, and says why the others cannot help today |
 | 268 | Pay on another day | Payday, only when you are short | Choose a date 1 to 7 days later. Each day shows what you owe by then and what you may have. A later date costs more trust, silence costs much more, and a promised day can not be moved again |
 | 269 | Record book in the reports | Evening, Reports, Records | The book of each shop, the whole company on one page, and better books to buy |
+| 270 | A goal for each shop | My shop, Grow, or the tree | Choose any step of the tree as the goal. The card shows the road, how many steps, about how much, and one thing to do now with a button that leads there |
+| 271 | Which way do you want to go? | The tree, before you have a goal, or Change | The directions side by side: first step, last step, good and bad, price, and what to sell to get there |
+| 272 | Three ways to grow | My shop, Grow | Equipment, bigger or a branch, and the tree, each with one line that says what it is for. Equipment names the best one to buy now |
+| 273 | For your goal | Menu, equipment | What your goal needs is marked and comes first |

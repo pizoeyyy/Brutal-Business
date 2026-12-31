@@ -28,7 +28,7 @@
     }
     function aim() { // the way to the next goal
       const g = sim(), S = g.S, c = D.CHAPTERS[S.ch], q = !S.won && c && c.goals.find(x => g.progress(x) < x.n); if (!q) return ''; const at = Math.max(0, Math.min(1, g.progress(q) / q.n));
-      return `<section class="npb npg"><h3>Your next goal</h3><p class="npr"><span>${q.k === 'shops' ? `Grow to size ${q.n}: shops, branches and expansions` : goalText(q)}</span><b>${goalNow(q)}</b></p><div class="npw" role="img" aria-label="${Math.round(at * 100)}% of the way"><i style="width:${Math.max(2, at * 100)}%"></i></div></section>`;
+      return `<section class="npb npg"><h3>Your next goal</h3><p class="npr"><span>${q.k === 'shops' ? `Grow to size ${q.n}: shops, branches and expansions` : goalText(q)}</span><b>${goalNow(q)}</b></p><div class="npw" role="img" aria-label="${Math.round(at * 100)}% of the way"><i style="width:${Math.max(2, at * 100)}%"></i></div>${(w => w ? `<p class="npr"><span>${esc(w[0])}</span></p>` : '')(h.treeLine())}</section>`;
     }
     function page() {
       const g = sim(), S = g.S, nx = S.day + 1, [fact, story] = front(), W = sky(nx), one = S.shops.length === 1, s = S.act && S.act.k === 'shop' && g.shop(S.act.id) || S.shops[0], n = notices(), Q = S.shops.filter(q => (last(q) || {}).open), got = Q.reduce((a, q) => a + starsOf(q), 0), x = last(s), P = Math.round(g.whyDay().P), r = (s.reviews || [])[0], stock = D.TYPES[S.shops[0].type].stock;

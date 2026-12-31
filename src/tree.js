@@ -60,12 +60,12 @@
     leadsTo(s, x) { return x.to && (this.nextOn(s).includes(x.to) || this.otherWays(s).includes(x.to)) ? x.to : ''; }, // which step of this shop's own tree a thing on the menu opens
     goal1(s, to) { const x = this.offers(s).find(x => x.to === to); if (!x) return null; const n = Math.max(6, Math.round(D.TYPES[s.type].demand * (SIZE[x.z].also + SIZE[x.z].only) * 11 / 5) * 5 || 6); return { x, n, got: Math.round((s.made || {})[x.k] || 0) }; }, // about two or three weeks of selling it
     pathNeeds(s, to) { // [what, done, how far]
-      const S = this.S, side = this.otherWays(s).includes(to), tier = D.TREE[this.rootOf(s)].p.find(p => p.includes(to)).indexOf(to) + 1, L = [], good = ['Customers like it', s.rep >= 55, s.rep >= 55 ? 'They do' : 'Too many bad reviews'];
-      if (side) { const age = S.day - Math.max(s.opened, s.grown || 0); return [['Three weeks since the last change', age >= 21, `${clamp(age, 0, 21)} of 21 days`], good]; }
-      const g = this.goal1(s, to); if (g) L.push([`Sell ${g.n} of this: ${low(g.x.n)}`, g.got >= g.n, `${Math.min(g.got, g.n)} of ${g.n}`]);
+      const S = this.S, side = this.otherWays(s).includes(to), tier = D.TREE[this.rootOf(s)].p.find(p => p.includes(to)).indexOf(to) + 1, L = [], good = ['Customers like it', s.rep >= 55, s.rep >= 55 ? 'They do' : 'Too many bad reviews', 'rep'];
+      if (side) { const age = S.day - Math.max(s.opened, s.grown || 0); return [['Three weeks since the last change', age >= 21, `${clamp(age, 0, 21)} of 21 days`, 'age'], good]; }
+      const g = this.goal1(s, to); if (g) L.push([`Sell ${g.n} of this: ${low(g.x.n)}`, g.got >= g.n, `${Math.min(g.got, g.n)} of ${g.n}`, 'sell']);
       const know = this.knowOf(s.type), can = s.staff.filter(i => S.staff[i] && S.staff[i].trained >= .85).length, team = [0, 0, 1, 2, 4][tier], grown = (s.size || 0) + (s.fl || 0), size = [0, 0, 1, 2, 3][tier];
-      if (tier === 1) L.push([`Know the ${low(D.TYPES[s.type].name)} well`, know >= .8, know >= .8 ? `You know ${Math.round(know * 100)}%` : `You know ${Math.round(know * 100)}%, it takes 80%`]);
-      else { L.push([team > 1 ? `${team} people who can work alone` : 'One person who can work alone', can >= team, `${Math.min(can, team)} of ${team}`]); L.push([size > 1 ? `${size} expansions or better buildings` : 'One expansion or better building', grown >= size, `${Math.min(grown, size)} of ${size}`]); }
+      if (tier === 1) L.push([`Know the ${low(D.TYPES[s.type].name)} well`, know >= .8, know >= .8 ? `You know ${Math.round(know * 100)}%` : `You know ${Math.round(know * 100)}%, it takes 80%`, 'know']);
+      else { L.push([team > 1 ? `${team} people who can work alone` : 'One person who can work alone', can >= team, `${Math.min(can, team)} of ${team}`, 'team']); L.push([size > 1 ? `${size} expansions or better buildings` : 'One expansion or better building', grown >= size, `${Math.min(grown, size)} of ${size}`, 'size']); }
       return L.concat([good]);
     },
     oldTools(s) { return Math.round(Object.keys(s.gear).reduce((a, k) => a + D.gearCost(s.type, k) * MOVE.sell * this.itemAt(s, k) / 100, 0) / 100) * 100; },
@@ -89,7 +89,7 @@
       for (const k of ['menu', 'off', 'made', 'know', 'polling', 'asking', 'how', 'left', 'use', 'req', 'tried', 'eve', 'way', 'party', 'mk', 'version', 'vers', 'toldNew', 'work', 'ads', 'fest']) delete s[k];
       const keep = {}; for (const k in s) if (!['type', 'price', 'auto', 'batch', 'gear', 'hist', 'creditDays', 'owed', 'payDay', 'cond', 'level', 'missing', 'rent', 'reviews'].includes(k)) keep[k] = s[k];
       for (const k in s) delete s[k]; Object.assign(s, n, keep, { rent, root: root1, mk: this.taste(), eye: S.day, grown: S.day, toldNew: S.day, version: S.day, recDay: S.day, cond: 100 }); s.batch = Math.round(t.demand * this.vol(s) * .9); s.price = Math.min(this.topPrice(s), Math.round(t.price * this.fine(s))); s.payDay = S.day + (t.creditDays || 0);
-      C[to] = Math.max(C[to] || 0, this.craftOf(to), side ? MOVE.side0 : MOVE.know); s.knew = this.knowOf(to); s.rep = clamp(50 + (s.rep - 50) * .7, 40, 85); s.up = (s.up || 0) + (side || quiet ? 0 : 1); (S.been = S.been || {})[to] = S.day;
+      if (s.goal === to) { delete s.goal; s.goalAt = to; } C[to] = Math.max(C[to] || 0, this.craftOf(to), side ? MOVE.side0 : MOVE.know); s.knew = this.knowOf(to); s.rep = clamp(50 + (s.rep - 50) * .7, 40, 85); s.up = (s.up || 0) + (side || quiet ? 0 : 1); (S.been = S.been || {})[to] = S.day;
       for (const i of s.staff) { const p = S.staff[i]; if (p) p.trained = Math.max(Math.min(p.trained, .3), p.trained * MOVE.team); }
       if (s.name && s.name.startsWith(D.TYPES[was].name)) s.name = (t.name + s.name.slice(D.TYPES[was].name.length)).slice(0, 22); const old = D.OLD[to]; if (old && old[0] === was && old[1]) s.menu = { [old[1]]: { v: 1, ask: 'mid', from: S.day, n: 0, rev: 0, got: 0, d: 0 } };
       const r = this.T.shops[s.id]; if (r) { r.stock = 0; r.menu = null; } if (!quiet) { this.say(`${D.TYPES[was].name}, once. ${t.name} from today.`, 'good'); S.events.push({ type: 'became', id: s.id, was }); }
@@ -98,7 +98,7 @@
     treeMorning() { // tell it once, when the menu can be used, and once when the first step is open
       const S = this.S; if (this.learning() || S.events.length) return; const s = S.shops.find(s => this.offers(s).length); if (!s) return;
       if (!S.toldMenu && S.day > 5 && this.offers(s).some(x => !this.mayAdd(s, x.k)) && S.cash > 2500) { S.toldMenu = S.day; S.events.push({ type: 'menutip', id: s.id }); return; }
-      for (const q of S.shops) if (!q.work) for (const to of this.nextOn(q)) if (!(q.open1 || {})[to] && this.pathNeeds(q, to).every(x => x[1])) { (q.open1 = q.open1 || {})[to] = S.day; if (!S.toldPath || S.shops.length < 4) { S.toldPath = S.day; S.events.push({ type: 'pathopen', id: q.id, to }); return; } this.say(`The ${this.called(q)} is ready to become something bigger. Look at its tree.`, 'good'); }
+      for (const q of S.shops) if (!q.work) for (const to of this.nextOn(q)) if (!(q.open1 || {})[to] && this.pathNeeds(q, to).every(x => x[1])) { (q.open1 = q.open1 || {})[to] = S.day; const aim = this.treeGoal(q); if (aim && this.treeRoad(q, aim)[0] !== to) continue; /* you chose another way */ if (!S.toldPath || S.shops.length < 4) { S.toldPath = S.day; S.events.push({ type: 'pathopen', id: q.id, to }); return; } this.say(`The ${this.called(q)} is ready to become something bigger. Look at its tree.`, 'good'); }
     },
   };
   const put = Sim => { for (const k in add) if (Sim.prototype[k]) throw new Error('taken: ' + k); Object.assign(Sim.prototype, add); Sim.MENU = { SIZE, ASK, NEW }; Sim.MOVE = MOVE; };
