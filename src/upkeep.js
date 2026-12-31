@@ -26,7 +26,7 @@
         : `<section class="kpb"><div class="kph"><h3>Your shops</h3></div>${L.map(q => { const w = h.free(q), t = q.work ? 'The builders are there' : w ? 'The builders can start now' : h.gate(q).b.replace(/^From/, 'The builders can come from').replace('Not yet. See above', h.gate(q).L[0][0]); return `<button type="button" class="nextr" data-upat="${q.id}">${PIC(sicon(q.type), 36)}<span><b>${esc(tname(q.id))}</b><small class="${w ? 'goodt' : ''}">${t}</small></span><u aria-hidden="true">›</u></button>`; }).join('')}</section>
         <section class="kpb"><div class="kph"><h3>Your branches</h3><b>${L.length}</b></div>${K.map(t => { const M = L.filter(q => q.type === t), b = g.branches(t) - M.length, no = g.mayBranch(M[0]); return `<div class="kp flat">${PIC(sicon(t), 36)}<span><b>${D.TYPES[t].name}</b><small>${[...new Set(M.map(q => D.DISTRICTS[g.dist(q.id)].name))].join(', ')}${b ? `. ${b} being built` : ''}${no ? '' : `. Room for ${6 - M.length - b} more`}</small></span><strong>${M.length}</strong></div>`; }).join('')}</section>
         ${goals.length ? `<section class="kpb"><div class="kph"><h3>Your goals</h3></div>${goals.map(q => h.line(q)).join('')}</section>` : ''}`;
-      return `${pick}${tabs}<div class="imp">${body}</div>`;
+      return `${pick}${tabs}<div class="imp">${body}${tab === 'fix' ? '' : h.askB(tab, '')}</div>`;
     }
     return { page, care, brs };
   };

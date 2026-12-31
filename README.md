@@ -44,6 +44,8 @@ Open `index.html` in a browser.
 - `src/supplyview.js`: the card and the rows for both. Only returns HTML.
 - `src/dusk.js`: closing time, the shutter and the count. Only returns HTML. The steps and the movement of the shutter are in `src/ui.js`.
 - `src/upkeep.js`: Repairs, for one shop or all of them, and the Improve tab of the evening for all shops together. Only returns HTML.
+- `src/agenda.js`: a meeting whenever you want one: who comes, what can be chosen, and what each person would do. Also runs in Node.
+- `src/agendaview.js`: the page where you call a meeting. Only returns HTML. The table itself is in `src/council.js`.
 - `src/moves.js`: moving people between shops: who can go, two who change places, what would help. Also runs in Node.
 - `src/moveview.js`: the Move tab of People. Only returns HTML.
 - `src/ask.js`: what your people ask you during the day, and what is left for the evening. Also runs in Node.
@@ -88,6 +90,7 @@ Open `index.html` in a browser.
 - `node test/agree.js` checks that every page tells the same story: one reason, one profit, one amount for tax.
 - Before every push that changes the game, raise the number behind `?v=` in `index.html` (all lines). Phones then load the new files together, not a mix of old and new ones.
 - `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
+- `node test/agenda.js` checks the meetings: every topic, with the team and the board, true numbers, and that talking changes nothing.
 - `node test/moves.js` checks moving people: full shops, changing places, store managers, what you leave behind.
 - `node test/steer.js` checks the goal in the tree, the road to it, and the next thing to do.
 - `node test/dues.js` checks due dates, the tax, the warnings, and the moment for new equipment.

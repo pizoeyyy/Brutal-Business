@@ -26,8 +26,8 @@
     },
     // ---- what is on the table tonight ----------------------------------------------------------------
     jobsTonight() { // {day, L: three jobs, did}. The same list for the whole evening
-      const S = this.S; if (!S.day || this.learning() && !this.can('guess')) return null; if (S.jobs && S.jobs.day === S.day) return S.jobs; if (this.bigFirm()) { const m = this.meetJob(); return S.jobs = { day: S.day, big: true, L: (m ? [m] : []).concat(this.bossJobs().slice(0, m ? 2 : 3)), did: null }; }
-      const was = S.jobs && S.jobs.did ? S.jobs.did.k : '', L = [], sp = this.specials(), meet = this.meetJob(); if (meet) L.push(meet); if (sp.length) L.push(sp[S.day % sp.length]); // the job that only this kind of business has
+      const S = this.S; if (!S.day || this.learning() && !this.can('guess')) return null; if (S.jobs && S.jobs.day === S.day) { if (S.jobs.L.some(j => j.k === 'meet')) S.jobs.L = S.jobs.L.filter(j => j.k !== 'meet'); /* an older save: a meeting was a job then */ return S.jobs; } if (this.bigFirm()) return S.jobs = { day: S.day, big: true, L: this.bossJobs().slice(0, 3), did: null };
+      const was = S.jobs && S.jobs.did ? S.jobs.did.k : '', L = [], sp = this.specials(); if (sp.length) L.push(sp[S.day % sp.length]); // the job that only this kind of business has
       const G = this.anyJobs().filter(j => j.k !== was || j.w > 3).map(j => ({ ...j, w: j.w + this.fate(`job${S.day}${j.k}`) * 2 })).sort((a, b) => b.w - a.w); for (const j of G) if (L.length < 3) { delete j.w; L.push(j); }
       return S.jobs = { day: S.day, L, did: null };
     },
@@ -67,7 +67,7 @@
     // ---- doing it --------------------------------------------------------------------------------------
     nightBook(n) { if (!n) return; this.book('night', n); },
     doJob(i, opt) { // one job, once an evening. Returns what happened: {k, t, x, bar}
-      const J = this.jobsTonight(), S = this.S, j = J && J.L[i]; if (!j || J.did || j.k === 'meet') return null; /* a meeting has its own table: holdMeet */ const s = j.s && this.shop(j.s), p = j.p && S.staff[j.p], A = this.jobAsk(j); if (A.length && !A.some(a => a[0] === opt)) return null; if (j.p && !p || j.s && !s) return null; let R; if (this.constructor.BOSS.REST[j.k]) { R = this.bossDo(j, opt); if (!R) return null; R.k = j.k; return J.did = R; }
+      const J = this.jobsTonight(), S = this.S, j = J && J.L[i]; if (!j || J.did) return null; const s = j.s && this.shop(j.s), p = j.p && S.staff[j.p], A = this.jobAsk(j); if (A.length && !A.some(a => a[0] === opt)) return null; if (j.p && !p || j.s && !s) return null; let R; if (this.constructor.BOSS.REST[j.k]) { R = this.bossDo(j, opt); if (!R) return null; R.k = j.k; return J.did = R; }
       const eve = x => { s.eve = { day: S.day + 1, k: j.k, o: opt, f: x.f, m: x.f - (x.old ? AGAIN : 0) }; };
       if (j.k === 'teach') { const a = p.trained; p.trained = clamp(a + .09 * p.learn, 0, .98); R = { t: `You taught ${p.name}`, x: p.trained >= .85 ? `${p.name} can work alone now.` : 'It goes a bit better already.', bar: [a, p.trained], mark: .85 }; }
       if (j.k === 'count') R = this.countNow(s);

@@ -30,18 +30,15 @@
       const ideas = I.slice().sort((a, c) => a.by - c.by).slice(0, 6); return { L, x, ideas, base: -x.lose, sum: q => -x.lose + (q.length ? gain(q) : 0), pick: PICK };
     },
     tasteDay(s) { if (!D.TYPES[s.type].stock) return 0; for (let d = this.S.day + 2; d < this.S.day + 9; d++) if (this.weather(Math.min(d, this.S.day + 7)) !== 'storm' && this.mayFest(s.id, 'taste', d) && !['meet', 'step'].includes((this.S.plan[d] || {}).k)) return d; return 0; },
-    callMeet(id) { const s = this.shop(id); if (!this.mayMeet(s)) return false; this.S.callMeet = { id, day: this.S.day }; const J = this.S.jobs; if (this.S.evening && J && J.day === this.S.day && !J.did && !J.L.some(j => j.k === 'meet')) J.L.unshift({ k: 'meet', s: id }); return true; },
-    meetJob() { // is there something to talk about tonight? Whoever called for a meeting gets it. A failing business asks for one by itself, once in a while
-      const S = this.S, c = S.callMeet && this.shop(S.callMeet.id); if (c && this.mayMeet(c)) return { k: 'meet', s: c.id }; if (S.callMeet) delete S.callMeet; const s = this.failing().find(q => this.mayMeet(q) && this.S.day - (q.met || -99) > 20); return s ? { k: 'meet', s: s.id } : null;
-    },
-    holdMeet(id, keys) { // the chosen ideas happen. It takes the evening. Returns { t, x, did } or null
-      const S = this.S, s = this.shop(id), J = this.jobsTonight(); if (!S.evening || !J || J.did || !this.mayMeet(s)) return null; const c = this.brainstorm(s), Q = [...new Set(keys)].map(k => c.ideas.find(i => i.k === k)).filter(Boolean).slice(0, PICK), cost = Q.reduce((a, q) => a + q.cost, 0); if (!Q.length || cost > Math.max(0, S.cash)) return null;
+    asksMeet() { return this.failing().find(q => this.mayMeet(q) && this.S.day - (q.met || -99) > 20) || null; }, // a failing business asks for a meeting by itself, once in a while
+    holdMeet(id, keys) { // the chosen ideas happen. Any time of the day, once in two weeks for each shop. Returns { did, plan } or null
+      const S = this.S, s = this.shop(id); if (!this.mayMeet(s)) return null; const c = this.brainstorm(s), Q = [...new Set(keys)].map(k => c.ideas.find(i => i.k === k)).filter(Boolean).slice(0, PICK), cost = Q.reduce((a, q) => a + q.cost, 0); if (!Q.length || cost > Math.max(0, S.cash)) return null;
       const plan = Math.round(c.sum(Q)); this.trySave(id); const did = [];
       for (const q of Q) { let ok = true;
         if (q.k === 'price') s.price = q.v; if (q.k === 'post') ok = this.advertise(id, 'post'); if (q.k === 'crew') ok = this.transfer(q.p, q.to); if (q.k === 'less') { s.lean = { f: q.f, until: S.day + 14 }; if (!s.auto) s.batch = Math.max(1, Math.round(s.batch * q.f)); } if (q.k === 'gear') ok = this.upgrade(id, q.g, true); if (q.k === 'taste') ok = this.holdFest(id, 'taste', q.day);
         if (q.k === 'you') for (let d = S.day + 1; d <= S.day + WEEK; d++) { const p = S.plan[d]; if (!p || p.k === 'shop' || p.k === 'rest') this.assign(d, { k: 'shop', id }); } if (q.k === 'train') { this.nightBook(-q.cost); for (const i of s.staff) { const p = S.staff[i]; if (p) p.trained = clamp(p.trained + .12 * p.learn, p.trained, .98); } }
         if (ok) { did.push({ k: q.k, t: q.t, gain: q.gain }); const p = c.L[q.by].p; if (S.staff[p.id] || Object.values(S.office).includes(p)) this.warm(p, .08); } }
-      s.save.did = did.map(q => q.t); s.save.plan = plan; s.met = S.day; delete S.callMeet; J.did = { k: 'meet', t: `You met about the ${this.called(s)}`, x: `${did.map(q => q.t).join('. ')}. In 14 days you see what it brought.` }; return { ...J.did, did, plan };
+      s.save.did = did.map(q => q.t); s.save.plan = plan; s.met = S.day; return { did, plan };
     },
     // ---- the vote before a new place --------------------------------------------------------------------------
     voteOn(s, d, type) { // { L, V: [{ by, yes: 1, 0 or -1, tag, say }], x: the plan }. Everybody looks at what they know, and nobody guesses

@@ -22,9 +22,9 @@
         <section class="fzc"><h3>What do you want to do?</h3>${meet(s)}<p>${x.ok ? 'I would try to save it. The fixes bring more than it loses.' : x.can ? 'I would sell it. Even if every fix works, it still loses money.' : 'This is your first business, so it cannot be sold. Fix it, or change what it sells.'}</p>
           <div class="fz2 ${x.can ? '' : 'one'}"><button type="button" class="${x.ok || !x.can ? 'best' : ''}" data-save="${s.id}"><b>Try to save it</b><small>You get 14 days. Then we look at it again together.</small><em class="${x.after < 0 ? 'badt' : 'goodt'}">${x.after < 0 ? `still loses ₱${num(-x.after)} a day` : `could earn ₱${num(x.after)} a day`}</em></button>${x.can ? `<button type="button" class="${x.ok ? '' : 'best'}" data-sellnow="${s.id}"><b>Sell it</b><small>${x.quick ? `Tonight, to a neighbour. A better buyer pays up to ₱${num(x.high)}, but waiting for one costs you about ₱${num(Math.round(x.meanwhile / 100) * 100)}.` : `A buyer comes in 8 to 17 days. Until then it loses about ₱${num(Math.round(x.meanwhile / 100) * 100)}.`} Its people leave with it.</small><em>${x.quick ? `₱${num(x.quick)} at once` : `₱${num(x.low)} to ₱${num(x.high)}`}</em></button>` : ''}</div></section>`;
     }
-    function meet(s) { // everybody at one table. Only in the evening, and it is the one job of that evening
-      const g = sim(), S = g.S, J = S.evening && g.jobsTonight(), called = S.callMeet && S.callMeet.id === s.id, L = g.crewFor(s); if (!g.mayMeet(s)) return ''; const late = S.evening && (!J || J.did);
-      return `<button type="button" class="ccall" data-meetfor="${s.id}" ${late || called && !S.evening ? 'disabled' : ''}><span class="fcs">${L.slice(0, 4).map(p => h.pface(p.p, 1, 38)).join('')}</span><span><b>${called && !S.evening ? 'They come tonight' : 'Call a meeting'}</b><small>${late ? 'Your evening is full. Ask again tomorrow' : called && !S.evening ? 'After closing, all at one table' : S.evening ? 'Everybody brings an idea, you choose' : 'Tonight. Everybody brings an idea, you choose'}</small></span></button>`;
+    function meet(s) { // everybody at one table
+      const g = sim(), L = g.crewFor(s); if (!g.mayMeet(s)) return '';
+      return `<button type="button" class="ccall" data-meetfor="${s.id}"><span class="fcs">${L.slice(0, 4).map(p => h.pface(p.p, 1, 38)).join('')}</span><span><b>Call a meeting</b><small>Now. Everybody brings an idea, you choose</small></span></button>`;
     }
     return { alarm, page };
   };

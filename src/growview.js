@@ -56,7 +56,7 @@
       return `<div class="tri" role="tablist" aria-label="Improve this shop">${[['eq', 'Upgrades', `${own} of 6 fitted`, ''], ['fix', 'Repairs', W.length ? `${W.length} to fix` : 'All fine', bad ? 'r' : W.length ? 'y' : ''], ...(growing(s) ? [['grow', 'Expand', go ? 'Next business ready' : wk ? 'Building' : G ? 'Not yet' : 'You can build', go || !G && !wk ? 'g' : '']] : [])].map(x => `<button type="button" role="tab" data-gt="${x[0]}" aria-selected="${x[0] === at}"><b>${x[1]}</b><small class="${x[3]}">${x[2]}</small></button>`).join('')}</div>`;
     }
     function page(s, at, o) { // at: 'eq', 'fix' or 'grow'
-      if (sim().learning()) return hub(s, o); if (at === 'grow' && !growing(s) || !/^(eq|fix|grow)$/.test(at)) at = 'eq'; return `${tabs(s, at)}<div class="imp">${at === 'fix' ? h.care(s) : at === 'grow' ? expand(s, o) : hub(s, o)}</div>`;
+      if (sim().learning()) return hub(s, o); if (at === 'grow' && !growing(s) || !/^(eq|fix|grow)$/.test(at)) at = 'eq'; return `${tabs(s, at)}<div class="imp">${at === 'fix' ? h.care(s) : at === 'grow' ? expand(s, o) : hub(s, o)}${at === 'fix' ? '' : h.askB(at, s.id)}</div>`;
     }
     return { hub, page, gate, growing, ROM };
   };
