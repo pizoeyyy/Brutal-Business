@@ -77,7 +77,7 @@
       return clamp(e, 0, 1);
     },
     signsMorning() { // somebody has to tell you to look. A good store manager does it alone
-      const S = this.S; if (this.learning() || S.day < (S.nextSign || 0) || S.events.length > 2) return; const L = [];
+      const S = this.S; if (!this.unlocked('town') || S.day < (S.nextSign || 0) || S.events.length > 2) return; const L = [];
       for (const s of S.shops) for (const x of this.signs(s)) { const o = (s.told = s.told || {})[x.k]; if (o && S.day < o.day + 14 || o && x.days.filter(d => d > o.day).length < 2) continue; L.push({ s, x }); }
       const a = L.sort((a, b) => b.x.amt - a.x.amt)[0]; if (!a) return; const { s, x } = a, m = this.managerOf(s.id); s.told[x.k] = { day: S.day }; if (this.perk('agency') && s.cam) this.watchTape(s.id, 'agency'); S.nextSign = S.day + (S.shops.length > 4 ? 6 : 3);
       const big = x.amt > this.worth0(s) * .5; if (m && m.honest && !big && (S.taught || {})[x.k]) { this.say(`${m.name} found something odd in the records of the ${this.called(s)}, and talked to everyone.`); s.staff.forEach(i => { if (S.staff[i] !== m) S.staff[i].told = Math.max(S.staff[i].told || 0, S.day + 14); }); return; }
@@ -118,7 +118,7 @@
     tapesMorning() { const S = this.S, L = (S.tapes || []).filter(x => S.day >= x.day); if (!L.length) return; S.tapes = S.tapes.filter(x => S.day < x.day); for (const x of L) { const s = this.shop(x.id); if (s) S.events.push(this.seeTape(s, { k: x.k, sure: x.k === 'agency' ? .9 : .6 }, x.on)); } },
     // ---- letters without a name ------------------------------------------------------------------------
     letterMorning() {
-      const S = this.S; if (this.learning() || S.day < (S.nextTip || 0) || S.events.length > 1) return; const P = Object.values(S.staff).filter(p => !p.quit && !p.head && !p.manager && this.where(p.id) && this.where(p.id).staff.length > 1 && p.days > 14); if (!P.length) return;
+      const S = this.S; if (!this.unlocked('town') || S.day < (S.nextTip || 0) || S.events.length > 1) return; const P = Object.values(S.staff).filter(p => !p.quit && !p.head && !p.manager && this.where(p.id) && this.where(p.id).staff.length > 1 && p.days > 14); if (!P.length) return;
       const bad = P.filter(p => !p.honest && p.took > 0 && !p.caught), one = bad.length && this.rnd() < .012 ? this.pick(bad) : this.rnd() < .0022 ? this.pick(P) : null; if (!one) return;
       const k = one.honest || !one.trick ? this.pick(['till', 'gone']) : one.trick; one.tips = (one.tips || 0) + 1; S.nextTip = S.day + 24; S.events.push({ type: 'tip', id: one.id, k });
     },

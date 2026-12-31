@@ -92,7 +92,7 @@
       if (s.goal === to) { delete s.goal; s.goalAt = to; } C[to] = Math.max(C[to] || 0, this.craftOf(to), side ? MOVE.side0 : MOVE.know); s.knew = this.knowOf(to); s.rep = clamp(50 + (s.rep - 50) * .7, 40, 85); s.up = (s.up || 0) + (side || quiet ? 0 : 1); (S.been = S.been || {})[to] = S.day;
       for (const i of s.staff) { const p = S.staff[i]; if (p) p.trained = Math.max(Math.min(p.trained, .3), p.trained * MOVE.team); }
       if (s.name && s.name.startsWith(D.TYPES[was].name)) s.name = (t.name + s.name.slice(D.TYPES[was].name.length)).slice(0, 22); const old = D.OLD[to]; if (old && old[0] === was && old[1]) s.menu = { [old[1]]: { v: 1, ask: 'mid', from: S.day, n: 0, rev: 0, got: 0, d: 0 } };
-      const r = this.T.shops[s.id]; if (r) { r.stock = 0; r.menu = null; } if (!quiet) { this.say(`${D.TYPES[was].name}, once. ${t.name} from today.`, 'good'); S.events.push({ type: 'became', id: s.id, was }); }
+      const r = this.T.shops[s.id]; if (r) { r.stock = 0; r.menu = null; } if (!quiet) { this.firstTier(); this.say(`${D.TYPES[was].name}, once. ${t.name} from today.`, 'good'); S.events.push({ type: 'became', id: s.id, was }); }
     },
     treeSeen(r) { const S = this.S, all = [...new Set(D.TREE[r].p.flat())]; return [all.filter(t => (S.been || {})[t] || S.shops.some(s => s.type === t)).length, all.length]; }, // how much of one tree you have tried
     treeMorning() { // tell it once, when the menu can be used, and once when the first step is open

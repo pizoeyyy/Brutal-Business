@@ -1,0 +1,22 @@
+// After the first steps, the game opens one thing at a time, and offers come after the first step in the tree. node test/opens.js
+const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js'), ALL = ['tree', 'review', 'ads', 'numbers', 'week', 'town'];
+const small = (seed, k = 'stand') => { const g = new Sim(null, seed); g.begin(k); g.beginSmall(); return g; };
+const run = (g, days, each) => { const S = g.S, to = S.day + days, E = []; let last = S.day; for (let i = 0; i < 9e6 && !(S.evening && S.day >= to); i++) { while (S.events.length) { const e = S.events.shift(); E.push([S.day, e.type]); if (e.type === 'payday') g.payStaff(1); } if (S.evening) { if (S.day !== last) { last = S.day; if (each) each(); } S.cash = Math.max(S.cash, 9000); S.health = 90; g.assign(S.day + 1, { k: 'shop', id: 'stand' }); g.goOn(); } g.tick(.1); } return E; };
+const over = (seed, k) => { const g = small(seed, k); run(g, 1); while (g.learning()) g.nextStep(); return g; };
+const T = {
+  'nothing is open during the steps, and only the tree right after'() { for (const k in D.START) { const g = small(3, k); for (const x of ALL.concat('offers')) assert(!g.unlocked(x), x); while (g.learning()) g.nextStep(); assert(g.unlocked('tree')); for (const x of ALL.slice(1).concat('offers')) assert(!g.unlocked(x), `${k}: ${x}`); assert.equal(g.S.guide.fresh.length, 3); } },
+  'then one thing every second evening, in this order, each with a few words'() {
+    const g = over(4), S = g.S, G = S.guide, log = []; let n = 1; run(g, 20, () => { const now = ALL.filter(x => g.unlocked(x)).length; assert(now - n < 2, 'never two at once'); if (now > n) { log.push([ALL[now - 1], S.day - G.over]); assert(G.fresh && G.fresh[0] && G.fresh[1], 'and it is told'); } else assert(!G.fresh); n = now; });
+    assert.deepEqual(log, [['review', 2], ['ads', 4], ['numbers', 6], ['week', 8], ['town', 10]]);
+  },
+  'no offers before the first step in the tree, however long it takes'() { for (const k in D.START) { const g = over(5, k), E = run(g, 60); assert(!E.some(e => e[1] === 'call'), k); assert(!g.unlocked('offers')); assert(Object.values(g.S.deals).every(d => d.state === 'hidden')); } },
+  'the first step in the tree brings the first call within days, and the calendar to answer it'() { for (const k in D.START) for (const wait of [1, 25]) {
+    const g = over(6, k), S = g.S; run(g, wait); const s = S.shops[0]; g.become(s, g.nextOn(s)[0]); assert(g.unlocked('offers') && g.unlocked('week') && g.unlocked('review')); const from = S.day, call = run(g, 9).find(e => e[1] === 'call'); assert(call && call[0] - from <= 4, `${k} ${wait}: ${call}`); } },
+  'the evening after the step says why the phone rings now'() { const g = over(7), S = g.S; run(g, 3); g.goOn(); while (S.phase === 'night') g.tick(.1); S.events = []; g.become(S.shops[0], 'snack'); while (!S.evening) { S.events = []; g.tick(.1); } assert.equal(S.guide.fresh[0], 'Offers'); },
+  'no letters before their evening'() { const g = over(8), o = g.S.day, E = run(g, 40).filter(e => e[1] === 'story'); assert(E.length, 'they do come'); assert(E.every(e => e[0] - o >= 12), String(E)); },
+  'a second shop opens everything but offers'() { const g = over(9), S = g.S; S.shops.push(Sim.shop('canteen', 1, {}, 'canteen')); for (const x of ALL) assert(g.unlocked(x), x); assert(!g.unlocked('offers')); },
+  'old saves, and games without steps, keep everything open'() { const g = over(10); delete g.S.guide.slow; const h = new Sim(JSON.parse(JSON.stringify(g.S)), 1); for (const x of ALL.concat('offers')) assert(h.unlocked(x), x); const f = new Sim(null, 2); f.begin('stand'); assert(f.unlocked('offers')); },
+  'a save in the middle goes on where it was'() { const g = over(11); run(g, 5); const h = new Sim(JSON.parse(JSON.stringify(g.S)), 11); assert(h.unlocked('ads') && !h.unlocked('numbers') && !h.unlocked('offers')); run(h, 6); assert(h.unlocked('town') && !h.unlocked('offers')); },
+  'going broke after a step in the tree does not stop the game'() { for (const k in D.START) { const g = over(12, k), S = g.S; g.become(S.shops[0], g.nextOn(S.shops[0])[0]); S.cash = -60000; for (let i = 0; i < 9e5 && S.day < 14; i++) { S.events = []; if (S.evening) g.goOn(); g.tick(.1); } assert(S.day >= 14, k); } },
+};
+let bad = 0; for (const k in T) try { T[k](); console.log('ok   ' + k); } catch (e) { bad++; console.log('FAIL ' + k + '\n     ' + String(e.message).slice(0, 400)); } process.exit(bad ? 1 : 0);

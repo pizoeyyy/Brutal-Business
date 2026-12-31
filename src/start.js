@@ -14,13 +14,34 @@
     { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and keep more than on your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
     { id: 'gear', days: 5, goal: () => 'Buy one thing for your shop', done: (g, s) => !!s.work || !!s.way || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
     { id: 'help', days: 7, goal: () => 'Hire a helper', done: g => Object.keys(g.S.staff).length > 0, news: ['A day off', (g, s) => { const p = g.S.staff[s.staff[0]]; return `${p ? p.name : 'Your helper'} makes mistakes when alone and new. Work together for a few days. Then stay home, and see how it goes.`; }] },
-    { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return p && g.offOn(p, g.S.day + 1) ? `Stay at the shop tomorrow: it is ${p.name}’s free day` : `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['The whole town', () => 'Your shop can run without you for a day. That is how it grows. People will start to call you about new businesses, and you can plan your week below.'] },
+    { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return p && g.offOn(p, g.S.day + 1) ? `Stay at the shop tomorrow: it is ${p.name}’s free day` : `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['Your shop can become something bigger', () => 'It can run without you for a day. That is how it grows. Now choose what it should become. When the first step is done, people will come to you with offers for new businesses.'] },
+  ];
+  // After the steps, the rest of the game opens one thing at a time, every second evening. Offers do not wait for a day: they come when a shop has taken its first step in the tree
+  const EVERY = 2, OPENS = [
+    ['tree'], // opens together with the news of the last step
+    ['review', 'The day on one page', 'Every evening now starts with the day review: what you kept, what you have to pay soon, and what is still to decide. The reasons are in the reports.'],
+    ['ads', 'Adverts and events', 'You can now bring more people in, with flyers, music or a sale. Do it when you can serve them: more people do not help if you run out, or if the line is too long.', ['See adverts', 'promo:stand']],
+    ['numbers', 'Charts, records and tax', 'Your reports now have charts and a record book, and you can see what tax you will pay. Your plan also says what sold before, and what the sky and the season do.'],
+    ['week', 'Your calendar', 'You can now plan more than one day ahead. The calendar also has your people and your suppliers, and it shows on which days you are closed.'],
+    ['town', 'Letters and visitors', 'People now come to you with chances and with problems. Read well before you say yes.'],
   ];
   const more = {
     // ---- what the player can use ------------------------------------------------------
     few() { return !!this.S.guide && this.S.shops.length < 5; }, // few enough shops to plan each of them by hand
     learning() { const G = this.S.guide; return !!G && !G.over; },
     can(k) { return !this.learning() || this.S.guide.at > STEPS.findIndex(x => x.id === k); }, // is this step behind us, so its reward is open
+    unlocked(k) { // is this part of the game open. tree, review, ads, numbers, week, town: one after the other. offers: after the first step in the tree
+      const S = this.S, G = S.guide; if (!G) return true; if (!G.over) return false; if (!G.slow) return true; if (k === 'offers') return !!G.tier; return !!(G.open || {})[k] || S.shops.length > 1 || !!G.tier && (k === 'review' || k === 'week'); // to meet somebody, you need the calendar
+    },
+    unlock(k) { const S = this.S, G = S.guide; if (!G || !G.slow || (G.open || {})[k]) return false; (G.open = G.open || {})[k] = S.day || 1; if (k === 'town') S.nextStory = Math.max(S.nextStory, S.day + 2); return true; },
+    openAll() { const G = this.S.guide; if (!G) return; if (!G.over) this.skipGuide(); delete G.slow; }, // everything at once, as in old saves
+    nextOpen() { // at night: one more part of the game, with a few words about it
+      const S = this.S, G = S.guide; if (!G.slow) return; if (G.tier === S.day) { G.fresh = ['Offers', 'People heard what your shop became. From now on they call you about new businesses. You can also look for one yourself.', ['See deals', 'deals']]; G.next = S.day + EVERY; return; }
+      if (S.day < G.next) return; const x = OPENS.find(o => !this.unlocked(o[0])); if (!x) return; this.unlock(x[0]); G.next = S.day + EVERY; G.fresh = x.slice(1);
+    },
+    firstTier() { // a shop became something bigger: now the phone rings
+      const S = this.S, G = S.guide; if (!G || !G.slow || G.tier) return; G.tier = S.day; this.callsFrom(S.day + 2, true);
+    },
     step() { return STEPS[this.S.guide.at]; },
     stepGoal() { const s = this.shop('stand'); return this.step().goal(this, s, D.TYPES[s.type]); },
     beginSmall() { // called right after begin(): the evening before the first day
@@ -29,7 +50,8 @@
       S.day = 0; S.phase = 'night'; S.t = 0; S.evening = true; S.act = { k: 'shop', id: 'stand' }; this.T = { walkers: [], shops: {}, fx: [], acted: true }; this.reopenNight(); S.poolDay = 0; this.refreshPool(); S.feed = []; if (this.onSave) this.onSave();
     },
     skipGuide() { const G = this.S.guide; if (!G || G.over) return; G.over = this.S.day || 1; this.queueCalls(); },
-    queueCalls() { const S = this.S; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(S.deals[k].back, S.day + 1 + i * 4); }); for (const k in S.deals) if (D.LOTS[k].dist !== 'old' && S.deals[k].state === 'hidden') S.deals[k].back = Math.max(S.deals[k].back, S.day + 14 + Math.round(D.DEALS[k].from / 2)); S.nextStory = Math.max(S.nextStory, S.day + 4); },
+    callsFrom(day, easy) { const S = this.S, n = k => easy ? D.DEALS[k].needs : 0; Object.keys(S.deals).filter(k => D.LOTS[k].dist === 'old' && S.deals[k].state === 'hidden').sort((a, b) => n(a) - n(b) || S.deals[a].back - S.deals[b].back).forEach((k, i) => { S.deals[k].back = Math.max(easy && !i ? 0 : S.deals[k].back, day + i * 4); }); }, // easy: first the one that asks for no money of your own
+    queueCalls() { const S = this.S; this.callsFrom(S.day + 1); for (const k in S.deals) if (D.LOTS[k].dist !== 'old' && S.deals[k].state === 'hidden') S.deals[k].back = Math.max(S.deals[k].back, S.day + 14 + Math.round(D.DEALS[k].from / 2)); S.nextStory = Math.max(S.nextStory, S.day + 4); },
     // ---- tomorrow ----------------------------------------------------------------------
     word(day) { const w = this.S.word; return w && w.day === day ? WORDS[w.k] : null; },
     wordOf(s, day) { if (s.party && day <= s.party.day) return 1; const w = (s.id === 'stand' || this.few() && this.dist(s.id) === 'old') && this.word(day); if (!w) return 1; const n = D.TYPES[s.type].stock ? w[1] : 1 + (w[1] - 1) * .45; return n < 1 && !D.TYPES[s.type].stock ? n + (1 - n) * .5 * clamp((s.rep - 50) / 30, 0, 1) : n; }, // on a dead day, people who like you still come to a barber or a repair shop
@@ -61,11 +83,11 @@
       return { free, stars, text, want: h.want, sold: h.units, left, out, long, keep };
     },
     guideNight() { // after closing
-      const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(); for (const x of S.shops) if (this.few() && x !== s) this.starNight(x);
+      const S = this.S, G = S.guide; if (!G) return; const s = this.shop('stand'), h = s.hist[s.hist.length - 1], L = this.lesson(); for (const x of S.shops) if (this.few() && x !== s) this.starNight(x); if (!h) return this.newWord(); // the shop was lost today, and starts again from nothing
       h.wx = this.weather(S.day); h.w = this.wordOf(s, S.day); if (h.open && L && L.stars === 3 && h.owner && D.TYPES[s.type].stock) this.tips(h); const p = Math.round(this.constructor.profit(this.today()));
       if (h.open) { G.stars = L ? L.stars : 0; { s.rep = clamp(s.rep + this.streak(s, G.stars), 3, 100); G.rep = Math.round(s.rep) - Math.round(G.rep0 || 50); G.rep0 = s.rep; } G.record = G.best > 0 && p > G.best; G.beat = G.beat || (G.record && G.moved && h.price !== G.was); G.best = Math.max(G.best, p); if (!h.owner && S.act.k !== 'shop') G.off = true; } else { G.stars = 0; G.record = false; }
       if (h.price !== G.was && !(h.promo > 1)) { if (G.was) G.moved = true; G.was = h.price; if (G.record && G.moved) G.beat = true; }
-      delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); }
+      delete G.fresh; if (!G.over) { const x = this.step(); if (x.done(this, s) || S.day - G.since + 1 >= x.days) this.nextStep(); } else this.nextOpen();
       this.newWord();
     },
     tips(h) { h.tip = Math.max(10, Math.round(h.rev * .005) * 10); this.book('sales', h.tip); h.profit += h.tip; },
@@ -83,7 +105,7 @@
     nextStep() {
       const S = this.S, G = S.guide, s = this.shop('stand'), x = this.step(); G.fresh = [x.news[0], x.news[1](this, s, D.TYPES[s.type])]; G.at++; G.since = S.day + 1;
       while (STEPS[G.at] && G.at > 1 && STEPS[G.at].done(this, s)) { const y = STEPS[G.at]; G.fresh = [y.news[0], y.news[1](this, s, D.TYPES[s.type])]; G.at++; } // done already
-      if (!STEPS[G.at] || G.at === STEPS.length - 1 && !Object.keys(S.staff).length) { G.at = STEPS.length; G.fresh = [STEPS[4].news[0], S.staff[s.staff[0]] ? STEPS[4].news[1]() : 'People will start to call you about new businesses. Without a helper, your shop is closed when you meet them.']; this.skipGuide(); }
+      if (!STEPS[G.at] || G.at === STEPS.length - 1 && !Object.keys(S.staff).length) { G.at = STEPS.length; G.fresh = [STEPS[4].news[0], S.staff[s.staff[0]] ? STEPS[4].news[1]() : 'Choose what it should become. When the first step is done, people will come to you with offers for new businesses. Without a helper, your shop is closed when you meet them.', ['Choose', 'shops:stand:tree']]; this.skipGuide(); G.slow = 1; this.unlock('tree'); G.next = S.day + EVERY; }
     },
     // ---- during the day: now and then something you can do about it ------------------------
     moment() {

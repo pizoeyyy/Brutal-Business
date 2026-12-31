@@ -131,7 +131,7 @@
       const S = this.S;
       for (const id in S.deals) {
         const d = S.deals[id], def = D.DEALS[id];
-        if (d.state === 'hidden' && !this.learning() && !this.ribbonNear() && !(!d.sought && S.guide && S.shops.length < 3 && Object.values(S.deals).some(x => x.state === 'open' || x.state === 'signed')) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
+        if (d.state === 'hidden' && this.unlocked('offers') && !this.ribbonNear() && !(!d.sought && S.guide && S.shops.length < 3 && Object.values(S.deals).some(x => x.state === 'open' || x.state === 'signed')) && S.day >= d.back && (d.sought || S.cash >= def.needs) && Object.values(S.deals).filter(x => x.state === 'open').length < 2) {
           d.state = 'open'; this.stranger(id); delete d.sought; d.met = 0; d.next = S.day + 1; d.until = S.day + def.window; if (id === 'milktea' && !d.trend) d.trend = S.day;
           S.events.push({ type: 'call', id });
         } else if (d.state === 'open' && S.day > d.until) {
@@ -151,7 +151,7 @@
       if (this.weather(S.day + 3) === 'storm') {
         S.errands.push({ id: 'storm', label: 'Board up the shops', short: 'Board up', lot: 'stand', from: S.day + 1, until: S.day + 2, ok: { boarded: S.day + 3, say: 'Everything is tied down.', kind: 'good' } });
         S.events.push({ type: 'storm', day: S.day + 3 });
-      } else if (S.day >= S.nextStory && !this.learning() && !this.ribbonNear()) this.tell();
+      } else if (S.day >= S.nextStory && this.unlocked('town') && !this.ribbonNear()) this.tell();
       const dt = D.date(S.day);
       if (dt.m === 11 && dt.d === 20 && S.paid13 !== S.day) { S.paid13 = S.day; const due = this.bonusDue(); if (due) { this.book('wages', -due); S.events.push({ type: 'bonus', amt: due }); } for (const p of Object.values(S.staff)) { p.sinceBonus = 0; this.warm(p, .3); } for (const k in S.office) S.office[k].sinceBonus = 0; }
       for (const k in D.FIESTA) if (D.FIESTA[k][0] === dt.m && D.FIESTA[k][1] === dt.d && (k === 'old' || this.S.shops.some(s => this.dist(s.id) === k))) this.say('Three days of fiesta in ' + D.DISTRICTS[k].name + '. Everyone is outside.', 'good');

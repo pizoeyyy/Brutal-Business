@@ -25,6 +25,7 @@
     slowPay(type) { // a business whose customers pay later. down: at first your money falls, even on good days
       const t = D.TYPES[type]; return t.creditDays ? { who: t.payer, share: t.creditShare || 1, days: t.creditDays, down: (t.creditShare || 1) * t.price > (t.price - t.cost) * .75 } : null;
     },
+    payToday() { const l = this.S.ledger[this.S.ledger.length - 1] || {}, sofar = Math.round(this.payroll()); return { today: l.day === this.S.day ? Math.round(l.kept || 0) : 0, sofar, day: sofar ? this.nextPay() : 0 }; }, // salaries your people earned and you have not paid yet. Every peso is a cost once, on the day it was worked, and leaves your hand once, on payday
     cashDay() { // from what you kept today to what your money really did: { kept, cash, L: [[key, amount]] }
       const S = this.S, l = S.ledger[S.ledger.length - 1]; if (S.dawn === undefined || !l || l.day !== S.day) return null; const kept = Math.round(this.constructor.profit(l)), cash = Math.round(S.cash - S.dawn), v = (...k) => Math.round(k.reduce((a, x) => a + (l[x] || 0), 0));
       const L = [['later', v('later')], ['got', v('got')], ['wait', v('kept')], ['paid', v('paid')], ['tab', v('ontab', 'tabpaid')], ['build', v('build')], ['invest', v('invest')], ['loan', v('loanIn', 'loanOut')], ['owners', v('raise', 'divi', 'sold')]]; L.push(['rest', cash - kept - L.reduce((a, x) => a + x[1], 0)]); return { kept, cash, L: L.filter(x => Math.abs(x[1]) > 19) };

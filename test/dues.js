@@ -1,6 +1,6 @@
 // Due dates, taxes explained, and what you built: node test/dues.js
 const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js');
-const mk = (seed, type = 'fishball') => { const g = new Sim(null, seed); g.begin(type); g.beginSmall(); while (g.learning()) g.nextStep(); return g; };
+const mk = (seed, type = 'fishball') => { const g = new Sim(null, seed); g.begin(type); g.beginSmall(); while (g.learning()) g.nextStep(); g.openAll(); return g; };
 const run = (g, to, f) => { const S = g.S; for (let i = 0; i < 9e5 && !(S.evening && S.day >= to); i++) { if (S.events.length) { f && S.events.forEach(f); S.events = []; } if (S.evening) { S.health = 90; g.assign(S.day + 1, { k: 'shop', id: 'stand' }); S.shops[0].batch = g.guess(S.shops[0]); g.goOn(); } g.tick(.05); } };
 const T = {
   'the tax page adds up to what is really paid'() {

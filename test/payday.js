@@ -1,9 +1,15 @@
 // Short on payday: who lends, and moving the date. node test/payday.js
 const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js');
-const mk = seed => { const g = new Sim(null, seed); g.begin('fishball'); g.beginSmall(); while (g.learning()) g.nextStep(); g.hire(g.S.pool[0].id, 'stand'); return g; };
+const mk = seed => { const g = new Sim(null, seed); g.begin('fishball'); g.beginSmall(); while (g.learning()) g.nextStep(); g.openAll(); g.hire(g.S.pool[0].id, 'stand'); return g; };
 const run = (g, to, f) => { const S = g.S; for (let i = 0; i < 9e5 && !(S.evening && S.day >= to); i++) { if (S.events.length) { f && S.events.slice().forEach(f); S.events = S.events.filter(e => e.keep); } if (S.evening) { S.health = 90; g.assign(S.day + 1, { k: 'shop', id: 'stand' }); S.shops[0].batch = g.guess(S.shops[0]); g.goOn(); } g.tick(.05); } };
 const owe = (g, cash) => { const p = Object.values(g.S.staff)[0]; p.quit = 0; p.due = 5000; p.adv = 0; p.shifts = 10; p.loyal = 0; g.S.cash = cash; g.S.events = [{ type: 'payday' }]; return p; };
 const T = {
+  'a salary is a cost once, on the day it is worked, and leaves your hand once, on payday'() {
+    const g = mk(21), S = g.S; S.cash = 5e4; for (const l of S.ledger) for (const k of ['wages', 'paid', 'kept']) delete l[k]; for (const p of Object.values(S.staff)) { p.due = 0; p.adv = 0; } const sum = k => S.ledger.reduce((a, l) => a + (l[k] || 0), 0); let days = 0;
+    for (let i = 0; i < 9e6 && S.day < 40; i++) { while (S.events.length) if (S.events.shift().type === 'payday') { const c = S.cash, d = g.payroll(), p = Sim.profit(g.today()); g.payStaff(1); assert.equal(Math.round(c - S.cash), Math.round(d)); assert.equal(Sim.profit(g.today()), p, 'payday does not lower the profit'); days++; }
+      if (S.evening) { const x = g.payToday(); assert.equal(x.sofar, Math.round(g.payroll())); if (x.sofar) assert(x.day > S.day); g.assign(S.day + 1, { k: 'shop', id: 'stand' }); S.health = 90; g.goOn(); } g.tick(.1); }
+    const owed = Object.values(S.staff).reduce((a, p) => a + (p.due || 0) - (p.adv || 0), 0); assert(days > 1); assert(Math.abs(-sum('wages') + sum('paid') - owed) < 2, `${sum('wages')} ${sum('paid')} ${owed}`);
+  },
   'lenders show what it costs, and the cheapest that is enough'() {
     const g = mk(1); let L = g.lenders(4000); assert.deepEqual(L.filter(x => !x.no).map(x => x.k), ['family', '56']); const f = L[0].amts[0], l = L[1].amts; assert(f.best && f.enough); assert.equal(l[0].back, 6000); assert.equal(l[0].day * 30, 6000);
     assert.equal(g.lenders(15000).flatMap(x => x.amts).filter(x => x.best).length, 1); assert.equal(g.lenders(15000).flatMap(x => x.amts).find(x => x.best).a, 20000); assert(!g.lenders(90000).flatMap(x => x.amts).some(x => x.best || x.enough));

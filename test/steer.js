@@ -1,6 +1,6 @@
 // Where a shop is going: the goal in its tree and the next thing to do. node test/steer.js
 const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js');
-const mk = (seed, r = 'fishball') => { const g = new Sim(null, seed); g.begin('fishball'); g.beginSmall(); while (g.learning()) g.nextStep(); const s = g.S.shops[0]; if (r !== 'fishball') { const n = Sim.shop('stand', 1, {}, r); for (const k in s) delete s[k]; Object.assign(s, n, { staff: [], root: r }); } s.rep = 70; return [g, s, g.S]; };
+const mk = (seed, r = 'fishball') => { const g = new Sim(null, seed); g.begin('fishball'); g.beginSmall(); while (g.learning()) g.nextStep(); g.openAll(); const s = g.S.shops[0]; if (r !== 'fishball') { const n = Sim.shop('stand', 1, {}, r); for (const k in s) delete s[k]; Object.assign(s, n, { staff: [], root: r }); } s.rep = 70; return [g, s, g.S]; };
 const T = {
   'every step of every tree can be a goal, and the road ends there'() { for (const r in D.TREE) { const [g, s] = mk(1, r); assert.equal(g.treeWays(s).length, 3); for (const p of D.TREE[r].p) p.forEach((t, i) => { assert(g.setTreeGoal(s.id, t), t); assert.deepEqual(g.treeRoad(s, t), p.slice(0, i + 1)); assert(g.treeCost(s, t) > 0); const x = g.treeSteps(s, g.treeRoad(s, t)[0]); assert(x.now && x.L.length > 2); }); assert(!g.setTreeGoal(s.id, r) && !g.setTreeGoal(s.id, 'nothing')); } },
   'the road from the middle, and over to another path'() {
