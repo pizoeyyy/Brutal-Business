@@ -513,3 +513,4 @@ body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;back
 .starry #modal .card:has(.jobs){background:linear-gradient(#0e1438,#1d2660 60%,#2b3377);color:#f4f6ff;--tx:#f4f6ff;--mid:#c6cef2;--dim:#b7c0ea;box-shadow:0 0 0 2px #3a468c}.starry #modal .card:has(.jobs) .jobo{background:#f1f3fa;color:var(--ink);--mid:#4f5678}.starry #modal .card:has(.jobs) :is(.duty,.seg2){color:var(--ink);--mid:#4f5678;--tx:#1c2350;--dim:#5b628a}
 #cc .hnd.hm{background:#4b5380}#cc .hnd.hm:after{border-top-color:#4b5380}
 .starry #modal .card:has(.jobs) .btn.soft{background:#2a3573;color:#fff}.starry #modal .card:has(.jobs) .dim{color:#c6cef2}
+.slip.stay{display:flex;align-items:center;gap:14px;line-height:1.35}.slip.stay svg,.slip.stay img{flex:none;width:64px;height:auto;margin:0}

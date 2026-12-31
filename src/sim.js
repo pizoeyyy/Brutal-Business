@@ -105,7 +105,12 @@
       return out;
     }
     planned(k, id, except, st) { const from = this.S.day + (this.T.acted || this.S.phase === 'night' ? 1 : 0); for (const d in this.S.plan) { const p = this.S.plan[d]; if (+d >= from && +d !== except && p.k === k && (!id || p.id === id) && (!st || p.st === st)) return +d; } return 0; }
-    planFor(day) { const h = this.S.habit; return this.S.plan[day] || (h && (h.k === 'rest' || h.k !== 'shop' && this.shop(h.id) || h.k === 'shop' && this.shop(h.id) && !this.idle(this.shop(h.id), day)) ? h : { k: 'shop', id: 'stand' }); }
+    planFor(day) { const h = this.habitNow(); return this.S.plan[day] || (h && (h.k === 'rest' || h.k !== 'shop' && this.shop(h.id) || h.k === 'shop' && this.shop(h.id) && !this.idle(this.shop(h.id), day)) ? h : { k: 'shop', id: 'stand' }); }
+    habitNow() { const h = this.S.habit; if (h && h.till && (!this.shop(h.id) || this.shop(h.id).staff.length)) this.S.habit = null; return this.S.habit; } // a new branch only needs you until somebody works there
+    stays() { return this.S.sick > 0 ? 'sick' : this.forecast(this.S.day + 1) === 'storm' ? 'storm' : ''; } // why you will be at home tomorrow, whatever you planned
+    stormHome() { // nobody goes out in a typhoon. A meeting or an errand moves to the next day that is free
+      const S = this.S, a = S.plan[S.day]; if (this.weather(S.day) !== 'storm') return null; if (a && a.k !== 'shop' && a.k !== 'rest') { delete S.plan[S.day]; let d = S.day + 1; while (d < S.day + 8 && (S.plan[d] || !this.mayGo(a, d))) d++; if (d < S.day + 8) { this.assign(d, a); this.say(`Typhoon. What you had planned moved to ${D.DOW[this.dow(d)]}.`); } else this.say('Typhoon. You could not go where you had planned.', 'bad'); } return { k: 'rest', storm: true };
+    }
     assign(day, a) {
       if (day <= this.S.day) return false;
       this.S.plan[day] = { k: a.k, id: a.id, st: a.st }; return true;
@@ -123,7 +128,7 @@
       if (!loaded) { this.morning(); if (this.onSave) this.onSave(); }
       let a = this.planFor(S.day);
       if (!this.valid(a, S.day)) { this.say('That plan was no longer possible, so you went to your first shop.'); a = { k: 'shop', id: 'stand' }; }
-      if (S.sick > 0) a = { k: 'rest', sick: true };
+      if (S.sick > 0) a = { k: 'rest', sick: true }; else a = this.stormHome() || a;
       S.did = (this.actions(S.day).find(b => b.k === a.k && b.id === a.id && b.st === a.st) || {}).label || ''; S.act = a;
       S.wasOpen = S.shops.length; for (const s of S.shops) this.openShop(s, loaded); this.ribbon(); this.guestToday();
     }

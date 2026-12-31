@@ -482,3 +482,5 @@ Fixed in version 40: the town stopped drawing while customers walked away from a
 | 312 | Celebration | When a business becomes something new | Dinner for everybody, or only a thank you. Once for each step |
 | 313 | A decision is felt everywhere | Big decisions | Before you choose, you see what it does to each business, with a bar and money a day. The same order helps one and hurts another. A week later the evening shows what really happened to each |
 | 314 | Which business comes first? | Big decisions | One gets your best people for a week, the others get less, and their managers notice |
+| 315 | Every evening ends with "Where" | Evening | You always see where you will be tomorrow and confirm it with one tap. Sick or typhoon: the page says why you stay home, which shops close, and when you choose again. An errand or meeting that falls on a typhoon moves to the next free day |
+| 316 | Covering a new branch | New branches | You run a new branch yourself only until somebody works there. Then you choose freely again |

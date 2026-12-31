@@ -16,7 +16,7 @@
     beThere(s) { const S = this.S, d = s.party.day, p = S.plan[d]; if (!p || p.k === 'shop' || p.k === 'rest') S.plan[d] = { k: 'shop', id: s.id }; },
     wayCost(s, k) { const t = D.TYPES[s.type]; return Math.ceil(t.demand * t.price * WAYS[k].k / 100) * 100; },
     nameShop(id, name, way) {
-      const s = this.shop(id); if (!s || !s.party || s.party.done) return false; if (s.party.big && !s.staff.length && this.S.shops.some(x => x !== s && x.staff.length)) this.S.habit = { k: 'shop', id }; /* until somebody works there, you do */ const c = WAYS[way] ? this.wayCost(s, way) : 0; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 22); if (name) s.name = name;
+      const s = this.shop(id); if (!s || !s.party || s.party.done) return false; if (s.party.big && !s.staff.length && this.S.shops.some(x => x !== s && x.staff.length)) this.S.habit = { k: 'shop', id, till: 'staff' }; /* until somebody works there, you do */ const c = WAYS[way] ? this.wayCost(s, way) : 0; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 22); if (name) s.name = name;
       if (WAYS[way] && c <= this.S.cash) { if (c) this.book('other', -c); s.party.way = way; s.rep += WAYS[way].rep || 0; } return true;
     },
     ribbonNear() { return this.S.shops.some(s => s.party && s.party.nth < 5 && this.S.day >= s.party.day - 7 && this.S.day < s.party.day + 3); }, // nobody bothers you around an opening
