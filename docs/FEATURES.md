@@ -411,3 +411,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 253 | Suppliers with good and bad sides | When you choose one, at the start and later | Three people, each with plus and minus lines in pesos a day, worked out from your own shop. All three fit on a phone at the start |
 | 254 | A reason to look at your supplier | Day review, only when there is one | A late delivery, or a cheaper offer from someone you know. Compare opens the choice |
 | 255 | The money you paid to open leaves | Top left, on a new game | It counts down from ₱10,000 |
+| 256 | How well each supplier knows you | Choosing a supplier, Suppliers page, evening Calendar | A bar in four steps for each of them. Under yours: what the next step saves a day, and what it takes |
+| 257 | What a visit or gift changed | Day review, the same evening | The new part of the bar is green. A gift can be sent from the supplier card |
+| 258 | A friendship about to fade | Day review | Shown in the last week before it fades, with Visit |
