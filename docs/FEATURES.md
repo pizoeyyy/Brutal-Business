@@ -474,3 +474,11 @@ Fixed in version 40: the town stopped drawing while customers walked away from a
 | 304 | Arrows to the next business | Town | Left and right at the sides, with the name of the business. A tap on the name opens it |
 | 305 | Errands for the office | Business, Office | Send somebody to look for land, find people, find a cheaper supplier, get a permit, check a lot or check prices. They are gone for some days, their desk brings nothing meanwhile, and they bring back up to three things to choose from |
 | 306 | Liaison | Business, Office, hiring | A new office job. Good at every errand, and no desk waits |
+| 307 | Night sky | Every page in the evening | Dark blue with stars and a moon, from the evening itself to every page you open from it. By day the pages are light again |
+| 308 | Back goes where you came from | Every page | Open an upgrade from the evening, and Back says "Evening" and returns to the same tab. The Back button of a phone does the same |
+| 309 | Brainstorm | Business, evening job | About a business that loses money. Up to five people bring four to six ideas, you choose up to three, or let the business go. The chosen ideas really happen. After 14 days you see the result next to what was hoped. It takes the evening |
+| 310 | Vote before a new branch | Growing, second place | Everybody says what they know: money, street, people, supplies. You decide, and they mind a little when nobody listens |
+| 311 | Two who quarrel | Big decisions | Both sit at the table and speak. How they speak is a hint, not a proof. A fourth answer: shake hands |
+| 312 | Celebration | When a business becomes something new | Dinner for everybody, or only a thank you. Once for each step |
+| 313 | A decision is felt everywhere | Big decisions | Before you choose, you see what it does to each business, with a bar and money a day. The same order helps one and hurts another. A week later the evening shows what really happened to each |
+| 314 | Which business comes first? | Big decisions | One gets your best people for a week, the others get less, and their managers notice |

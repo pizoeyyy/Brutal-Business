@@ -48,9 +48,13 @@ Open `index.html` in a browser.
 - `src/desk.js`: the weekly report of each person in the office. Also runs in Node.
 - `src/save.js`: a business that loses money: why, what each fix would bring, two weeks to save it. Also runs in Node.
 - `src/send.js`: sending office people on errands: land, hiring, papers, suppliers. And the liaison. Also runs in Node.
+- `src/table.js`: people at one table: the brainstorm about a failing business, the vote before a new branch, the quarrel, the dinner. Only the rules. Also runs in Node.
+- `src/ripple.js`: what one decision does to every business, as a guess before and as a result a week later. Also runs in Node.
+- `src/council.js`: the pages of these meetings. Without 3D everybody sits side by side in a picture.
 - `src/askview.js`: the question card, and the page of a failing business. Only returns HTML.
 - `src/hub.js`: the pages behind Business, Deals and Money, and the name of the way back. Only returns HTML.
 - `src/scene.js`: the office in 3D. It and `src/three.min.js` (three.js 0.188, MIT licence, its notice is in the file) are only loaded when the office page opens.
+- `src/room.js`: the meeting room in 3D. Loaded together with `scene.js`, only when somebody sits down.
 - `src/report.js`: what your people tell you in the evening, and the days for the charts. Also runs in Node.
 - `src/reportview.js`: the charts and the voices. Only returns HTML.
 - `src/ups.js`: before and after an upgrade: the guess, the measure, what else changed. Also runs in Node.
@@ -76,6 +80,7 @@ Open `index.html` in a browser.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
 - `node test/opens.js` checks what opens after the first steps, and that offers wait for the first step in the tree.
 - `node test/send.js` checks errands for the office people: who goes, what they bring back, and that land never brings free money.
+- `node test/table.js` checks the meetings (each chosen idea really happens and costs what it said) and the effects of a decision on every business.
 - `node test/savecode.js` checks save codes: old ones, cut ones, wrong ones, and that the same game comes back.
 - `node test/agree.js` checks that every page tells the same story: one reason, one profit, one amount for tax.
 - Before every push that changes the game, raise the number behind `?v=` in `index.html` (all lines). Phones then load the new files together, not a mix of old and new ones.

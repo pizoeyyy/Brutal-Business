@@ -252,7 +252,7 @@
     served(s, want, crew) { // people come in rushes, so a line grows long before everyone is busy all day
       const v = this.svc(s), cap = LAST_ARRIVAL / (v * 1.05) * crew; if (!cap) return 0; const r = Math.min(.97, want / cap); return Math.min(want, cap * r * (1 - (v < 1 ? .37 : .1) * Math.pow(r, 1.6)));
     }
-    guess(s) { const day = this.S.day + 1, p = this.planFor(day), me = p.k === 'shop' && p.id === s.id; return Math.round(this.served(s, this.demand(s, day, me) / this.deaf(s, day), this.staffOn(s, day).length + (me ? 1 : 0)) * (1.13 + .13 * this.works1(s, 'more')) * this.menuMain(s)); } // what it will make tomorrow
+    guess(s) { const day = this.S.day + 1, p = this.planFor(day), me = p.k === 'shop' && p.id === s.id; return Math.round(this.served(s, this.demand(s, day, me) / this.deaf(s, day), this.staffOn(s, day).length + (me ? 1 : 0)) * (1.13 + .13 * this.works1(s, 'more')) * this.menuMain(s) * this.leanOf(s)); } // what it will make tomorrow
     handWorth(s) { const H = s.hist.filter(h => h.open).slice(-5), n = H.reduce((a, h) => a + (h.why && h.why.long || 0), 0) / (H.length || 1); return { lost: Math.round(n), gain: Math.round(n * .8 * (s.price - this.unitCost(s)) / 10) * 10, full: s.staff.length >= this.slotsOf(s) }; } // what the line costs you a day
     promise(id) { // a sober guess at a new shop, after its first month
       const t = D.TYPES[id], s = Sim.shop(id, this.S.day, {}); s.rep = 60; s.mk = { fair: 1, e: 1.6 }; s.known = true; let n = 0, k = 0; for (let d = this.S.day + 1; d < this.S.day + 15; d++) if (this.weather(d) !== 'storm') { n += this.demand(s, d, false); k++; }
@@ -362,7 +362,7 @@
       r.arr.sort((a, b) => a - b);
       if (t.stock) {
         let b = s.batch;
-        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books(s)]; b = Math.round(this.served(s, want / this.deaf(s, S.day), serv.length) * (1.13 + .13 * this.works1(s, 'more')) * (1 + .05 * this.works1(s, 'keep')) * (1 + (this.rnd() * 2 - 1) * err)); s.batch = b; }
+        if (s.auto) { const err = [0.16, 0.12, 0.09, 0.05, 0.04][this.books(s)]; b = Math.round(this.served(s, want / this.deaf(s, S.day), serv.length) * (1.13 + .13 * this.works1(s, 'more')) * (1 + .05 * this.works1(s, 'keep')) * (1 + (this.rnd() * 2 - 1) * err) * this.leanOf(s)); s.batch = b; }
         const c = this.unitCost(s);
         if (S.cash < b * c) b = Math.max(Math.round(want * 0.75), Math.floor(Math.max(0, S.cash) / c));
         if (s.missing.supply && this.rnd() < 0.2) { b = Math.round(b * 0.55); this.say(t.name + ': the delivery came up short.', 'bad'); }
@@ -759,5 +759,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./payday.js')(Sim); require('./steer.js')(Sim); require('./boss.js')(Sim); require('./desk.js')(Sim); require('./ask.js')(Sim); require('./save.js')(Sim); require('./send.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./payday.js')(Sim); require('./steer.js')(Sim); require('./boss.js')(Sim); require('./desk.js')(Sim); require('./ask.js')(Sim); require('./save.js')(Sim); require('./send.js')(Sim); require('./table.js')(Sim); require('./ripple.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);
