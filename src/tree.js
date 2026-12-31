@@ -47,7 +47,7 @@
       }
       if (all) this.buy(all); return all;
     },
-    menuPage(r, h) { if (!r.menu) return; h.menu = {}; for (const k in r.menu) { const e = r.menu[k]; h.menu[k] = [e.n, Math.round(e.rev), Math.round(e.got || 0), e.left || 0]; } },
+    menuPage(r, h) { if (!r.menu) return; h.menu = {}; for (const k in r.menu) { const e = r.menu[k]; h.menu[k] = [e.n, Math.round(e.rev), Math.round(e.got || 0), e.left || 0, e.only || 0]; } },
     // ---- makers help your other shops ---------------------------------------------------------------------
     ownGoods(s) { const L = HELPED[s.type]; if (!L || this.S.shops.length < 2) return 1; let b = 0; for (const [k, by] of L) if (by > b && this.perk(k)) b = by; return 1 - b; },
     // ---- the tree -----------------------------------------------------------------------------------------

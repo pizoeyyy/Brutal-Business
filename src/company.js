@@ -81,9 +81,9 @@
     },
     visited(k) {
       const S = this.S, [t, id] = k.split('-'); if (t === 'find') { // in hard times suppliers fight for customers too
-        const p = this.sup(id), first = !p.found, hard = S.slump || this.S.shops.some(s => D.TYPES[s.type].style === id && this.basket(s) > 1.06); p.found = true; p.asked = S.day; const o = [0, 1, 2].filter(i => i !== p.at), i = this.pick(o), r = this.rnd(), cut = Math.round((.06 + this.rnd() * .06 + (S.slump ? .04 : 0)) * 100) / 100;
-        if (hard || r < .4) { p.deal = { i, cut, until: S.day + 56 }; return this.say(`${D.SUPPLIERS[id][i]} wants you as a customer: ${Math.round(cut * 100)}% off for eight weeks. See Health check, Suppliers.`, 'good'); }
-        return this.say(first ? `You talked to ${o.map(i => D.SUPPLIERS[id][i]).join(' and ')}. Compare them under Health check, Suppliers.` : 'You asked around. Nobody offers a better price this month.', first ? 'good' : 'info'); }
+        const p = this.sup(id), first = !p.found, hard = S.slump || this.S.shops.some(s => D.TYPES[s.type].style === id && this.basket(s) > 1.06); p.found = true; p.asked = S.day; const ev = { type: 'seller', k: id, how: 'find' }; S.events.push(ev); const o = [0, 1, 2].filter(i => i !== p.at), i = this.pick(o), r = this.rnd(), cut = Math.round((.06 + this.rnd() * .06 + (S.slump ? .04 : 0)) * 100) / 100;
+        if (hard || r < .4) { p.deal = { i, cut, until: S.day + 56 }; return this.say(`${D.SUPPLIERS[id][i]} wants you as a customer: ${Math.round(cut * 100)}% off for eight weeks.`, 'good'); }
+        ev.none = !first; return this.say(first ? `You talked to ${o.map(i => D.SUPPLIERS[id][i]).join(' and ')}.` : 'You asked around. Nobody offers a better price this month.', first ? 'good' : 'info'); }
       const p = t === 'sup' ? this.sup(id) : this.pal(id), n = S.day - p.seen < 8 && p.went ? 7 : 20, a = t === 'sup' ? p.warm[p.at] : p.warm, b = Math.min(100, a + n); p.went = true; p.seen = S.day; if (t === 'sup') p.warm[p.at] = b; else { p.warm = b; if (this.shop(id)) this.study(this.shop(id).type, .12); }
       const up = this.tie(b) > this.tie(a); this.say(`${this.visitName(k)} was happy to see you.${up ? ` ${D.TIES[this.tie(b)][1]} now.${t === 'sup' ? ' Your price goes down.' : ''}` : n < 10 ? ' You were there only last week, though.' : ''}`, 'good');
     },

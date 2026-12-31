@@ -366,3 +366,15 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 223 | Only put money in | A deal, after one meeting | They run it, you get a part of the profit every Sunday. Good and bad, and next to running it yourself |
 | 224 | Your investments | Deals, Invested | What you paid, what came back, each Sunday. Look at their books, ask for missing money, sell your part |
 | 225 | An investment can fail | Cards | They ask for more money, they close, or they disappear. Checks and a contract help |
+
+## Added in version 22
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 226 | Choose your supplier at the start | A card, right after you pick your first business | Three sellers, one tap. The price now, the price as friends, and who comes late |
+| 227 | Choose after looking for others | The same card, when you come back | All three side by side. Contacts, Suppliers, Choose opens it at any time |
+| 228 | A late delivery is a reason | Reports | “Mang Kardo came late”, with a button to change the supplier |
+| 229 | Make more and Make fewer | Reports | Leads to the amount, already on the screen, before you choose where you will be |
+| 230 | The rest of the menu, next to the amount | Where I’ll be, How many | The soup: sold, left over, price, profit, and if tomorrow’s weather helps it. It also stands at your cart |
+| 231 | Charts | Reports, Charts | What you kept on each of 14 days, each business, made against wanted. Tap a day. The same as numbers below |
+| 232 | Your staff tell you about the day | Reports, Staff | What they saw, with a button to do something about it. They do not say everything |
