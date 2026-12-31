@@ -50,7 +50,7 @@
     seeSite(id) {
       const S = this.S, d = S.deals[id]; if (!d || d.state !== 'signed' || !d.paid || d.hole) return; d.chk = d.chk || {};
       if (d.nat === 'runs' && d.flee) { d.chk.site = { bad: true, text: 'The workers have not been paid for three days, and nobody ordered the windows.' }; S.events.push({ type: 'vetted', id, k: 'site' }); return; }
-      d.chk.site = { text: 'The work is real, and the workers are paid.' }; const was = d.build; d.build = Math.max(1, d.build - 1); S.events.push({ type: 'note', t: 'You looked at the builders', x: `They work faster when somebody watches${was > d.build ? `: ${d.build} more day${d.build > 1 ? 's' : ''} now` : ''}. ${d.nat ? 'The workers are paid, and the money goes where it should.' : ''}` });
+      d.chk.site = { text: 'The work is real, and the workers are paid.' }; const was = d.build; d.build = Math.max(1, d.build - 1); S.events.push({ type: 'note', t: `${this.goer || 'You'} looked at the builders`, x: `They work faster when somebody watches${was > d.build ? `: ${d.build} more day${d.build > 1 ? 's' : ''} now` : ''}. ${d.nat ? 'The workers are paid, and the money goes where it should.' : ''}` });
     },
     // ---- calling a deal off -----------------------------------------------------------------------
     offTerms(id) { // what it costs to stop now

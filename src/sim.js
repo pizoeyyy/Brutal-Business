@@ -99,8 +99,8 @@
         if (d.state === 'signed' || d.state === 'running') for (const st in D.STEPS)
           if (!d.steps[st] && !this.planned('step', id, day, st) && !this.sentFor(`step:${id}:${st}`)) out.push({ k: 'step', id, st, label: D.STEPS[st].label + ' for the ' + D.TYPES[id].name.toLowerCase(), short: { lot: 'Lot', supply: 'Supplier', permit: 'Permit' }[st], place: D.STEPS[st].place, lot: D.STEPS[st].place ? null : id });
       }
-      for (const e of S.errands) if (day >= e.from && day <= e.until && !this.planned('errand', e.id, day)) out.push({ k: 'errand', id: e.id, label: e.label, short: e.short, place: e.place || null, lot: e.lot || null });
-      if (this.recs() >= 2 && S.day > 30 && !S.loans.some(l => l.kind === 'bank') && !S.bankOk && !S.shield && !S.slump && !this.planned('bank', 0, day)) out.push({ k: 'bank', label: 'Apply for a bank loan', short: 'Bank', place: 'bank' });
+      for (const e of S.errands) if (day >= e.from && day <= e.until && !this.sentFor('own:' + e.id) && !this.planned('errand', e.id, day)) out.push({ k: 'errand', id: e.id, label: e.label, short: e.short, place: e.place || null, lot: e.lot || null });
+      if (this.bankFree() && !this.sentFor('bank') && !this.planned('bank', 0, day)) out.push({ k: 'bank', label: 'Apply for a bank loan', short: 'Bank', place: 'bank' });
       out.push({ k: 'rest', label: 'Rest at home', short: 'Rest', place: 'home' });
       return out;
     }
@@ -150,8 +150,8 @@
       this.roster(); this.managersWork(); this.builtMorning(); this.companyMorning(); this.sendMorning(); this.ownerMorning(); this.ecoMorning(); this.safetyMorning(); this.booksMorning(); this.growMorning(); this.tradeMorning(); this.treeMorning(); this.bossMorning();
       for (const x of S.later.filter(x => S.day >= x.day)) this.apply(x.fx);
       S.later = S.later.filter(x => S.day < x.day);
-      for (const e of S.errands.filter(e => S.day > e.until)) if (e.bad) this.apply(e.bad);
-      S.errands = S.errands.filter(e => S.day <= e.until);
+      const over = e => S.day > e.until && !this.sentFor('own:' + e.id); for (const e of S.errands.filter(over)) if (e.bad) this.apply(e.bad); // somebody is on it: it does not run out meanwhile
+      S.errands = S.errands.filter(e => !over(e));
       S.mods = S.mods.filter(m => S.day <= m.until);
       if (this.weather(S.day + 3) === 'storm') {
         S.errands.push({ id: 'storm', label: 'Board up the shops', short: 'Board up', lot: 'stand', from: S.day + 1, until: S.day + 2, ok: { boarded: S.day + 3, say: 'Everything is tied down.', kind: 'good' } });

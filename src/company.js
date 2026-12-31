@@ -170,7 +170,7 @@
       S.errands.push({ id: e, label: lot ? `Visit ${b.p.name} without warning` : `Check ${b.p.name}’s papers`, short: 'Check', lot, place: lot ? null : D.GRAFT[b.role].at, from: S.day + 1, until: S.day + 10, ok: { snoop: id } }); return true;
     },
     snooped(id) {
-      const b = this.boss(id); if (!b) return; if (b.p.skim && this.rnd() < .65) return this.evidence(b, 1, 'You');
+      const b = this.boss(id); if (!b) return; if (b.p.skim && this.rnd() < .65) return this.evidence(b, 1, this.goer || 'You');
       const seen = this.rnd() < .3; if (seen) this.warm(b.p, -.5); this.say(`You found nothing wrong with ${b.p.name}’s work. ${seen ? 'They noticed you looking, and did not like it.' : 'That is not proof that nothing is wrong.'}`);
     },
     outWith(id) { const S = this.S, k = Object.keys(S.office).find(r => S.office[r].id === id); if (/^m-/.test(id)) this.mateOut(id.slice(2)); else if (k) this.fireOffice(k); else this.remove(id); S.events = S.events.filter(e => !(['graft', 'tip'].includes(e.type) && e.id === id)); },
