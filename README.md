@@ -44,6 +44,12 @@ Open `index.html` in a browser.
 - `src/supplyview.js`: the card and the rows for both. Only returns HTML.
 - `src/dusk.js`: closing time, the shutter and the count. Only returns HTML. The steps and the movement of the shutter are in `src/ui.js`.
 - `src/upkeep.js`: the Upgrades tab of the evening: maintenance, what the goal needs, the best thing to buy, how many branches. Only returns HTML.
+- `src/ask.js`: what your people ask you during the day, and what is left for the evening. Also runs in Node.
+- `src/desk.js`: the weekly report of each person in the office. Also runs in Node.
+- `src/save.js`: a business that loses money: why, what each fix would bring, two weeks to save it. Also runs in Node.
+- `src/askview.js`: the question card, and the page of a failing business. Only returns HTML.
+- `src/hub.js`: the pages behind Business, Deals and Money, and the name of the way back. Only returns HTML.
+- `src/scene.js`: the office in 3D. It and `src/three.min.js` (three.js 0.188, MIT licence, its notice is in the file) are only loaded when the office page opens.
 - `src/report.js`: what your people tell you in the evening, and the days for the charts. Also runs in Node.
 - `src/reportview.js`: the charts and the voices. Only returns HTML.
 - `src/ups.js`: before and after an upgrade: the guess, the measure, what else changed. Also runs in Node.

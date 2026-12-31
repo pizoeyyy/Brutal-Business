@@ -460,3 +460,15 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 297 | How many branches | Business, Upgrades tab, garage, the shop itself | The same businesses stand together with their number, their week and how many more fit in town. Each shop says which branch it is |
 
 Fixed in version 40: the town stopped drawing while customers walked away from a branch with a cup.
+
+## Added in version 41
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 298 | Deals and Money without tabs | Deals, Money | Each starts with one page: what waits for you first, then a list. Every page inside has a way back with a name. The same button at the bottom, and Back on a phone, go one step up |
+| 299 | Deliveries, Office, People, Repairs | Business | Four doors on top of your businesses, each with one line that says if something is wrong |
+| 300 | Reports from the office | Business, Office | Each person has one evening a week. They say what they found with real numbers, and one thing you could do |
+| 301 | The office in 3D | Business, Office | Everybody at their desk, whoever has a report stands. three.js is loaded only for this page. Without WebGL the picture is left out |
+| 302 | Your people ask during the day | Town | More food, a repair, something new. At most two a day, and the day waits. The evening shows only what you put off. An owner without staff still does it in the evening |
+| 303 | Why a business fails | Business, Reports | A red card for each. Where the money goes, up to three fixes with what each could bring, then save it or sell it. After 14 days you see then and now |
+| 304 | Arrows to the next business | Town | Left and right at the sides, with the name of the business. A tap on the name opens it |
