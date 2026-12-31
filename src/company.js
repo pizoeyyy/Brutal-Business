@@ -138,8 +138,8 @@
       const free = (S.cash - this.payGuess() - 5000) * (S.spend || 0); if (free <= 0) return; this.onBudget(free);
       for (const s of S.shops) if (this.stale(s) > 0 && this.versionCost(s) < free) { this.release(s.id); this.say(`${p.name} brought out a new version for the ${nameOf(s)}.`, 'good'); return; }
       for (const s of S.shops) if (!s.polling && this.unsure(s) > .2 && this.surveyCost(s) < free) { this.survey(s); return; }
-      const w = []; for (const s of S.shops) if (!s.work && !this.idle(s, S.day + 1)) for (const k in D.FIX) if (!s.gear[k]) w.push([D.gearCost(s.type, k), s, k]);
-      const x = w.sort((a, b) => a[0] - b[0])[0]; if (x && x[0] < free && this.upgrade(x[1].id, x[2], true, D.FIX[x[2]].days ? this.bestStart(x[1], x[2], true) : 0)) this.say(`${p.name} ordered for the ${nameOf(x[1])}: ${low(D.GEAR[x[1].type].find(g => g[0] === x[2])[1])}, ${peso(x[0])}.`);
+      const w = []; for (const s of S.shops) if (!this.idle(s, S.day + 1)) for (const k in D.FIX) if (!s.gear[k] && !this.onWay(s, k) && !(s.work && D.built(s.type, k))) w.push([D.gearCost(s.type, k), s, k]);
+      const x = w.sort((a, b) => a[0] - b[0])[0]; if (x && x[0] < free && this.upgrade(x[1].id, x[2], true, D.built(x[1].type, x[2]) ? this.bestStart(x[1], x[2], true) : 0)) this.say(`${p.name} ordered for the ${nameOf(x[1])}: ${low(D.GEAR[x[1].type].find(g => g[0] === x[2])[1])}, ${peso(x[0])}.`);
     },
     // ---- corruption ----------------------------------------------------------
     // It hides inside ordinary costs, so it never shows up as missing cash. How much people like you changes who tells you, not who steals.

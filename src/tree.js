@@ -84,7 +84,7 @@
       this.upOrder(s, 'path:' + to, x.cost); this.book('build', -x.cost); s.put = (s.put || 0) + x.cost; s.work = { kind: 'path:' + to, days: x.days, shut: true, from: from || S.day + 1 }; return true;
     },
     become(s, to, quiet) { // another business behind the same door. Its place, name, people, size and records stay
-      const S = this.S, was = s.type, root1 = this.rootOf(s) || was, side = this.otherWays(s).includes(to), t = D.TYPES[to], n = this.constructor.shop(s.id, s.opened, {}, to), C = this.crafts(), rent = Math.max(s.rent, Math.round(t.rent * (s.br ? this.constructor.ZONE[this.dist(s.id)][1] : 1) / 10) * 10);
+      for (const x of s.way || []) this.book('build', x.cost); delete s.way; /* what is not here yet is sent back */ const S = this.S, was = s.type, root1 = this.rootOf(s) || was, side = this.otherWays(s).includes(to), t = D.TYPES[to], n = this.constructor.shop(s.id, s.opened, {}, to), C = this.crafts(), rent = Math.max(s.rent, Math.round(t.rent * (s.br ? this.constructor.ZONE[this.dist(s.id)][1] : 1) / 10) * 10);
       if (s.owed > 0) { S.cash += s.owed; this.note('got', s.owed); this.say(`${D.TYPES[was].payer || 'Your customers'} paid the last ${peso(s.owed)}.`, 'good'); } if (S.first && S.first.type === was) C[was] = Math.max(C[was] || 0, S.first.v);
       for (const k of ['menu', 'off', 'made', 'know', 'polling', 'asking', 'how', 'left', 'use', 'req', 'tried', 'eve', 'way', 'party', 'mk', 'version', 'vers', 'toldNew', 'work', 'ads', 'fest']) delete s[k];
       const keep = {}; for (const k in s) if (!['type', 'price', 'auto', 'batch', 'gear', 'hist', 'creditDays', 'owed', 'payDay', 'cond', 'level', 'missing', 'rent', 'reviews'].includes(k)) keep[k] = s[k];

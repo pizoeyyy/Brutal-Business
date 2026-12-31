@@ -436,3 +436,4 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 278 | From what you kept to your money | Reports, Today | Every line between the profit of the day and what your money really did. It adds up exactly |
 | 279 | Customers who pay later | Tree, and the day you become one | A warning that your money goes down at first, even on good days. Salaries, dues and payday count what is paid to you before |
 | 280 | Three people for every office job | People, Office | Somebody with experience, somebody cheap, and one who is hard to judge: pay, what they may bring a day, good and bad, interview |
+| 281 | Bought or built | Equipment | Things are paid, brought (tomorrow, or in three days for anything with an engine), and the shop stays open. Only parts of the house need builders |

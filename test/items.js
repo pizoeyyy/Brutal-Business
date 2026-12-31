@@ -13,6 +13,16 @@ const T = {
   'buying again costs less than new, and nothing is lost by waiting'() {
     const g = make(4), s = g.S.shops[0]; s.use = { keep: 0 }; const c = g.againCost(s, 'keep'), n = D.gearCost('stand', 'keep'); assert(c < n * .6 && c > n * .3); s.use.keep = 50; assert(g.againCost(s, 'keep') < c * .6); s.use.keep = 95; assert(!g.again('stand', 'keep'), 'not when it is new'); s.use.keep = 10; const was = g.S.cash, k = g.againCost(s, 'keep'); assert(g.again('stand', 'keep')); assert.equal(g.S.cash, was - k); assert.equal(g.itemAt(s, 'keep'), 100); s.use.keep = 0; g.S.cash = 10; assert(!g.again('stand', 'keep'));
   },
+  'a truck is bought: paid now, here in three days, and the shop never closes'() {
+    const g = make(4, 3), S = g.S, s = S.shops[0]; const type = 'resell'; g.become(s, type, true); s.root = 'sarisari'; S.events = []; S.cash = 9e5; const c = S.cash, cost = D.gearCost(type, 'big');
+    assert(!D.built(type, 'big')); assert(g.upgrade('stand', 'big', false)); assert.equal(S.cash, c - cost); assert(!s.work); assert.equal(g.onWay(s, 'big').day, S.day + 3); assert(!g.upgrade('stand', 'big', false), 'not twice'); assert.equal(g.workLoss(s, 'big', false), 0); const day = S.day; assert(g.upgrade('stand', 'fast', false), 'more than one thing can be on its way');
+    run(g, 2); assert(!s.gear.big); assert(s.gear.fast); run(g, 1); assert.equal(s.gear.big, day + 3); assert(!s.way); assert(s.hist.filter(h => h.day > day).every(h => h.off !== 'works')); assert.equal(s.ups.find(u => u.k === 'big').cost, cost);
+  },
+  'an old save with a truck in the hands of builders gets it delivered instead'() {
+    const g = make(4, 3), S = g.S, s = S.shops[0]; delete s.gear.fast; s.work = { kind: 'fast', days: 4, shut: true, from: S.day + 1 }; const h = new Sim(JSON.parse(JSON.stringify(S))), q = h.S.shops[0]; assert(!q.work); assert.equal(q.way[0].day, S.day + 1); run(h, 2); assert(q.gear.fast);
+    const k = make(4, 3), r = k.S.shops[0]; k.S.cash = 9e4; assert(k.upgrade('stand', 'more')); assert(r.way); const c = k.S.cash; k.become(r, k.nextOn(r)[0], true); assert(!r.way); assert(k.S.cash > c, 'you get the money back when the business changes first');
+  },
+  'every piece of equipment is either brought or built'() { let n = 0; for (const t in D.GEAR) for (const [k, name] of D.GEAR[t]) { const b = D.built(t, k); assert.equal(D.workDays(t, k, false) > 0, b, name); if (/truck|van$|scooter|cart$|boat/i.test(name)) assert(!b, name); n += b; } assert(n > 30); assert.equal(D.many('box'), 'boxes'); assert.equal(D.many('batch'), 'batches'); assert.equal(D.many('cup'), 'cups'); },
   'regular maintenance makes things last longer'() { const g = make(4), s = g.S.shops[0], a = g.itemDays(s, 'fast'); s.care = true; assert(g.itemDays(s, 'fast') > a * 1.4); },
   'alone you decide, with somebody in charge they ask'() {
     const g = make(4), S = g.S, s = S.shops[0]; s.use = { keep: 10, fast: 0 }; g.requests(); assert.equal(S.req.length, 0); S.office.ops = Object.assign(g.applicant(), { role: 'ops', honest: true }); g.requests(); assert.equal(S.req.length, 2); g.requests(); assert.equal(S.req.length, 2, 'asks once'); assert(S.events.some(e => e.type === 'asks'));

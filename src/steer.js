@@ -37,7 +37,7 @@
       return W;
     },
     bestBuy(s) { // the equipment that pays itself back first: [kind, what it costs, a day more, days]
-      const L = D.GEAR[s.type].filter(g => !s.gear[g[0]] && !(s.work && s.work.kind === g[0])).map(([k, n]) => { const x = this.upGuess(s, k), c = D.gearCost(s.type, k); return x && x.gain > 5 ? { k, n, cost: c, gain: x.gain, days: Math.ceil(c / x.gain) } : null; }).filter(x => x && x.days < 200).sort((a, b) => a.days - b.days); return L[0] || null;
+      const L = D.GEAR[s.type].filter(g => !s.gear[g[0]] && !this.onWay(s, g[0]) && !(s.work && s.work.kind === g[0])).map(([k, n]) => { const x = this.upGuess(s, k), c = D.gearCost(s.type, k); return x && x.gain > 5 ? { k, n, cost: c, gain: x.gain, days: Math.ceil(c / x.gain) } : null; }).filter(x => x && x.days < 200).sort((a, b) => a.days - b.days); return L[0] || null;
     },
   };
   const put = Sim => { for (const k in add) { if (Sim.prototype[k]) throw Error('name taken: ' + k); Sim.prototype[k] = add[k]; } };

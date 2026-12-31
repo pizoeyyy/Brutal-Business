@@ -36,11 +36,11 @@
     // ---- somebody else asks, you approve ------------------------------------------------
     asker(s) { const S = this.S; return this.managerOf(s.id) || S.office.ops || S.office.buyer || null; },
     requests() { // what people want to buy with your money
-      const S = this.S; S.req = (S.req || []).filter(q => { const s = this.shop(q.shop); return s && this.asker(s) && (q.kind === 'again' ? s.gear[q.k] && this.itemAt(s, q.k) < 45 : !s.gear[q.k]); });
+      const S = this.S; S.req = (S.req || []).filter(q => { const s = this.shop(q.shop); return s && this.asker(s) && (q.kind === 'again' ? s.gear[q.k] && this.itemAt(s, q.k) < 45 : !s.gear[q.k] && !this.onWay(s, q.k)); });
       S.shops.forEach((s, i) => { const by = this.asker(s); if (!by) return; const no = s.nay || {}, has = k => S.req.some(q => q.shop === s.id && q.k === k), put = (k, kind, fair, why) => { const fat = !by.honest && this.rnd() < .5 ? 1.25 + this.rnd() * .4 : 1; S.req.push({ n: S.reqN = (S.reqN || 0) + 1, shop: s.id, k, kind, fair, cost: Math.round(fair * fat / 50) * 50, by: by.name, who: by.id, why, day: S.day }); };
         for (const k in s.gear) if (this.itemAt(s, k) < WORN + 5 && !has(k) && !(no[k] > S.day)) put(k, 'again', this.againCost(s, k), this.itemAt(s, k) <= 0 ? 'It is broken and does nothing.' : 'It is worn out. It only helps half as much as before.');
         if (S.day % 7 !== i % 7 || s.work || S.req.some(q => q.shop === s.id && q.kind === 'new')) return; const h = s.hist[s.hist.length - 1]; if (!h || !h.open) return;
-        const y = h.why || {}, want = (y.long || 0) > 10 ? [['fast', `${y.long} people left the line.`], ['big', `${y.long} people left the line.`]] : (h.left || 0) > 15 ? [['keep', `${h.left} were thrown away.`]] : [['seen', 'We could serve more people.'], ['more', 'People ask for something extra.'], ['nice', 'People want to sit down.']], x = want.find(w => !s.gear[w[0]] && !(no[w[0]] > S.day) && D.gearCost(s.type, w[0]) * 2.5 < S.cash);
+        const y = h.why || {}, want = (y.long || 0) > 10 ? [['fast', `${y.long} people left the line.`], ['big', `${y.long} people left the line.`]] : (h.left || 0) > 15 ? [['keep', `${h.left} were thrown away.`]] : [['seen', 'We could serve more people.'], ['more', 'People ask for something extra.'], ['nice', 'People want to sit down.']], x = want.find(w => !s.gear[w[0]] && !this.onWay(s, w[0]) && !(no[w[0]] > S.day) && D.gearCost(s.type, w[0]) * 2.5 < S.cash);
         if (x) put(x[0], 'new', D.gearCost(s.type, x[0]), x[1]); });
       if (S.req.length && !S.toldReq) { S.toldReq = S.day; S.events.push({ type: 'asks' }); }
     },

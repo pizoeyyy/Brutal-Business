@@ -4,7 +4,7 @@
   const low = t => t[0].toLowerCase() + t.slice(1), many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
   const SAY = { // k: what the numbers say. The words of somebody who stood there
     late: (h, t, x) => [`${x.sup} came late. We had nothing to do for half the morning.`, 'I waited at the door for the delivery. People walked past.'],
-    soldout: (h, t) => [`We ran out. I had to send ${many(h.why.soldout, 'person', 'people')} home.`, `No ${t.item}s left, and they still came. ${many(h.why.soldout, 'person', 'people')}, Boss.`],
+    soldout: (h, t) => [`We ran out. I had to send ${many(h.why.soldout, 'person', 'people')} home.`, `No ${D.many(t.item)} left, and they still came. ${many(h.why.soldout, 'person', 'people')}, Boss.`],
     left: (h, t) => [`${many(h.left, t.item)} left over. I did not like throwing them away.`, `We made too many. ${many(h.left, t.item)} nobody wanted.`],
     long: (h, t, x) => [`The line was too long. ${many(h.why.long, 'person', 'people')} gave up.`, x.alone ? 'I was alone, and I have only two hands.' : 'We could not go any faster.'],
     quiet: h => [`It was quiet. Only ${h.want} came.`, 'I cleaned everything twice. Nobody came.'],

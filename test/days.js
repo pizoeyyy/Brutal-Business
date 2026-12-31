@@ -1,5 +1,6 @@
 // Checks closed days, and choosing the day the builders come: node test/days.js
 const assert = require('assert'), Sim = require('../src/sim.js'), D = require('../src/data.js');
+for (const n of ['Lunch tables', ...D.GEAR.stand.filter(x => ['big', 'more'].includes(x[0])).map(x => x[1])]) D.HOUSE.add(n); // here they need builders, so that the days can be checked
 const game = (seed, id) => {
   const g = new Sim(null, seed), S = g.S; g.begin('stand'); g.beginSmall(); g.skipGuide(); S.cash = 5e5;
   if (id) { S.deals[id] = { state: 'signed', steps: { lot: 1, supply: 1, permit: 1 }, terms: g.termsOf(id), build: 0, paid: true, met: 3 }; g.openNow(id); } return g;

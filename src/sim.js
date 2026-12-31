@@ -37,6 +37,7 @@
       for (const k of ['ch', 'mods', 'later', 'errands', 'managers', 'office', 'cands', 'home', 'living', 'lendRule', 'payDays', 'payAuto', 'told', 'nextStory', 'qSales', 'qProfit', 'paid13', 'stop', 'wasOpen', 'land', 'landIx', 'landMo', 'landHist', 'spend', 'vans', 'sup', 'pal', 'case']) if (S[k] === undefined) S[k] = n[k];
       if (S.v === 1) { S.nextStory = S.day + 3; S.taxDay = S.day + 84; if (S.won) { S.won = false; } S.free = 0; if (S.weekStop === false) S.stop = 'none'; S.v = 2; }
       for (const s of S.shops) if (!s.gear) { s.gear = {}; Object.keys(D.FIX).forEach((k, i) => { if (s.level > 1 || (s.level === 1 && i < 4)) s.gear[k] = 1; }); }
+      for (const s of S.shops) if (s.work && D.FIX[s.work.kind] && !D.built(s.type, s.work.kind)) { const w = s.work; (s.way = s.way || []).push({ k: w.kind, day: Math.max(S.day + 1, Math.min(w.from + w.days, S.day + D.comes(s.type, w.kind))), cost: D.gearCost(s.type, w.kind), o: s.ord && s.ord.k === w.kind ? s.ord : undefined }); delete s.ord; delete s.work; } // a truck is bought, not built
       if (S.records > 3) { S.records = 3; S.hadClerk = true; } // the bookkeeper is a person now
       if (S.records !== undefined) { for (const s of S.shops) s.rec = S.records; delete S.records; } // one book for everything became a book in every shop
       if (S.smallFrom === undefined) { S.smallFrom = Math.max(30, S.day); if (S.won) { S.won = false; S.ch = 4; S.free = 0; } } // the City came later
@@ -138,7 +139,7 @@
         }
         if (d.state === 'signed' && d.build > 0 && d.paid && !d.hole) { d.build--; if (!d.build) this.say(D.TYPES[id].name + ' is built and ready to open.', 'good'); }
       }
-      for (const s of S.shops) if (s.work && S.day >= s.work.from + s.work.days) { const k = s.work.kind; this.upReady(s, k); if (k.startsWith('path:')) { this.become(s, k.slice(5)); continue; } if (Sim.GROW[k]) { delete s.work; this.grown(s, k); continue; } s.gear[k] = S.day; delete s.work; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(x => x[0] === k)[1] + ': ready at the ' + this.called(s) + '.', 'good'); }
+      this.brought(); for (const s of S.shops) if (s.work && S.day >= s.work.from + s.work.days) { const k = s.work.kind; this.upReady(s, k); if (k.startsWith('path:')) { this.become(s, k.slice(5)); continue; } if (Sim.GROW[k]) { delete s.work; this.grown(s, k); continue; } s.gear[k] = S.day; delete s.work; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(x => x[0] === k)[1] + ': ready at the ' + this.called(s) + '.', 'good'); }
       for (const s of S.shops) if (s.polling && S.day >= s.polling) { delete s.polling; this.learn(s, 'survey'); if (S.office.ops) { if (s.price !== s.know.survey.best) this.say(S.office.ops.name + ' set a new price at the ' + this.called(s) + ': ₱' + s.know.survey.best.toLocaleString('en-US') + '.'); s.price = s.know.survey.best; } else S.events.push({ type: 'survey', id: s.id }); }
       if (S.day - S.poolDay >= 7 || !S.pool.length) this.refreshPool();
       this.roster(); this.managersWork(); this.builtMorning(); this.companyMorning(); this.ownerMorning(); this.ecoMorning(); this.safetyMorning(); this.booksMorning(); this.growMorning(); this.tradeMorning(); this.treeMorning(); this.bossMorning();
@@ -701,7 +702,13 @@
       this.study(s.type, 0); s.eye = S.day; S.shops.push(s); d.state = 'running'; this.applyWays(s); this.openShop(s); this.T.shops[id].open = false; this.T.shops[id].arr = []; this.planOpening(s); this.T.shops[id].why = 'Opens soon'; return true;
     }
     fixFit(id) { const s = this.shop(id), c = Math.round(D.DEALS[id].cost * .12); if (!s.missing.fitout || this.S.cash < c) return false; this.book('build', -c); delete s.missing.fitout; return true; }
-    upgrade(id, kind, open, from) { if (String(kind).startsWith('path:')) return this.startPath(id, kind.slice(5), from); const s = this.shop(id), c = s && D.FIX[kind] && D.gearCost(s.type, kind); if (Sim.GROW[kind]) return this.growNow(id, kind, open, from); if (!c || s.gear[kind] || s.work && D.FIX[kind].days || this.S.cash < c || from && D.FIX[kind].days && !this.mayWork(id, kind, from)) return false; this.upOrder(s, kind, c); this.book('build', -c); if (s.work) { this.upReady(s, kind, true); s.gear[kind] = this.S.day; return true; } /* a sign needs no builders */ s.work = { kind, days: D.workDays(s.type, kind, open), shut: !open, from: D.FIX[kind].days && from || this.S.day + 1 }; return true; }
+    upgrade(id, kind, open, from) { if (String(kind).startsWith('path:')) return this.startPath(id, kind.slice(5), from); const s = this.shop(id), c = s && D.FIX[kind] && D.gearCost(s.type, kind); if (Sim.GROW[kind]) return this.growNow(id, kind, open, from); if (!c || s.gear[kind] || this.onWay(s, kind) || this.S.cash < c) return false; if (!D.built(s.type, kind)) return this.bringIt(s, kind, c); if (s.work || from && !this.mayWork(id, kind, from)) return false; this.upOrder(s, kind, c); this.book('build', -c); s.work = { kind, days: D.workDays(s.type, kind, open), shut: !open, from: from || this.S.day + 1 }; return true; }
+    // things you buy: paid today, brought to the shop, nobody has to close
+    onWay(s, kind) { return (s.way || []).find(x => x.k === kind); }
+    bringIt(s, kind, c) { const old = s.ord; this.upOrder(s, kind, c); (s.way = s.way || []).push({ k: kind, day: this.S.day + D.comes(s.type, kind), cost: c, o: s.ord }); if (old) s.ord = old; else delete s.ord; this.book('build', -c); return true; }
+    brought() {
+      for (const s of this.S.shops) { for (const x of (s.way || []).filter(x => x.day <= this.S.day)) { const old = s.ord; if (x.o) s.ord = x.o; this.upReady(s, x.k); if (old) s.ord = old; s.gear[x.k] = this.S.day; s.level = Math.floor(Object.keys(s.gear).length / 3); this.say(D.GEAR[s.type].find(g => g[0] === x.k)[1] + ': now at the ' + this.called(s) + '.', 'good'); } if (s.way) { s.way = s.way.filter(x => x.day > this.S.day); if (!s.way.length) delete s.way; } }
+    }
     works(s, day) { const w = s.work; return !!w && w.days > 0 && day >= w.from && day < w.from + w.days; } // are builders in the shop that day?
 
     // ---- loans ----------------------------------------------------------
