@@ -9,18 +9,18 @@
     // ---- staying small ---------------------------------------------------
     size() { return this.S.shops.length + Object.values(this.S.deals).filter(d => d.state === 'signed').length; }, // a signed deal counts: you are growing
     copycats(day) { // steps of 10%: how much of the first shop's trade the copies have taken
-      const S = this.S, st = this.shop('stand'); return clamp(Math.floor(((day || S.day) - S.smallFrom) / 30) - (this.size() - 1) * 2 - Math.floor(Object.keys(st.gear).length / 2), 0, 5);
+      const S = this.S, st = this.shop('stand'); return !D.START[st.type] ? 0 : clamp(Math.floor(((day || S.day) - S.smallFrom) / 30) - (this.size() - 1) * 2 - Math.floor(Object.keys(st.gear).length / 2), 0, 5);
     },
     smallBuyer() { const S = this.S; return clamp((S.day - S.smallFrom) / 28 * .025, 0, .2) * Math.max(0, 1 - (this.size() - 1) / 2); }, // extra that suppliers charge someone who buys little
     squeeze() {
       const S = this.S, d = S.day - S.smallFrom; if (S.shops.length > 2) return;
       if (d === -6) S.events.push({ type: 'small', k: 'supply' });
-      if (d === 14) S.events.push({ type: 'small', k: 'copy' });
+      if (d === 14 && D.START[this.shop('stand').type]) S.events.push({ type: 'small', k: 'copy' });
       const n = this.copycats(); if (n > (S.copySaid || 0)) this.say(`Copies of your ${nameOf(this.shop('stand'))} now take ${n * 10}% of its customers. A second business or better equipment pushes them back.`, 'bad'); S.copySaid = n;
     },
     // ---- technology gets old ----------------------------------------------
     stale(s, day) { return D.TYPES[s.type].tech ? clamp(((day || this.S.day) - (s.version || s.opened) - 56) / 7 * .04, 0, .5) : 0; },
-    versionCost(s) { return Math.round(D.DEALS[s.type].cost * .025 / 1000) * 1000; },
+    versionCost(s) { return Math.round(D.scratch(s.type) * .025 / 1000) * 1000; },
     release(id) { const s = this.shop(id), c = this.versionCost(s); if (this.S.cash < c || this.S.day - (s.version || s.opened) < 28) return false; this.book('bills', -c); s.version = this.S.day; s.vers = (s.vers || 1) + 1; return true; },
     // ---- eight ways to run a business -------------------------------------------
     way(s) { return D.STYLES[D.TYPES[s.type].style]; },
@@ -92,7 +92,7 @@
     canAsk(k) { const p = this.sup(k); return !p.deal && this.S.day - (p.asked || -99) > 27; },
     switchTo(k, i) { const p = this.sup(k); if (!p.found && i) return false; p.at = i; p.seen = this.S.day; return true; },
     // ---- land --------------------------------------------------------------
-    rentOf(s) { return (this.S.land[s.id] ? 0 : s.id === 'stand' && this.helped('cart') ? Math.round(s.rent * .4) : s.rent) + this.moreRent(s); },
+    rentOf(s) { return (this.S.land[s.id] ? 0 : s.id === 'stand' && D.START[s.type] && this.helped('cart') ? Math.round(s.rent * .4) : s.rent) + this.moreRent(s); },
     lotRent(id) { const s = this.shop(id); return s ? D.TYPES[s.type].rent : (D.TYPES[id] || { rent: 800 }).rent; },
     landPrice(id) { return Math.round(this.lotRent(id) * D.LAND * this.S.landIx[this.dist(id)] / 1000) * 1000; },
     landTrend(dist) { const h = this.S.landHist[dist], a = h[Math.max(0, h.length - 5)]; return this.S.landIx[dist] / a - 1; },

@@ -299,3 +299,17 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 181 | Learning bars for new people | Reports, Chart, and their own page | A line marks 85%, from where somebody can work alone. It shows training only, never honesty or talent |
 | 182 | A letter without a name says where | Morning card | The shop is part of the letter, and a button opens that team |
 | 183 | A path in the chart | People, Chart | Company, shop, person. Each step can be tapped, and the faces of the team are next to it |
+
+## Added in version 17
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 184 | A menu, services or products | Shops, Upgrade, Menu | Add things beside the main one. Each brings a few people and some money, but slows the line, leaves leftovers and has to be learned |
+| 185 | A week of proof | Morning card, Menu | After seven days you see what it sold and what it was worth, after leftovers and after people who took it instead of the usual. Not everything suits every place |
+| 186 | Three prices for each thing | Menu | Cheaper sells more, dearer keeps more. A new price starts a new week of counting |
+| 187 | A tree for the five first businesses | Shops, Upgrade, Tree | Three paths each, two or three steps long. 24 new businesses |
+| 188 | What a step needs | Tap a step | Sales of the thing that leads there, what you know, people who can work alone, expansions, a good name. Then money and closed days |
+| 189 | Becoming another business | Tree, builders calendar | Place, name, people, size and records stay. Equipment is sold, and there is much to learn again |
+| 190 | Changing your path | Tree | After three weeks, a quarter dearer, and you know less |
+| 191 | A branch can be another small business | Upgrade, Bigger, Open a branch | Any of the five, and it has a tree of its own |
+| 192 | Makers help your other shops | Works by itself | A drinks factory makes drinks cheaper for your food places, and so on |

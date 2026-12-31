@@ -76,7 +76,7 @@
     mateOut(id) { const d = this.S.deals[id], s = this.shop(id); d.out = true; if (s) { s.share = 0; s.rep = clamp(s.rep - 5, 3, 100); } }, // they were the face of the place, so some customers leave with them
 
     // ---- break-ins, shoplifting, cameras and guards --------------------------------
-    big(s) { return (D.DEALS[s.type] ? D.DEALS[s.type].cost : 15000) + (s.put || 0); },
+    big(s) { return Math.max(15000, D.scratch(s.type)) + (s.put || 0); },
     camCost(s) { return Math.max(3500, Math.round(this.big(s) * .008 / 500) * 500); },
     guardCost(s) { const n = D.TYPES[s.type].rent; return this.perk('agency') ? 0 : Math.round(600 * this.wages() * (n < 3000 ? 1 : n < 10000 ? 2 : n < 40000 ? 4 : 8) / 10) * 10; },
     guarded(s) { return !!s.guard || (s.watch || 0) > this.S.day || this.perk('agency'); },
@@ -120,7 +120,7 @@
       if (S.rub === 2 && this.rnd() < .0035 * Math.min(12, n)) { const fine = Math.round((15000 + S.shops.reduce((a, s) => a + this.pickUp(s), 0) * 90) / 100) * 100; this.book('fines', -fine); for (const s of S.shops) s.rep = clamp(s.rep - 7, 3, 100); S.rub = 1; S.events.push({ type: 'river', fine }); }
       const k = this.pileUp(); if (k > .1 && this.rnd() < .012 * k * n / 3) { const s = S.shops.slice().sort((a, b) => this.dirt(b) * this.takings(b) - this.dirt(a) * this.takings(a))[0], fine = Math.max(1500, Math.round(this.takings(s) * .3 / 100) * 100); this.book('fines', -fine); s.rep = clamp(s.rep - 4, 3, 100); this.say(`The health office found rats behind the ${nameOf(s)}, and fined you ${peso(fine)}. The rubbish stands there too long.`, 'bad'); }
     },
-    ownPower(s) { return this.S.shops.length < 2 || D.TYPES[s.type].style === 'energy' && s.id === 'solar' ? 0 : s.id === 'power' ? this.perk('solar') ? .3 : 0 : this.perk('power') ? .3 : this.perk('solar') ? .18 : 0; },
+    ownPower(s) { return this.S.shops.length < 2 || s.type === 'solar' ? 0 : s.type === 'power' ? this.perk('solar') ? .3 : 0 : this.perk('power') ? .3 : this.perk('solar') ? .18 : 0; },
     // ---- called by the simulation ----------------------------------------------------
     safetyMorning() {
       const S = this.S; this.fleeing(); this.rubbishNight(); if (this.dow(S.day) === 0) this.heatWeek();

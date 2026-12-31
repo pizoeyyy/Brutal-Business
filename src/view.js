@@ -152,7 +152,7 @@
       poly(g, [o(len - .75, .01, 0), o(len - .2, .01, 0), o(len - .2, .01, 45), o(len - .75, .01, 45)], shade(c, -.35));
       for (let z = 96; z < h - 16; z += 26) for (let u = .4; u < w - .5; u += .85) { wallL(g, u, u + .5, d, z, z + 15, lit && (u * 7 + z) % 3 > 1 ? '#ffe28a' : '#d9f1fa'); if (u < d - .5) wallR(g, w, u, u + .5, z, z + 15, lit && (u * 5 + z) % 4 > 1 ? '#ffe28a' : '#a9d6e8'); }
       box(g, -.08, -.08, w + .16, d + .16, h, h + 8, shade(c, .15), c, shade(c, -.25));
-      const p = P(w / 2, d / 2, h + 8); if (ROOF[s.type]) ROOF[s.type](g, p[0], p[1]); else board2(g, p[0], p[1], STALL[s.type].sign, STALL[s.type].d);
+      const p = P(w / 2, d / 2, h + 8); if (ROOF[s.type]) ROOF[s.type](g, p[0], p[1]); else board2(g, p[0], p[1], STALL[s.type] ? STALL[s.type].sign : (t.tag || t.name).toUpperCase(), STALL[s.type] ? STALL[s.type].d : shade(c, -.35));
       if (s.fl > 4) { box(g, -.1, -.1, w + .2, d + .2, h - 9, h - 4, '#ffe28a', '#ffd23f', '#d9a51f'); for (const [x, y] of [[.1, .1], [w - .1, .1]]) { const q = P(x, y, h + 8), e = [q[0], q[1] - 30]; line(g, [q, e], '#fff', 3); poly(g, [e, [e[0] + 18, e[1] + 6], [e[0], e[1] + 12]], c); } } // a gold band and flags
     }
     if (s.missing.fitout) { line(g, [o(.3, .02, 18), o(len - 1, .02, 46)], '#a9744a', 6); line(g, [o(.3, .02, 46), o(len - 1, .02, 20)], '#a9744a', 6); }

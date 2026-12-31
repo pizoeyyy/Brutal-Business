@@ -111,7 +111,7 @@
       add(...(s.rec > 2 ? ['Clean books', .1] : s.rec > 1 ? ['Simple books', 0] : ['No books to check', -.25])); if (this.cond(s) < 60) add('Everything is worn', -.15); if (s.rep > 74) add('People love it', .1); if (s.rep < 45) add('Bad reviews', -.15);
       if (w.length > 3) { const a = this.perDay(s) * 7, g = a > 0 ? w[w.length - 1] / a - 1 : 0; if (g > .12) add('Profit is growing', .1); if (g < -.12) add('Profit is falling', -.15); } if (S.slump) add('Hard times', -.3); return out;
     },
-    shopCost(s) { return (D.DEALS[s.type] ? D.DEALS[s.type].cost : D.START[s.type].cost) + (s.put || 0); },
+    shopCost(s) { return D.scratch(s.type) + (s.put || 0); },
     shopWorth(s) { const q = 1 + this.sees(s).reduce((a, x) => a + x[1], 0), c = this.shopCost(s); return nice(clamp(this.perDay(s) * 56 * q, c * .25 * this.cond(s) / 100, c * 1.4) * (1 - (s.share || 0))); },
     offerShop(id) { const s = this.shop(id); if (!s || id === 'stand' || s.sale) return false; s.sale = this.S.day + 8 + Math.floor(this.rnd() * 10); return true; },
     saleMorning() {

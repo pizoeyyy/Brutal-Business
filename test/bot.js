@@ -48,7 +48,7 @@ function play(style, seed, days, watch, first) {
   const last = S.ledger.slice(-28).reduce((a, l) => a + Sim.profit(l), 0) / 28;
   return { cash: Math.round(S.cash), perDay: Math.round(last), health: Math.round(S.health), rep: Math.round(S.shops[0].rep), staff: Object.keys(S.staff).length, office: Object.keys(S.office).join('+'), gear: S.shops.reduce((a, s) => a + Object.keys(s.gear).length, 0), busts: log.busts, late: log.late || 0, asks: log.asks || 0, sick: log.sick || 0, stolen: S.stolen || 0, grafted: Math.round(S.grafted || 0), caught: log.caught || 0, sued: log.sued || 0, won: log.won || 0, land: Object.keys(S.land).length, win: log.win || '-', ch: log.ch || [], cards: log.story || 0, storms: log.storms || 0, opened: JSON.stringify(log.opened).replace(/"/g, '') };
 }
-const log1 = { grow: 0, branch: 0 }; const best = (g, n) => g.S.pool.slice().sort((a, b) => b.trained - a.trained)[n || 0];
+const log1 = { grow: 0, branch: 0, path: [] }; const best = (g, n) => g.S.pool.slice().sort((a, b) => b.trained - a.trained)[n || 0];
 const fill = (g, reserve) => { for (const s of g.S.shops) { const max = g.slotsOf(s), want = Math.min(max, Math.max(g.S.shops.length > 1 ? 2 : 1, g.needed(s))); while (s.staff.length < want && g.S.pool.length && g.S.cash > reserve) g.hire(best(g).id, s.id); } };
 let style0; const STY = {
   'solo, rests Sunday': { sign: () => false, plan(g) { const d = g.S.day + 1; if (g.dow(d) === 6 || g.S.health < 25) g.assign(d, { k: 'rest' }); } },
@@ -75,6 +75,11 @@ let style0; const STY = {
     const waiting = Object.values(S.deals).some(x => x.state === 'signed' && !x.paid);
     for (const s of S.shops) for (const k of ['seen', 'fast', 'keep', 'big', 'more', 'nice']) if (!s.gear[k] && !s.work && S.cash > D.gearCost(s.type, k) * (waiting ? 6 : 3) + keep) g.upgrade(s.id, k, g.workLoss(s, k, true) < g.workLoss(s, k, false));
     for (const s of S.shops) { if (!s.know && !s.polling && S.cash > g.surveyCost(s) * 4 + keep) g.survey(s); if (s.know && s.know.survey) s.price = s.know.survey.best; }
+    if (style0.tree) for (const s of S.shops) { // the menu, and the next step of the tree
+      for (const [x, m] of g.onMenu(s)) if (m.d > 6 && !x.to) { if (m.got <= 0) g.dropItem(s.id, x.k); }
+      const L = g.offers(s).filter(x => !g.mayAdd(s, x.k) && !(s.off || {})[x.k]).sort((a, b) => (b.to ? 1 : 0) - (a.to ? 1 : 0)); if (L[0] && g.onMenu(s).filter(x => x[1].d < 7).length < 1 && S.cash > g.tryCost(L[0]) * 3 + 1500) g.addItem(s.id, L[0].k);
+      const to = g.nextOn(s).filter(k => g.mayMove(s, k)).sort((a, b) => g.pathPlan(s, b).day - g.pathPlan(s, a).day)[0]; if (to && !waiting && S.cash > g.pathPlan(s, to).cost * 1.1 + keep && g.startPath(s.id, to)) log1.path.push([S.day, to]);
+    }
     if (style0.grow !== 'no') for (const s of S.shops) if (!waiting && g.mayGrow(s)) { const x = ['size', 'fl'].map(k => g.growPlan(s, k)).filter(x => !x.max && !x.need).sort((a, b) => a.cost / Math.max(1, a.brings) - b.cost / Math.max(1, b.brings))[0]; if (x && S.cash > x.cost * (style0.only ? 1.3 : 2) + keep) { g.growNow(s.id, x.k, g.workLoss(s, x.k, true) < g.workLoss(s, x.k, false)); log1.grow++; } }
     for (const s of S.shops) if (style0.branch && !waiting && !g.mayBranch(s)) { const x = Object.keys(D.DISTRICTS).map(d => g.branchPlan(s, d)).filter(x => x.spot && x.near < 1).sort((a, b) => a.cost / a.more - b.cost / b.more)[0]; if (x && S.cash > x.cost * 2 + keep && g.branch(s.id, x.d)) log1.branch++; }
     for (const k in D.OFFICE) if (!S.office[k] && S.cands[k] && (S.shops.length > 2 || g.firmSize() > 4) && (D.OFFICE[k].time ? g.wanted(k) && S.ledger.slice(-14).reduce((a, l) => a + Sim.profit(l), 0) / 14 > S.cands[k].wage * 6 : g.worth(k) > S.cands[k].wage * 1.2)) g.hireOffice(k);
@@ -99,7 +104,7 @@ let style0; const STY = {
     const m = g.actions(d).find(x => x.k === 'meet'); if (m) g.assign(d, m);
   } },
 };
-for (const [n, x] of [['one shop, bigger and bigger', { only: true }], ['one trade, many branches', { only: true, branch: true }]]) STY[n] = Object.assign({}, style0, { sign: () => false, plan(g) { const was = [style0.only, style0.branch]; Object.assign(style0, x); style0.plan(g); [style0.only, style0.branch] = was; } });
+for (const [n, x] of [['one shop, up the tree', { only: true, tree: true }], ['one shop, bigger and bigger', { only: true }], ['one trade, many branches', { only: true, branch: true }]]) STY[n] = Object.assign({}, style0, { sign: () => false, plan(g) { const was = [style0.only, style0.branch, style0.tree]; Object.assign(style0, x); style0.plan(g); [style0.only, style0.branch, style0.tree] = was; } });
 module.exports = { play, STY, log1 };
 if (require.main !== module) return;
 // usage: node test/bot.js [days] [strategy name filter] [seed]
