@@ -82,3 +82,14 @@ Open `index.html` in a browser.
 - `node test/start.js` checks the first weeks, interviews, free days, leave and opening day.
 - `node test/broke.js` checks that every surprise can be answered with no money.
 - `node test/story.js` reads every surprise card and looks for holes in the text.
+
+## Accounts
+
+The game runs without any server. To let players sign in and go on at another device, it can use a Firebase project:
+
+1. Create a project at console.firebase.google.com. The free plan is enough.
+2. Build, Authentication, Sign-in method: switch on Email/Password.
+3. Build, Firestore Database: create it in production mode, then paste `firestore.rules` under Rules and publish.
+4. Project settings, Your apps: add a web app, and copy `apiKey` and `projectId` into `src/cloudkey.js`.
+
+`src/cloud.js` compares the slots, `src/accountview.js` draws the pages, and `test/cloud.js` tests them against Firebase's own test server.

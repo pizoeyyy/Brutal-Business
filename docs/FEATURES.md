@@ -419,3 +419,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 261 | People report worn equipment | Day review | At 45% (getting old), 30% (worn) and 0% (broken), by the person who worked there. Again after a week if nothing was done. If you were alone, you notice it yourself |
 | 262 | The Barangay Times | Every evening, before Day review | A front page spins in: headline, date, today's money, your stars, weather tomorrow, each business, what must not be forgotten, a letter and your next goal. Sundays also compare the week with Boy Bigtime |
 | 263 | How often the paper comes | More, Settings | Every evening, only on Sundays, or never. The browser remembers it for every game |
+| 264 | Account | More, Account. Also on the first page of a new game | Email and password, with no email check. The three slots are then the same on every device. Only there once src/cloudkey.js is filled in |
+| 265 | Two versions of a game | After playing on two devices without a connection | Shows both with day and money. Keep one, or both in two slots. One life games cannot be kept twice |
+| 266 | Sign out, delete my account | More, Account | Signing out takes the saved games off this device. Deleting removes the email and the games in the account |

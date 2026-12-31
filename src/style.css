@@ -345,3 +345,6 @@ aside.eve{display:flex;flex-direction:column}.page0{flex:1 0 auto}.eve .stick{bo
 .np,.npb{grid-template-columns:minmax(0,1fr)}.np .btns{position:sticky;bottom:-10px;background:#f1ead8;margin:0 -16px;padding:8px 16px 12px}.np .btns .btn{width:100%;font-family:Fredoka,system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){#modal.times .np{animation:spinin 1.05s cubic-bezier(.16,.72,.28,1) both}#modal.times .btns{animation:nplate .3s 1s both}@keyframes spinin{0%{transform:scale(.03) rotate(-1440deg);opacity:0}12%{opacity:1}86%{transform:scale(1.04) rotate(3deg)}100%{transform:none}}@keyframes nplate{from{opacity:0}}}
 body:has(#modal.times:not([hidden])) #fly b{display:none}
+/* account */
+#ask{position:fixed;inset:0;background:#1c235099;display:grid;place-items:center;padding:16px;z-index:40;overflow:auto}#ask .slots{grid-template-columns:1fr 1fr}
+.acct{display:grid;gap:10px;margin-top:10px}.acct label{display:grid;gap:4px;font-weight:600}.acct input{width:100%;min-height:46px;border:2px solid #cfd4e6;border-radius:13px;padding:8px 12px;font-size:16px;font-weight:500;background:#fff}.acct p{margin:0}.acct .link{justify-self:start}#acctmsg:empty{display:none}#acctmsg{margin:0}

@@ -15,6 +15,7 @@
       // a new game only counts as the last one played once it is saved
       go(i, played) { cur = i; if (played) put(NOW, String(i)); }, free: () => used(cur) ? [0, 1, 2].find(i => !used(i)) : cur, // where a new game can go, or undefined
       keep(t, i = cur) { const ok = put(key(i), t), T = times(); T[i] = Date.now(); put(AT, JSON.stringify(T)); if (i === cur) put(NOW, String(cur)); return ok; },
+      raw, when: i => times()[i] || 0, take(i, t, at) { const ok = put(key(i), t), T = times(); T[i] = at || Date.now(); put(AT, JSON.stringify(T)); return ok; }, // a game that comes from the account
       drop(i) { cut(key(i)); const T = times(); delete T[i]; put(AT, JSON.stringify(T)); },
       list: () => [0, 1, 2].map(i => ({ i, now: i === cur, used: used(i), S: read(i), at: times()[i] || 0 })),
     };

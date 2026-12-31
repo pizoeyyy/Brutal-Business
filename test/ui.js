@@ -1,5 +1,6 @@
 // Clicks through the real page. Needs Playwright: node test/ui.js
-const { chromium } = require('playwright'), assert = require('assert'), path = 'file://' + require('path').resolve(__dirname, '../index.html');
+const { chromium } = require('playwright'), assert = require('assert');
+let path = '';
 const start = async (p, k = 'stand') => { await p.click(`[data-pickstart=${k}]`); await p.click('[data-ev=open2]'); await p.click('[data-seller$=\":0\"]'); };
 // the way a player gets to a page that has no button of its own in the menu
 const see = (p, q) => p.isVisible(q), to = async (p, k) => { const menu = `#menu [data-open=${k}]`; if (await see(p, menu)) { if (k === 'shops' && await see(p, '.bk')) return up(p); return k === 'shops' && await see(p, '[data-stab]') ? null : p.click(menu); } const q = `#panel [data-open=${k}]${k === 'book' ? ', #panel [data-bookof]' : ''}`, hub = await see(p, '#menu [data-open=firm]') ? 'firm' : 'shops'; for (let i = 0; i < 4 && !await see(p, q); i++) { if (k !== 'shops' && await see(p, '[data-sg="firm|co"]')) { await p.click('[data-sg="firm|co"]'); if (await see(p, q)) break; } const t = `[data-stab=${k === 'book' ? 'log' : 'people'}]`; if (await see(p, t)) { await p.click(t); if (await see(p, q)) break; } if (k === 'shops') { await p.click('#menu [data-open=firm]'); for (const o of ['="tab|stand"', '^=tab']) if (await see(p, `#panel [data-sgo${o}]`)) return p.click(`#panel [data-sgo${o}] >> nth=0`); continue; } await p.click(`#menu [data-open=${hub}]`); } await p.click(`${q} >> nth=0`); };
@@ -465,7 +466,7 @@ const T = {
   },
 };
 (async () => {
-  const b = await chromium.launch(); let bad = 0;
+  path = await require('./serve.js')(); const b = await chromium.launch(); let bad = 0;
   const names = Object.keys(T).filter(n => n.includes(process.argv[2] || '')), next = async () => { const n = names.shift(); if (!n) return; const cx = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await cx.newPage(), er = []; p.setDefaultTimeout(5000); p.on('pageerror', e => er.push(e.message)); if (!/newspaper/.test(n)) await p.addInitScript(() => localStorage.getItem('brutal-business-1-paper') || localStorage.setItem('brutal-business-1-paper', 'none')); /* the paper has its own tests */ try { await p.goto(path); await p.waitForTimeout(300); await T[n](p); if (er.length) throw new Error(er.join('; ')); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + String(e.message).slice(0, 500) + (er.length ? '\n     page: ' + er.join('; ') : '')); } await cx.close(); return next(); }; // two at a time: more than that and the pages starve each other
   await Promise.all([next(), next()]);
   await b.close(); process.exit(bad ? 1 : 0);
