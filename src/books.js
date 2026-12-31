@@ -25,7 +25,7 @@
     void: { own: ['“I press the wrong button when it is busy. Then I cancel, and start again.”', '“Customers change their mind. What should I do?”'], vague: ['“Does the till count that?”', '“It is an old till. It does strange things.”'], none: ['“That is not my name on the slip, Boss.”', '“I cancel one or two a week. Look it up.”'] },
     blank: { own: ['“I was so tired that night. I went home and forgot.”', '“The pen was gone. I wanted to do it in the morning.”'], vague: ['“Was it not written down? Strange.”', '“It was an ordinary day. Nothing special.”'], none: ['“I was not the one who closed.”', '“I wrote my days. Look.”'] },
   };
-  const TIPS = { till: n => ['Count the till', `after ${n} works`, `Not the next day. The same night.`], gone: n => ['Not everything', `${n} sells is on paper`, 'The customer pays. Nobody writes it down.'], void: n => ['Look what', `${n} cancels`, 'After the customer has left.'], boss: n => ['Look closely', `at ${n}`, 'The bills are not what they look like.'] };
+  const TIPS = { till: (n, w) => ['Count the till', `after ${n} works`, w, `Not the next day. The same night.`], gone: (n, w) => ['Not everything', `${n} sells is on paper`, w, 'The customer pays. Nobody writes it down.'], void: (n, w) => ['Look what', `${n} cancels`, w, 'After the customer has left.'], boss: (n, w) => ['Look closely', `at ${n}`, w, 'The bills are not what they look like.'] }; // the third line says where
   const add = {
     // ---- the level of one shop, and of the whole company ----------------------------------------
     books(s) { return Math.min(4, (s ? s.rec || 0 : this.recs()) + (this.S.office.accountant ? 1 : 0)); }, // how clearly money can be seen
@@ -122,7 +122,7 @@
       const bad = P.filter(p => !p.honest && p.took > 0 && !p.caught), one = bad.length && this.rnd() < .012 ? this.pick(bad) : this.rnd() < .0022 ? this.pick(P) : null; if (!one) return;
       const k = one.honest || !one.trick ? this.pick(['till', 'gone']) : one.trick; one.tips = (one.tips || 0) + 1; S.nextTip = S.day + 24; S.events.push({ type: 'tip', id: one.id, k });
     },
-    letter(e) { const b = this.boss(e.id), p = b ? b.p : this.S.staff[e.id]; return TIPS[b ? 'boss' : e.k || 'till'](p.name); },
+    letter(e) { const b = this.boss(e.id), p = b ? b.p : this.S.staff[e.id], s = this.where(e.id), up = t => t[0].toUpperCase() + t.slice(1); return TIPS[b ? 'boss' : e.k || 'till'](p.name, p.manager ? D.DISTRICTS[p.manager].name : s ? up(this.called(s)) : 'Your office'); },
     booksMorning() { this.recsWork(); this.tapesMorning(); this.signsMorning(); this.letterMorning(); },
   };
   const put = Sim => { for (const k in add) if (Sim.prototype[k]) throw new Error('taken: ' + k); Object.assign(Sim.prototype, add); Sim.LESSON = LESSON; };

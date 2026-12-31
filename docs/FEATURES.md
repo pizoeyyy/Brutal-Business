@@ -286,3 +286,16 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 173 | Shops need to be seen | Shops, Running. Evening, before Where I'll be | A shop you do not visit gets careless: fewer customers, slower lines, easier theft. A store head and an area manager give you more time. The more shops, the sooner each one slips |
 | 174 | Paperwork for many businesses | Reports, Money | From the third different business on, 2% of all sales for each more, at most 18%. An accountant makes it cheaper |
 | 175 | Known before you sign | Deals, Find and terms | Every offer says how new it is to you, and what one more kind of business costs the whole company |
+
+## Added in version 16
+
+| # | Feature | Where | What it does |
+|---|---|---|---|
+| 176 | One job every evening | Evening: Business with one shop, Shops on ... with more | Three jobs, energy for one. Skipping is allowed and costs nothing |
+| 177 | Jobs for every business | Same place | Teach somebody, count the cash, repair a thing, call a customer or supplier, look at other shops, read, eat with the team, sleep early |
+| 178 | A job for each first business | Same place | Palamig: a flavour. Fishball: where the cart goes. Sari-sari: who buys on credit. Barber: empty hours. Phone repair: one of three phones |
+| 179 | What last night was worth | Reports | The next evening says if it was a good choice, and the shop remembers it |
+| 180 | How well you know a business, as a bar | Reports, Shops, on the map | Also for the first business, which starts at 30%. There it only improves the hints. Dark green is what today added |
+| 181 | Learning bars for new people | Reports, Chart, and their own page | A line marks 85%, from where somebody can work alone. It shows training only, never honesty or talent |
+| 182 | A letter without a name says where | Morning card | The shop is part of the letter, and a button opens that team |
+| 183 | A path in the chart | People, Chart | Company, shop, person. Each step can be tapped, and the faces of the team are next to it |
