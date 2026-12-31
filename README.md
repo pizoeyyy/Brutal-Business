@@ -51,13 +51,18 @@ Open `index.html` in a browser.
 - `src/gear.js`: pictures of equipment and record books.
 - `src/view.js`: draws the town on a canvas.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
-- `src/sound.js`: generated music and coins.
+- `src/sound.js`: a generated tune, and the recorded sounds in `sounds/` (made with ElevenLabs). A soft tone takes their place if they do not load, for example when you open the file directly.
+- `src/purse.js`: your money on the top left, and what flies in and out of it.
+- `src/dues.js`: what has to be paid and when, the tax line by line, and the warnings. It never moves money. Also runs in Node.
+- `src/duesview.js`: the pages that explain it. Only returns HTML.
+- `src/builtview.js`: the moment something is ready, and every business then and now. Only returns HTML.
 - `docs/FEATURES.md`: every feature, where it is, and how you know it works.
 
 ## Tests
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
+- `node test/dues.js` checks due dates, the tax, the warnings, and the moment for new equipment.
 - `node test/ups.js` checks before and after an upgrade, also against the same game without it.
 - `node test/supply.js` checks who you buy from, the rest of the menu, the charts and what your staff say.
 - `node test/company.js` checks the rules in `src/company.js`: land, upkeep, suppliers, corruption, trials, tax, living costs.

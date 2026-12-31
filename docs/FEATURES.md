@@ -388,3 +388,14 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 235 | An honest answer | The same card, Business, Before and after | Weather, season and events are taken out. It says what else was different, and when nobody can know yet |
 | 236 | Every upgrade of a shop | Business, Grow, Before and after | The last six, with the days, the cost and the guess |
 | 237 | A mark in the chart | Reports, Charts | A small triangle on the day something new started, and the latest three upgrades below |
+| 238 | The evening in five steps | Reports, Calendar, Plan, Tonight, Where I'll be | The green button always leads to the next one. The tabs of the earlier versions (Business, Contacts) are inside Plan and Calendar now |
+| 239 | Plan for tomorrow, per business | Plan | One shop: how many, price, hire, improve. More shops: one line each, tap one to change it |
+| 240 | Tonight pops up | Before Where I'll be, or before Start | Once each evening. "Nothing tonight" is always possible |
+| 241 | Mastery of a person | People, tap someone | A bar with a line at 85%: from there somebody can be left alone. Honesty is still not shown. You only see facts |
+| 242 | Your money moves | Top left | Coins fly in when you earn, notes fly out when you spend, with the amount. No flying when the device asks for less motion |
+| 243 | Something you built is ready | A card on that morning | Before, then now, with confetti and what it does. Tap the picture to go back and forth. From five shops on, small equipment only gets a line |
+| 244 | Everything you built | More, Your goals, Built | Every business on its first day and today, and what was added when |
+| 245 | Due dates | Money, Due dates | Salaries, tax, loans, supplier, 13th month pay: the date, the amount, whether your money is enough, what happens if not, and how it is in real life |
+| 246 | A warning in time | A card, and a line on the report | A week before tax, three days before the rest. The first time as an explanation, later only when money is missing |
+| 247 | The tax, line by line | Money, Due dates, Tax, and on tax day | 3% of sales, 20% of profit above ₱200,000, a quarter more without records |
+| 248 | Recorded sounds | Everywhere. More, Settings turns them off | Coins, notes, hammer, stamp, phone, street, rain, evening. Made with ElevenLabs |

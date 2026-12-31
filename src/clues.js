@@ -23,7 +23,7 @@
       return { wx, k, way: k < .92 ? -1 : k > 1.08 ? 1 : 0, last, say: k < .7 ? 'Far fewer people than under clouds' : k < .92 ? 'Fewer people than under clouds' : k <= 1.08 ? wx === 'cloud' ? 'A normal day' : 'About as many people as under clouds' : k < 1.25 ? 'More people than under clouds' : 'Many more people than under clouds' };
     },
     lastSale(s) { // the last day this shop was open, for the evening
-      const h = s.hist.slice().reverse().find(h => h.open); if (!h) return null; return { h, day: h.day, today: h.day === this.S.day, made: h.made, sold: h.units || 0, gone: h.lost || 0, left: h.left || 0, rev: h.rev, profit: h.profit, price: h.price };
+      const h = s.hist.slice().reverse().find(h => h.open); if (!h || h.units === undefined) return null; /* days from old saves have no counts */ return { h, day: h.day, today: h.day === this.S.day, made: h.made, sold: h.units || 0, gone: h.lost || 0, left: h.left || 0, rev: h.rev, profit: h.profit, price: h.price };
     },
   };
   const put = Sim => { for (const k in add) if (Sim.prototype[k]) throw new Error('taken: ' + k); Object.assign(Sim.prototype, add); Sim.SEASONS = SEASONS; };

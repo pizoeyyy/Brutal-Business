@@ -32,6 +32,9 @@
       const S = this.S, o = s.ord && s.ord.k === k ? s.ord : { k, cost: 0, n: this.upName(s, k), guess: null }, from = s.work && s.work.kind === k ? s.work.from : S.day + 1, H = s.hist.filter(h => h.day < from && h.open && h.want !== undefined && h.off !== 'works').slice(-WEEK); delete s.ord;
       const L = s.ups = (s.ups || []).slice(0, 5); L.slice(1).forEach(u => { if (u.over && u.a && u.a.d && u.b) { const y = this.upSays(s, u); u.a.se = Math.max(1, Math.round(y.se)); delete u.b.d; delete u.a.d; } }); /* the days themselves only for the last two */ L.unshift({ ...o, done: soon ? S.day + 1 : S.day, was: { type: s.type, level: s.level || 0, gear: Object.keys(s.gear).join(' '), fl: s.fl || 0, size: s.size || 0 }, b: H.length > 1 ? this.upSum(s, H) : null, a: null });
     },
+    builtMorning() { // equipment that is there since this morning gets its moment. Bigger things have their own card
+      const S = this.S; if (!this.few() || this.learning()) return; for (const s of S.shops) for (const u of s.ups || []) if (u.done === S.day && s.gear[u.k] && D.FIX[u.k]) S.events.push({ type: 'built', id: s.id, k: u.k, done: u.done });
+    },
     upAir(s) { // how good today was for any shop like this, whoever runs it: weather, weekday, season, events. 1 is ordinary
       const t = D.TYPES[s.type], q = this.constructor.shop(s.id, s.opened, {}, s.type); q.rep = 50; q.price = t.price; q.mk = { fair: 1, e: 1.5 }; q.eye = this.S.day; q.br = s.br; const n = this.demand(q, this.S.day, true) / t.demand; return Math.round(n * 1000) / 1000;
     },
