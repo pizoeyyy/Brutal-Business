@@ -422,3 +422,6 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 264 | Account | More, Account. Also on the first page of a new game | Email and password, with no email check. The three slots are then the same on every device. Only there once src/cloudkey.js is filled in |
 | 265 | Two versions of a game | After playing on two devices without a connection | Shows both with day and money. Keep one, or both in two slots. One life games cannot be kept twice |
 | 266 | Sign out, delete my account | More, Account | Signing out takes the saved games off this device. Deleting removes the email and the games in the account |
+| 267 | Choose who lends you money | Payday, when you are short. Also on the warning before something is due | Every lender side by side: good, bad, how much in all, and when. Marks the cheapest one that is enough, and says why the others cannot help today |
+| 268 | Pay on another day | Payday, only when you are short | Choose a date 1 to 7 days later. Each day shows what you owe by then and what you may have. A later date costs more trust, silence costs much more, and a promised day can not be moved again |
+| 269 | Record book in the reports | Evening, Reports, Records | The book of each shop, the whole company on one page, and better books to buy |

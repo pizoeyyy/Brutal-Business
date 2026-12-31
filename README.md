@@ -62,6 +62,7 @@ Open `index.html` in a browser.
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`.
+- `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
 - `node test/dues.js` checks due dates, the tax, the warnings, and the moment for new equipment.
 - `node test/ups.js` checks before and after an upgrade, also against the same game without it.
 - `node test/supply.js` checks who you buy from, the rest of the menu, the charts and what your staff say.

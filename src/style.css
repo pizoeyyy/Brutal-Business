@@ -348,3 +348,8 @@ body:has(#modal.times:not([hidden])) #fly b{display:none}
 /* account */
 #ask{position:fixed;inset:0;background:#1c235099;display:grid;place-items:center;padding:16px;z-index:40;overflow:auto}#ask .slots{grid-template-columns:1fr 1fr}
 .acct{display:grid;gap:10px;margin-top:10px}.acct label{display:grid;gap:4px;font-weight:600}.acct input{width:100%;min-height:46px;border:2px solid #cfd4e6;border-radius:13px;padding:8px 12px;font-size:16px;font-weight:500;background:#fff}.acct p{margin:0}.acct .link{justify-self:start}#acctmsg:empty{display:none}#acctmsg{margin:0}
+/* short on payday */
+.lndl,.lnd,.dpk{display:grid;gap:8px}.lnd{background:#f5f6fb;border-radius:18px;padding:10px 12px}.lnd h3{margin:0}.lnd button,.dpk button{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border-radius:14px;background:#fff;text-align:left;line-height:1.2;box-shadow:0 0 0 2px #d5daeb}.lnd button>b{font-size:18px;white-space:nowrap}.lnd button span{font-size:14px;text-align:right}.lnd em{display:block;font-style:normal;font-weight:600}.lndn{margin:0;font-size:15px;color:#4f5678}
+.dpk{gap:6px}.dpk button{grid-template-columns:1fr auto}.dpk button.ok{background:#e4f5ea;box-shadow:0 0 0 2px #1d8050}.dpk b,.dpk small{display:block}.dpk small{font-size:14px}.dpk .r{text-align:right}
+.dpk b{white-space:nowrap}
+.sgs.n5 i{top:4px;right:1px;margin:0}

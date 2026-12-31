@@ -529,7 +529,7 @@
       if (S.ewallet) this.book('other', -Math.round((this.today().sales || 0) * .35 * .02));
       if (S.day >= S.taxDay) { const due = this.taxDue(); const q = this.taxParts(), pg = this.taxPage(), earned = S.qProfit - due; this.book('tax', -due); S.taxDay = S.day + 84; S.qSales = 0; S.qProfit = 0; S.events.push({ type: 'tax', amt: due, profit: Math.round(q.profit), sloppy: this.recs() < 2, base: Math.round(pg.sales), rate: pg.rate, fromSales: pg.fromSales, prate: pg.prate, fromProfit: pg.fromProfit, extra: pg.extra }); this.quarter(earned); }
       this.book('home', -this.living()); this.againNight();
-      if (D.isPayday(S.day)) this.payTime();
+      if (S.payLate ? S.day >= S.payLate.day : D.isPayday(S.day)) this.payTime();
       this.payLoans();
       // health
       let h = D.LIVING[S.living].body - (this.helped('sister') ? 1.5 : 0) + { shop: A.k === 'shop' && this.shop(A.id) && !this.staffOf(this.shop(A.id)).length ? -7 : -4, meet: -7, step: -6, bank: -6, errand: -6, rest: 26 }[A.k];
@@ -587,24 +587,24 @@
     earn(p) { this.note('wages', -p.wage); p.due = (p.due || 0) + p.wage; p.shifts = (p.shifts || 0) + 1; }
     slip(p) { const due = p.due || 0, cut = Math.min(p.adv || 0, due); return { due, cut, net: due - cut, left: (p.adv || 0) - cut }; }
     payroll() { return this.payees().reduce((a, p) => a + this.slip(p).net, 0); }
-    nextPay() { let d = this.S.day; if (this.S.events.some(e => e.type === 'payday')) return d; if (this.S.phase === 'night') d++; while (!D.isPayday(d)) d++; return d; }
-    payGuess() { // if everyone works every day their shop is open until then
-      const S = this.S, last = this.nextPay(); let n = this.payroll();
+    nextPay() { let d = this.S.day; if (this.S.events.some(e => e.type === 'payday')) return d; if (this.S.payLate && this.S.payLate.day >= d) return this.S.payLate.day; if (this.S.phase === 'night') d++; while (!D.isPayday(d)) d++; return d; }
+    payGuess(last = this.nextPay()) { // if everyone works every day their shop is open until then
+      const S = this.S; let n = this.payroll();
       for (let d = S.day + (S.phase === 'night' ? 1 : 0); d <= last; d++) { for (const s of S.shops) if (!this.idle(s, d)) for (const p of this.staffOn(s, d)) n += p.wage; for (const k in S.managers) if (S.staff[S.managers[k]]) n += S.staff[S.managers[k]].wage; for (const k in S.office) n += S.office[k].wage; }
       return n;
     }
     payTime() {
-      const S = this.S, need = this.payroll(); if (!this.payees().some(p => p.due)) return; S.payDays++;
+      const S = this.S, need = this.payroll(), late = !!S.payLate; delete S.payLate; if (!this.payees().some(p => p.due)) return; if (!late) { S.payDays++; if (S.cash >= need) S.payRow = 0; }
       if (S.cash >= need && (S.payAuto || S.office.hr || S.stop !== 'day') && S.payDays > 1) { this.payStaff(1); this.say('Payday. You paid your people ₱' + need.toLocaleString('en-US') + '.'); return; }
-      S.events.push({ type: 'payday' });
+      S.events.push(late ? { type: 'payday', late: 1 } : { type: 'payday' }); // late: the day you promised
     }
     warm(p, n) { p.loyal = clamp((p.loyal || 0) + n, -2, 3); } // the relationship: from -2 to 3. It decides who stays. It says nothing about who steals
     bond(p) { const l = p.loyal || 0; return l >= 2 ? 4 : l >= .9 ? 3 : l > -.6 ? 2 : l > -1.3 ? 1 : 0; }
-    payStaff(part, held) { // 1 pays in full. Less than that, or a name on the held list, is remembered.
-      const S = this.S; let out = 0;
+    payStaff(part, held, broke) { // broke: you promised this day, and still somebody waits. 1 pays in full. Less than that, or a name on the held list, is remembered.
+      const S = this.S; let out = 0; if (part === 1 && !held) delete S.payLate;
       for (const p of this.payees()) {
         const x = this.slip(p), k = held && held.includes(p.id) ? 0 : part; if (!x.due) continue; const pay = Math.round(x.net * k); out += pay; S.cash -= pay; p.adv = x.left; p.due = x.net - pay;
-        if (p.due > 0) this.short(p, k, held); else { p.shifts = 0; if (!p.late && (p.loyal || 0) < 1.2) this.warm(p, .12); p.late = 0; }
+        if (p.due > 0) { if (broke) this.warm(p, -.3); this.short(p, k, held); } else { p.shifts = 0; if (p.put) delete p.put; else if (!p.late && (p.loyal || 0) < 1.2) this.warm(p, .12); p.late = 0; }
       }
       return out;
     }
@@ -752,5 +752,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./payday.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);
