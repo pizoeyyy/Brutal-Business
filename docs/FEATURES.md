@@ -432,3 +432,7 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 274 | Advice follows your goal | Newspaper, evening report, map line | The next thing to do for the goal you chose. Urgent problems still come first |
 | 275 | Being built | Day review, reports, plan, my shop, newspaper | A shop with the builders in shows the day it opens again. It is never called failing for those days |
 | 276 | Messages | Every page on a phone | They appear above the big button, never over a title. The four big buttons on the map keep their places |
+| 277 | Sold, but not paid yet | Day review | What customers still owe you, and the day they pay |
+| 278 | From what you kept to your money | Reports, Today | Every line between the profit of the day and what your money really did. It adds up exactly |
+| 279 | Customers who pay later | Tree, and the day you become one | A warning that your money goes down at first, even on good days. Salaries, dues and payday count what is paid to you before |
+| 280 | Three people for every office job | People, Office | Somebody with experience, somebody cheap, and one who is hard to judge: pay, what they may bring a day, good and bad, interview |

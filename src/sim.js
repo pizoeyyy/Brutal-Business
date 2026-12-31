@@ -13,7 +13,7 @@
       this.fields = {};
       this.onSave = null; this.ecoState(); this.ownerState();
       if (this.S.hadClerk) { delete this.S.hadClerk; this.candidates(); this.hireOffice('accountant'); }
-      if (!save) this.startDay(); else if (this.S.phase === 'night') this.reopenNight(); else { this.S.phase = 'day'; this.S.t = 0; this.startDay(true); }
+      this.moreCands(); if (!save) this.startDay(); else if (this.S.phase === 'night') this.reopenNight(); else { this.S.phase = 'day'; this.S.t = 0; this.startDay(true); }
     }
     static fresh(seed) {
       const S = { v: 2, ch: 0, land: {}, landIx: { old: 1, pier: .8, up: .85, coast: .85, city: .8 }, landMo: {}, landHist: { old: [1], pier: [.8], up: [.85], coast: [.85], city: [.8] }, smallFrom: 30, spend: .1, vans: 0, sup: {}, pal: {}, case: null, qProfit: 0, mods: [], later: [], errands: [], managers: {}, office: {}, cands: {}, home: {}, living: 1, lendRule: 'ask', payDays: 0, payAuto: false, told: {}, nextStory: 13, qSales: 0, taxDay: 84, paid13: 0, stop: 'day', evening: false, wasOpen: 1, seed: seed || (Date.now() % 2147483647) || 7, day: 1, t: 0, phase: 'day', cash: 6000, health: 85,
@@ -240,8 +240,8 @@
     }
     // ---- the office ------------------------------------------------------
     power(role) { const p = this.S.office[role]; return p ? .65 + p.skill * .6 : 0; }
-    candidates() { for (const k in D.OFFICE) if (!this.S.office[k] && !(this.S.cands[k] && this.held(this.S.cands[k]) && this.S.day - this.S.cands[k].seen < 14)) { const p = this.applicant(); p.seen = this.S.day; p.note = this.pick(['Did this for a small chain.', 'Fresh from college.', 'Worked for your supplier.', 'A friend of a friend.']); p.wage = Math.round(D.OFFICE[k].wage * (1 + this.reach() * .3) * (.9 + this.rnd() * .25) / 10) * 10; p.role = k; this.S.cands[k] = p; } }
-    hireOffice(role) { const S = this.S, p = S.cands[role]; if (!p || S.office[role] || this.recs() < D.OFFICE[role].needs) return false; delete S.cands[role]; p.hired = p.since = S.day; p.days = 0; p.gain = 0; S.office[role] = p; this.say(p.name + ' starts tomorrow in ' + (role === 'marketing' ? 'marketing' : 'your office') + '.', 'good'); return true; }
+    candidates() { for (const k in D.OFFICE) if (!this.S.office[k] && !(this.S.cands[k] && this.held(this.S.cands[k]) && this.S.day - this.S.cands[k].seen < 14)) { const p = this.applicant(); p.seen = this.S.day; p.note = this.pick(['Did this for a small chain.', 'Has done a bit of everything.', 'Worked for your supplier.', 'A friend of a friend.']); p.wage = Math.round(D.OFFICE[k].wage * (1 + this.reach() * .3) * (.9 + this.rnd() * .25) / 10) * 10; p.role = k; this.S.cands[k] = p; if (this.S.cands2) this.S.cands2[k] = (this.S.cands2[k] || []).filter(q => this.held(q) && this.S.day - q.seen < 14); } this.moreCands(); }
+    hireOffice(role, id) { const S = this.S, p = id ? this.candsOf(role).find(q => q.id === +id) : S.cands[role]; if (!p || S.office[role] || this.recs() < D.OFFICE[role].needs) return false; delete S.cands[role]; if (S.cands2) delete S.cands2[role]; p.hired = p.since = S.day; p.days = 0; p.gain = 0; S.office[role] = p; this.say(p.name + ' starts tomorrow in ' + (role === 'marketing' ? 'marketing' : 'your office') + '.', 'good'); return true; }
     fireOffice(role) { this.settle(this.S.office[role]); delete this.S.office[role]; }
     worth(role) { // about how much this person brings in or saves on one day, from the last week
       const L = this.S.ledger.slice(-7), avg = k => L.reduce((a, l) => a + (l[k] || 0), 0) / (L.length || 1), sales = avg('sales'), sup = -avg('supplies'), lost = -avg('mistakes');
@@ -274,7 +274,7 @@
       this.candidates();
     }
     applicant() {
-      const S = this.S, taken = Object.values(S.staff).map(p => p.name).concat(S.pool.map(p => p.name), Object.values(S.office).map(p => p.name), Object.values(S.cands).map(p => p.name));
+      const S = this.S, taken = Object.values(S.staff).map(p => p.name).concat(S.pool.map(p => p.name), Object.values(S.office).map(p => p.name), Object.values(S.cands).map(p => p.name), Object.values(S.cands2 || {}).flat().map(p => p.name));
       const free = D.NAMES.filter(n => !taken.includes(n));
       const skill = 0.25 + this.rnd() * 0.7, exp = this.rnd() < 0.35, honest = this.rnd() > 0.24;
       const wage = Math.round(((this.few() ? 310 : 380) + skill * 110 + (exp ? 70 : 0) + this.rnd() * 110) * this.wages() / 10) * 10;
@@ -371,7 +371,7 @@
       r.price = this.promoPrice(s, S.day); // the price tag stays for the whole day: people came for this one
       r.svc = this.svc(s) * this.hurry(s) * G; // on a big day you move faster
     }
-    buy(amt) { if (this.S.tab && !this.S.tab.cut) { this.S.tab.owe += amt; this.note('supplies', -amt); } else this.book('supplies', -amt); }
+    buy(amt) { if (this.S.tab && !this.S.tab.cut) { this.S.tab.owe += amt; this.note('supplies', -amt); this.note('ontab', amt); } else this.book('supplies', -amt); }
 
     // paths: distance from every walkable cell to a goal cell
     goal(id) {
@@ -469,7 +469,7 @@
         if (kind === 'spill' && t.stock) { r.stock = Math.max(0, r.stock - 5); r.spilled = S.t; }
       }
       const later = s.creditDays && !this.inCash(s) ? (t.creditShare || 1) : 0;
-      if (later && this.rnd() < later) { s.owed += amt; this.note('sales', amt); } else this.book('sales', amt);
+      if (later && this.rnd() < later) { s.owed += amt; this.note('sales', amt); this.note('later', -amt); } else this.book('sales', amt);
       r.rev += amt; if (!t.stock) { const c = this.unitCost(s) * base / tag; this.buy(c); r.costs += c; }
       if (p) { p.sales += amt; this.tab1(r, p).s += amt; }
       r.sat += sat; r.waitSum += w.wait; s.rep = clamp(s.rep + (sat * 100 - s.rep) * .0032, 3, 100);
@@ -514,7 +514,7 @@
         }
         else if (this.works(s, S.day) && !this.idle(s, S.day)) for (const p of crew) { this.earn(p); costs += p.wage; } // people are still paid while the builders are in
         if (s.asking && r.owner && r.sold > 4) { delete s.asking; this.learn(s, 'ask'); this.say('Customers told you what they think of your price. See Research in your shop.', 'good'); S.events.push({ type: 'found', id: s.id, k: 'ask' }); }
-        if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; { const m = `${t.payer} finally paid ₱${Math.round(s.owed).toLocaleString('en-US')}.`; if (S.guide && s.owed > 2000 && (S.paidIn = (S.paidIn || 0) + 1) < 3) S.events.push({ type: 'note', t: m, x: `Two weeks of work at the ${t.name.toLowerCase()}, all at once. You bought the supplies and paid the people long before this.`, cheer: true }); else this.say(m, 'good'); } s.owed = 0; s.payDay = S.day + s.creditDays; }
+        if (s.creditDays && S.day >= s.payDay && s.owed > 0) { S.cash += s.owed; this.note('got', s.owed); { const m = `${t.payer} finally paid ₱${Math.round(s.owed).toLocaleString('en-US')}.`; if (S.guide && s.owed > 2000 && (S.paidIn = (S.paidIn || 0) + 1) < 3) S.events.push({ type: 'note', t: m, x: `Two weeks of work at the ${t.name.toLowerCase()}, all at once. You bought the supplies and paid the people long before this.`, cheer: true }); else this.say(m, 'good'); } s.owed = 0; s.payDay = S.day + s.creditDays; }
         r.costs = (r.costs || 0) + this.menuNight(s, r); const profit = r.rev - (r.costs || 0) - costs - r.short - (r.refund || 0); s.weekProfit += profit;
         s.hist.push({ day: S.day, price: r.price || s.price, rev: r.rev, sold: r.sold, lost: r.lost, made: t.stock ? r.made : 0, want: (r.units || 0) + r.lost, units: r.units || 0, left: t.stock ? r.stock : 0, short: r.short, oops: r.nOops, owner: r.owner, open: r.open, profit, why: { ...r.oops }, by: r.by ? Object.keys(r.by).sort((a, b) => r.by[b] - r.by[a])[0] : '', rep: Math.round(s.rep), who: crew.map(p => p.name), sup: Math.round(r.costs || 0), rent: this.rentOf(s), wage: r.open ? crew.reduce((a, p) => a + p.wage, 0) : 0, refund: r.refund || 0, hi: r.hi || 0, late: r.late || 0, off: r.open ? '' : this.idle(s, S.day) ? 'idle' : this.works(s, S.day) ? 'works' : 'nobody' }); if (s.hist.length > 60) s.hist.shift();
         { const c = this.wear(s, r) + this.nightCosts(s, r) + this.growNight(s), h = s.hist[s.hist.length - 1]; this.menuPage(r, h); this.closeBook(s, r, crew, h); h.fresh = Math.round(this.newLoss(s, h)); h.loose = this.loose(s); this.tradeNight(s, r); this.learnNight(s, r, h); h.profit -= c; s.weekProfit -= c; this.promoNight(s, r, h); this.upNight(s, h); }
@@ -584,7 +584,7 @@
     standing() { const n = this.S.shops.length; return [1, 1.6, 3.5, 9, 22][Math.min(this.reach(), n < 3 ? 0 : n < 6 ? 1 : n < 11 ? 2 : n < 16 ? 3 : 4)]; } // the better you do, the more people expect of you. It falls again when you do
     prices() { return 1 + Math.min(20, Math.floor((this.S.day - 1) / 56)) * .07; } // everything costs a little more every 8 weeks
     payees() { return Object.values(this.S.staff).concat(Object.values(this.S.office)); }
-    earn(p) { this.note('wages', -p.wage); p.due = (p.due || 0) + p.wage; p.shifts = (p.shifts || 0) + 1; }
+    earn(p) { this.note('wages', -p.wage); this.note('kept', p.wage); p.due = (p.due || 0) + p.wage; p.shifts = (p.shifts || 0) + 1; }
     slip(p) { const due = p.due || 0, cut = Math.min(p.adv || 0, due); return { due, cut, net: due - cut, left: (p.adv || 0) - cut }; }
     payroll() { return this.payees().reduce((a, p) => a + this.slip(p).net, 0); }
     nextPay() { let d = this.S.day; if (this.S.events.some(e => e.type === 'payday')) return d; if (this.S.payLate && this.S.payLate.day >= d) return this.S.payLate.day; if (this.S.phase === 'night') d++; while (!D.isPayday(d)) d++; return d; }
@@ -603,7 +603,7 @@
     payStaff(part, held, broke) { // broke: you promised this day, and still somebody waits. 1 pays in full. Less than that, or a name on the held list, is remembered.
       const S = this.S; let out = 0; if (part === 1 && !held) delete S.payLate;
       for (const p of this.payees()) {
-        const x = this.slip(p), k = held && held.includes(p.id) ? 0 : part; if (!x.due) continue; const pay = Math.round(x.net * k); out += pay; S.cash -= pay; p.adv = x.left; p.due = x.net - pay;
+        const x = this.slip(p), k = held && held.includes(p.id) ? 0 : part; if (!x.due) continue; const pay = Math.round(x.net * k); out += pay; S.cash -= pay; this.note('paid', -pay); p.adv = x.left; p.due = x.net - pay;
         if (p.due > 0) { if (broke) this.warm(p, -.3); this.short(p, k, held); } else { p.shifts = 0; if (p.put) delete p.put; else if (!p.late && (p.loyal || 0) < 1.2) this.warm(p, .12); p.late = 0; }
       }
       return out;
@@ -616,7 +616,7 @@
     }
     bonus(id) { const S = this.S, p = S.staff[id]; if (!p || S.cash < p.wage || S.day - (p.gift || -99) < 14) return false; this.book('wages', -p.wage); p.gift = S.day; this.warm(p, .5); return true; }
     settle(p) { // the last pay, less any advance. An advance bigger than that is lost.
-      if (!p) return; if (p.sev) { this.book('wages', -p.sev); p.sev = 0; } const x = this.slip(p); this.S.cash -= x.net; if (x.left > 0) { this.note('mistakes', -x.left); this.say(p.name + ' left owing you ₱' + x.left.toLocaleString('en-US') + ' in advances.', 'bad'); } p.due = p.adv = 0;
+      if (!p) return; if (p.sev) { this.book('wages', -p.sev); p.sev = 0; } const x = this.slip(p); this.S.cash -= x.net; this.note('paid', -x.net); if (x.left > 0) { this.note('mistakes', -x.left); this.say(p.name + ' left owing you ₱' + x.left.toLocaleString('en-US') + ' in advances.', 'bad'); } p.due = p.adv = 0;
     }
     lend(p, amt) { const S = this.S; S.cash -= amt; this.note('loanOut', -amt); p.adv = (p.adv || 0) + amt; p.lent = (p.lent || 0) + amt; }
     advances() { // someone may need money before payday
@@ -726,7 +726,7 @@
         if (l.left < 1) { S.loans = S.loans.filter(x => x !== l); this.say({ '56': 'The 5-6 lender is paid off.', family: 'You paid Ate Liza back.', bank: 'The bank loan is paid off.' }[l.kind], 'good'); }
       }
       if (S.tab && S.day >= S.tab.due) {
-        if (S.cash >= S.tab.owe) { S.cash -= S.tab.owe; S.tab.owe = 0; for (const k in S.sup) if (S.sup[k].warm[S.sup[k].at] < 70) S.sup[k].warm[S.sup[k].at] += 5; S.tab.due = S.day + 14; S.tab.cut = false; }
+        if (S.cash >= S.tab.owe) { S.cash -= S.tab.owe; this.note('tabpaid', -S.tab.owe); S.tab.owe = 0; for (const k in S.sup) if (S.sup[k].warm[S.sup[k].at] < 70) S.sup[k].warm[S.sup[k].at] += 5; S.tab.due = S.day + 14; S.tab.cut = false; }
         else { if (!S.tab.cut) { this.say('You could not pay the supplier. No more credit until you do, and every supplier has heard about it.', 'bad'); for (const k in S.sup) S.sup[k].warm = S.sup[k].warm.map(w => Math.max(0, w - 25)); } S.tab.cut = true; S.tab.due = S.day + 1; }
       }
     }

@@ -13,8 +13,8 @@
     },
     borrowFrom(k, a) { return k === 'firm' || k === 'dollar' ? this.borrowFirm(k, a) : this.borrow(k, a); },
     cashBy(day) { // a guess: your money that evening, before salaries, if business stays as it was
-      const S = this.S, L = S.ledger.slice(-7), n = day - S.day, flow = L.reduce((a, l) => a + this.constructor.profit(l) - (l.wages || 0) - (l.interest || 0) - (l.tax || 0), 0) / Math.max(1, L.length);
-      return Math.round(S.cash + flow * n - this.dues().filter(x => x.k !== 'pay' && x.day <= day).reduce((a, x) => a + x.amt * (x.every ? n : 1), 0));
+      const S = this.S, L = S.ledger.slice(-7), n = day - S.day, flow = L.reduce((a, l) => a + this.constructor.profit(l) - (l.wages || 0) - (l.interest || 0) - (l.tax || 0) + (l.later || 0), 0) / Math.max(1, L.length); /* sales that are paid later are not money yet */
+      return Math.round(S.cash + this.coming(day) + flow * n - this.dues().filter(x => x.k !== 'pay' && x.day <= day).reduce((a, x) => a + x.amt * (x.every ? n : 1), 0));
     },
     payDates() { // the days you can move payday to. ok: probably enough by then
       const S = this.S, out = []; for (let i = 1; i < 8; i++) { const day = S.day + i, need = Math.round(this.payGuess(day)), have = this.cashBy(day); out.push({ day, n: i, need, have, ok: have >= need }); } const f = out.find(x => x.ok); if (f) f.first = true; return out;

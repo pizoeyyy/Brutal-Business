@@ -7,6 +7,16 @@ const T = {
     const g = mk(3), S = g.S; let e = null, before = 0; S.cash = 9e4; run(g, 83); const guess = g.taxPage().all; for (let i = 0; i < 9e5 && !e; i++) { if (S.evening) g.goOn(); S.events = S.events.filter(x => { if (x.type === 'tax') e = x; return false; }); if (!e) { before = S.cash; g.tick(.05); } }
     assert(e && e.amt > 0); assert(Math.abs(e.amt - e.fromSales - e.fromProfit - e.extra) <= 2, 'the lines add up'); assert(Math.abs(guess / e.amt - 1) < .05, 'the guess the day before is close'); assert.equal(Math.round(e.base * e.rate), e.fromSales); assert.equal(e.sloppy, e.extra > 0);
   },
+  'from what you kept to your money, line by line, with nothing left over'() {
+    const g = mk(5, 'sarisari'), S = g.S; S.cash = 9e4; g.refreshPool(); g.hire(S.pool[0].id, 'stand'); let n = 0, got = 0, paid = 0, moved = false;
+    for (let d = 2; d < 50; d++) { run(g, d, e => e.type === 'payday' && g.payStaff(1)); if (S.events.some(e => e.type === 'payday')) { S.events = []; g.payStaff(1); } if (d === 20) { S.shops[0].rep = 70; g.become(S.shops[0], 'resell', true); moved = true; continue; } const c = g.cashDay(); if (!c || d < 3) continue; n++; assert.equal(c.kept + c.L.reduce((a, x) => a + x[1], 0), c.cash, `day ${d}`); assert(!c.L.some(x => x[0] === 'rest'), `day ${d}: ${JSON.stringify(c)}`); got += c.L.some(x => x[0] === 'got'); paid += c.L.some(x => x[0] === 'paid'); }
+    assert(moved && n > 40 && got > 1 && paid > 1, [n, got, paid].join());
+  },
+  'money that others owe you counts from the day they pay'() {
+    const g = mk(5, 'sarisari'), S = g.S, s = S.shops[0]; run(g, 5); S.cash = 100; s.owed = 5000; s.payDay = 9; assert.deepEqual(g.owing().map(x => [x.amt, x.day]), [[5000, 9]]); assert.equal(g.coming(8), 0); assert.equal(g.coming(9), 5000); assert.equal(g.coming(9, true), 0);
+    S.ledger = S.ledger.slice(-1); const a = g.cashBy(8), b = g.cashBy(9); assert(b - a > 4000); S.loans = [{ kind: 'family', left: 3000, pay: 3000, next: 10 }]; const x = g.dues().find(x => x.k === 'loan'); assert.equal(x.short, false); s.owed = 0; assert.equal(g.dues().find(x => x.k === 'loan').short, true);
+    assert.equal(g.slowPay('resell').down, true); assert.equal(g.slowPay('fishball'), null);
+  },
   'proper records take the extra quarter away'() { const g = mk(4), S = g.S; run(g, 10); const a = g.taxPage(); assert(a.extra > 0); S.shops[0].rec = 2; const b = g.taxPage(); assert.equal(b.extra, 0); assert(Math.abs(a.due / b.due - 1.25) < .01); },
   'tax on profit starts only above the free part'() { const g = mk(5), S = g.S; S.shops[0].rec = 2; S.qSales = 1e6; S.qProfit = 2e5; assert.equal(g.taxPage().fromProfit, 0); S.qProfit = 3e5; const x = g.taxPage(); assert.equal(x.over, 1e5); assert.equal(x.fromProfit, 2e4); assert.equal(x.due, 5e4); },
   'dues come in order, and count what is before them'() {

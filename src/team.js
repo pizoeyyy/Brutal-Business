@@ -20,7 +20,7 @@
   const more = {
     // ---- interviews ---------------------------------------------------------------------
     interview(id, k) { // ask one thing. Returns the answer
-      const p = String(id).startsWith('c:') ? this.S.cands[id.slice(2)] : this.S.pool.find(x => x.id === id), x = ASK[k]; if (!p || !x) return ''; const T = p.talk = p.talk || {}; if (T[k]) return T[k]; if (Object.keys(T).length >= TALKS) return '';
+      const p = String(id).startsWith('c:') ? this.whoIs(id) : this.S.pool.find(x => x.id === id), x = ASK[k]; if (!p || !x) return ''; const T = p.talk = p.talk || {}; if (T[k]) return T[k]; if (Object.keys(T).length >= TALKS) return '';
       let v = { skill: (p.skill - .25) / .7, learn: (p.learn - .6) / .8, ambition: 1 - p.ambition, honest: p.honest ? this.rnd() < .85 ? 1 : .5 : this.rnd() < .5 ? .1 : this.rnd() < .5 ? .5 : 1 }[x.of]; // thieves can be good at this
       if (x.of !== 'honest') v += (this.rnd() - .5) * .3; const L = x.a[v > .62 ? 'good' : v > .34 ? 'mid' : 'bad'], used = this.S.pool.map(q => (q.talk || {})[k]), fresh = L.filter(a => !used.includes(a)); return T[k] = this.pick(fresh.length ? fresh : L);
     },
