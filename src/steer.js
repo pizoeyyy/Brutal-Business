@@ -50,7 +50,7 @@
     buys(s) { // everything you can buy for this shop, what pays itself back first on top: { k, n, pic, cost, gain: a day, days until it is paid back, why, first: what has to happen before }
       const S = this.S, G = this.constructor.GROW, big = !this.learning() && (S.toldGrow || S.day > 20 || this.spotIn(s)), L = D.GEAR[s.type].filter(g => !s.gear[g[0]] && !this.onWay(s, g[0]) && !(s.work && s.work.kind === g[0])).map(([k, n, pic]) => ({ k, n, pic, cost: D.gearCost(s.type, k), first: '' }));
       if (big) for (const k of ['size', 'fl']) { const p = this.growPlan(s, k), no = this.growNeeds(s).find(x => !x[1]); if (!p.max && !(s.work && s.work.kind === k)) L.push({ k, n: k === 'size' ? 'More space' : 'A better building', pic: k === 'size' ? 'table' : 'villa', cost: p.cost, first: p.need || (no ? `${no[0]}: ${low(no[2])}` : ''), big: true }); }
-      for (const x of L) { const g = this.upGuess(s, x.k); x.gain = g ? g.gain : null; x.why = g ? g.why : ''; x.hire = !!(g && g.hire); x.days = g && g.gain > 0 ? Math.ceil(this.fullCost(s, x.k) / g.gain) : 0; x.good = x.gain >= 15 && x.days <= 100 && !x.first; }
+      for (const x of L) { const g = this.upGuess(s, x.k); x.gain = g ? g.gain : null; x.why = g ? g.why : ''; x.hire = !!(g && g.hire); x.days = g && g.gain > 0 ? Math.ceil(this.fullCost(s, x.k) / g.gain) : 0; x.good = x.gain >= 15 && x.days <= 100 && !x.first; x.wait = !!s.work && (!!x.big || D.built(s.type, x.k)); /* one job at a time: other builders are booked, or there already */ }
       return L.sort((a, b) => b.good - a.good || (a.days || 1e6) - (b.days || 1e6) || a.cost - b.cost);
     },
   };

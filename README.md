@@ -45,6 +45,7 @@ Open `index.html` in a browser.
 - `src/dusk.js`: closing time, the shutter and the count. Only returns HTML. The steps and the movement of the shutter are in `src/ui.js`.
 - `src/upkeep.js`: Repairs, for one shop or all of them, and the Improve tab of the evening for all shops together. Only returns HTML.
 - `src/agenda.js`: a meeting whenever you want one: who comes, what can be chosen, and what each person would do. Also runs in Node.
+- `src/fresh.js`: looks if the server has a newer version, and loads it. Does nothing when the game is opened as a file.
 - `src/agendaview.js`: the page where you call a meeting. Only returns HTML. The table itself is in `src/council.js`.
 - `src/moves.js`: moving people between shops: who can go, two who change places, what would help. Also runs in Node.
 - `src/moveview.js`: the Move tab of People. Only returns HTML.
