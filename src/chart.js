@@ -26,6 +26,13 @@
       if (r !== 'head') { const h = this.headOf(s.id); put('head', S.shops.length < 2 && this.steps(s) < 4 ? 'When you have a second shop, or a much bigger one' : h ? `${h.name} already runs this shop` : wait('head')); }
       if (this.reach() > 0) { const m = S.staff[S.managers[this.dist(s.id)]]; put('area', m ? `${m.name} already runs this part of town` : wait('area')); } return out;
     },
+    couldRise(s, to) { // the person in this shop who is ready for that step, the longest here first
+      if (to === 'senior' && this.seniorOf(s.id) || this.headOf(s.id)) return null; return s.staff.map(i => this.S.staff[i]).filter(p => p && !p.quit && this.ups(p).some(u => u.to === to && u.ok)).sort((a, b) => b.days - a.days)[0] || null;
+    },
+    riseHint() { // the first time somebody is ready, say so, and what it is good for. Once for each step
+      const S = this.S, T = S.toldUp = S.toldUp || {}; if (this.learning() || S.events.length > 1) return; const all = Object.values(S.staff);
+      for (const to of ['senior', 'head']) { if (T[to]) continue; if (all.some(p => p[to])) { T[to] = 1; continue; } if (to === 'head' && S.shops.length < 2) continue; for (const s of S.shops) { const p = this.couldRise(s, to); if (p) { T[to] = 1; S.events.push({ type: 'rise', id: p.id, to }); return; } } }
+    },
     passedOver(p) { // who has been here clearly longer, and will notice
       const s = this.where(p.id); return s ? s.staff.map(i => this.S.staff[i]).filter(q => q && q !== p && !q.quit && this.rankOf(q) === 'staff' && q.days > p.days + 14 && q.trained > .85) : [];
     },

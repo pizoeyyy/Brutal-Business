@@ -2,7 +2,7 @@
 // What is left for you are decisions: which shop to save, where the money goes, whom to believe, and what to promise.
 // Most answers show days later, and the people in your office tell you what they know. Runs in Node too.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./tiers.js') : root.DATA;
+  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), low = t => t[0].toLowerCase() + t.slice(1), peso = n => (n < 0 ? '−₱' : '₱') + Math.abs(Math.round(n)).toLocaleString('en-US'), nice = n => { const k = Math.pow(10, Math.max(1, Math.floor(Math.log10(Math.abs(n) || 1)) - 1)); return Math.round(n / k) * k; }, many = (n, a, b) => `${n} ${n === 1 ? a : b || a + 's'}`;
   const DUTY = { teach: ['Teach new people', 'taught', 'They learn a bit faster.'], fix: ['Clean and repair', 'repaired', 'Things last a bit longer.'], count: ['Count the cash', 'counted', 'Less goes missing from the drawers.'], call: ['Call customers', 'called', 'Your name gets a bit better.'] };
   const REST = { save: 14, budget: 9, order: 10, investor: 56, client: 16, fight: 28, visit: 5, poach: 30 }; // days before the same decision comes back

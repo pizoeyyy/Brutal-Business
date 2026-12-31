@@ -29,6 +29,10 @@ Open `index.html` in a browser.
 - `src/grow.js`: expansions, better buildings, branches. Also runs in Node.
 - `src/paths.js`: the content of the trees: which business becomes which, the new businesses, and every menu. Only data.
 - `src/tiers.js`: tier 4 and tier 5 of every path, with their menus. Only data.
+- `src/more.js`: the trees of the eight other small businesses, with their menus. Only data.
+- `src/deals.js`: is a deal a good deal, and what is left to do before a place opens. Also runs in Node.
+- `src/firm.js`: the pages that hold it together: all businesses, one business, the health check, a deal, a lot you build on. Only returns HTML.
+- `src/slots.js`: three places to keep a game.
 - `src/boss.js`: the evenings of a large company: the big decisions, and what managers do by themselves. Also runs in Node.
 - `src/tree.js`: the rules of the menu and of becoming another business. Also runs in Node.
 - `src/treeview.js`: the pages Menu and Tree of a shop. Only returns HTML.
@@ -52,6 +56,7 @@ Open `index.html` in a browser.
 - `node test/days.js` checks closed days and choosing the day the builders come.
 - `node test/office.js` checks H.R., background checks, the bookkeeper, customer care, talks with staff and the business search.
 - `node test/books.js` checks records shop by shop, odd entries, questions, footage and letters.
+- `node test/deals.js` checks the plain answer about a deal, the list for a place you build, and the promotion hint.
 - `node test/grow.js` checks expansions, better buildings and branches.
 - `node test/nights.js` checks the evening jobs, the learning bars and what a letter says.
 - `node test/boss.js` checks the big decisions of a large company.

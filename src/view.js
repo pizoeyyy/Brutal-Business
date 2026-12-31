@@ -297,6 +297,7 @@
     flyTo(x, y) { this.fly = { x, y }; }
     world(L) { const d = D.DISTRICTS[L.dist]; return [d.ox + L.x + L.w / 2, d.oy + L.y + L.d / 2]; }
     flyToPlace(id) { const p = this.world(D.LOTS[id] || D.PLACES[id]); this.flyTo(p[0], p[1]); }
+    flyBelow(x, y, px) { const a = this.toScreen(x, y, 0), b = this.toScreen(x + 1, y + 1, 0), d = px / Math.max(1, b[1] - a[1]); this.flyTo(x + d, y + d); } // the place ends up that much higher than the middle
     flyToIsle(k) { const d = D.DISTRICTS[k]; this.flyTo(d.ox + 21, d.oy + 21); }
     here() { let best = 'old', bd = 1e9; for (const k in D.DISTRICTS) { const d = D.DISTRICTS[k], q = Math.hypot(d.ox + 21 - this.cam.x, d.oy + 21 - this.cam.y); if (q < bd) { bd = q; best = k; } } return best; }
     pan(dx, dy) { this.fly = null; const k = 1 / this.cam.z; this.cam.x -= (dx * k / W + dy * k / H) / 2; this.cam.y -= (dy * k / H - dx * k / W) / 2; this.clampCam(); }
@@ -331,7 +332,7 @@
       }
       this.off = [0, 0]; base();
       this.gull(g, dt); this.weatherFx(g, wx, dark, lit, base);
-      this.floats(g, dt, T);
+      this.floats(g, dt, T); this.boards(g, S);
     }
     isle(g, id, S, T, lit, wx) {
       const cam = this.cam, list = [], land = LAND[id]; this.ground(g, id);
@@ -496,7 +497,18 @@
     person(sx, sy) { // which customer is under the finger. The known one counts from further away
       let best = null; for (const w of this.sim.T.walkers) { if (w.st === 'out' && !w.reg) continue; const o = D.DISTRICTS[D.LOTS[w.shop].dist], a = this.toScreen(w.x + o.ox, w.y + o.oy, 24), r = Math.max(w.reg ? 30 : 20, 26 * this.cam.z), d = Math.hypot(a[0] - sx, (a[1] - sy) * .8); if (d < r && (w.st === 'q' && !w.hi || w.reg) && (!best || d - (w.reg ? 40 : 0) < best.d)) best = { w, d: d - (w.reg ? 40 : 0) }; } return best && best.w;
     }
+    boards(g, S) { // a sign on every lot where you build: whose it is, and when it opens. The same size at every distance
+      this.signs = []; const ids = Object.keys(S.deals).filter(k => S.deals[k].state === 'signed').concat(Object.keys(S.sites || {})); if (!ids.length) return; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalAlpha = 1; g.textAlign = 'center';
+      for (const id of ids) {
+        const L = D.LOTS[id], c = this.world(L), z = this.cam.z, p = this.toScreen(c[0], c[1], 0), foot = this.toScreen(c[0], c[1], 40); if (p[0] < -120 || p[0] > this.w + 120 || p[1] < -40 || p[1] > this.h + 160) continue;
+        const a = D.TYPES[(S.sites || {})[id] ? S.sites[id].type : id].name, b = this.sim.siteWord(id), go = /Ready/.test(b), bad = /Not paid|stopped|missing/.test(b); g.font = '700 15px Fredoka,sans-serif'; const w1 = g.measureText(a).width; g.font = '600 13px Fredoka,sans-serif'; const w = Math.max(w1, g.measureText(b).width) + 26, h = 46, x = p[0] - w / 2, y = foot[1] - 26 * z - h - 14;
+        for (const k of [-1, 1]) { g.beginPath(); g.moveTo(p[0] + k * w * .28, y + h - 2); g.lineTo(p[0] + k * w * .28, y + h + 14 + 26 * z); g.lineWidth = 5; g.strokeStyle = '#a87439'; g.stroke(); }
+        g.beginPath(); g.roundRect(x, y + 3, w, h, 10); g.fillStyle = '#1b3a5c44'; g.fill(); g.beginPath(); g.roundRect(x, y, w, h, 10); g.fillStyle = go ? '#1d8050' : '#fff8e2'; g.fill(); g.lineWidth = 3; g.strokeStyle = go ? '#fff' : bad ? '#c21f3a' : '#d9924e'; g.stroke();
+        g.fillStyle = go ? '#fff' : '#1c2350'; g.font = '700 15px Fredoka,sans-serif'; g.fillText(a, p[0], y + 20); g.fillStyle = go ? '#fff' : bad ? '#b3202f' : '#5a2a12'; g.font = '600 13px Fredoka,sans-serif'; g.fillText(b, p[0], y + 37); this.signs.push([id, x - 4, y - 4, w + 8, h + 12]);
+      }
+    }
     hit(sx, sy) { // what is under the finger
+      for (const [id, x, y, w, h] of (this.signs || []).slice().reverse()) if (sx > x && sx < x + w && sy > y && sy < y + h) return { id, kind: 'lot', d: 0 };
       let best = null; const t = this.toTown(sx, sy), at = (id, L, kind) => { const c = this.world(L), a = this.toScreen(c[0], c[1], 34), d = Math.hypot(a[0] - sx, (a[1] - sy) * 1.1); if (d < (Math.max(L.w, L.d) * W * .8) * this.cam.z && (!best || d < best.d)) best = { id, kind, d }; };
       for (const id in D.LOTS) at(id, D.LOTS[id], 'lot'); for (const id in D.PLACES) at(id, D.PLACES[id], 'place');
       return best;

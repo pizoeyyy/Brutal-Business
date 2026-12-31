@@ -326,3 +326,21 @@ The evening was too busy. The report is now one page, without the Why, Money and
 | 198 | Answers that come later | Report | After a week or two you read what a decision became, in money |
 | 199 | Managers do the small jobs | Evening, Shops | Teaching, repairs, counting or calls: you choose once what matters most |
 | 200 | The town has a limit | Upgrade, Bigger | When nearly everybody comes already, more space brings less and less, and the page says so. Before, one shop could grow to millions a day |
+
+## Added in version 19
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 201 | A sign on the lot | Map | A signed deal stands on its lot with a sign: how many steps, and what is next. Tap it |
+| 202 | One page for a place you build | Tap the sign, or Deals, Building | To do, Trust, The deal, Business. After paying, the map goes to the lot |
+| 203 | Is it a good deal? | Deals, and the card with the terms | Good, Fair, Slow or Bad, and in how many days your money is back. A range, sharper after each meeting. Measured by playing every business for three months |
+| 204 | Fastest first | Deals, Find | Sorts by how soon your money is back. “I can pay now” hides the rest |
+| 205 | Four buttons instead of nine | Menu | Business (or My shop), Deals, Money, More |
+| 206 | All businesses in one list | Business | The one that needs you is on top. People, health check and records are in the second tab |
+| 207 | One page for each business | Tap a business | One thing to do on top, then Sell, People, Grow, Records |
+| 208 | Health check | Business, Whole company | Every danger with a word: fine, watch it, danger |
+| 209 | Trees for eight more businesses | A business, Grow, Tree | Canteen, bakery, laundry, hardware, fish, eggs, gym, delivery hub. Three paths each, up to tier 5, 71 new businesses |
+| 210 | Some businesses start high | Deals, and the tree | A hotel or a clinic shows the tier it starts on, and the tree marks the steps you skipped |
+| 211 | More tabs, less scrolling | Deals, meetings, evening, health check, hire, borrow | A meeting or a deal fits on one screen of a phone |
+| 212 | When to promote somebody | Morning card, and the page of the business | Once for the first senior and once for the first store manager: when, what it costs, what you get |
+| 213 | Three slots | More, Games, and the start screen | Save, load, new game, copy, delete. Deleting and saving over a game ask first |

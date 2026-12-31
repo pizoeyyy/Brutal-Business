@@ -1,7 +1,7 @@
 // The menu of a shop, and the path it takes. Things you add bring people and money, but they slow the line, can be left over and have to be learned.
 // Selling enough of the right one opens the next step: the shop becomes another business, in the same place, with the same people. Runs in Node too.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./tiers.js') : root.DATA;
+  const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), low = t => t[0].toLowerCase() + t.slice(1), peso = n => '₱' + Math.round(n).toLocaleString('en-US'), nice = n => { const k = n > 1e6 ? 10000 : n > 1e5 ? 1000 : n > 1e4 ? 500 : 100; return Math.max(k, Math.round(n / k) * k); };
   const SIZE = { s: { also: .15, only: .03, draw: .015 }, m: { also: .09, only: .06, draw: .035 }, b: { also: .045, only: .08, draw: .05 } }; // of all customers: who takes it, too. Who takes it instead. How many more come because of it
   const ASK = { low: [.85, 1.25, 'Cheaper'], mid: [1, 1, 'Normal'], high: [1.2, .72, 'Dearer'] }; // price, how many want it
@@ -54,6 +54,7 @@
     rootOf(s) { if (s.root && D.TREE[s.root]) return s.root; if (D.TREE[s.type]) return s.type; return Object.keys(D.TREE).find(r => D.TREE[r].p.some(p => p.includes(s.type))) || ''; }, // which first business this shop's tree belongs to
     spotIn(s) { const r = this.rootOf(s); if (!r) return null; if (r === s.type) return { r, row: -1, col: 0 }; const row = D.TREE[r].p.findIndex(p => p.includes(s.type)); return { r, row, col: D.TREE[r].p[row].indexOf(s.type) + 1 }; },
     tierOf(s) { const a = this.spotIn(s); return a ? a.col : 0; },
+    startTier(id) { const a = this.spotIn({ type: id }); return a ? [a.col + 1, 1 + Math.max(...(a.row < 0 ? D.TREE[a.r].p : [D.TREE[a.r].p[a.row]]).map(p => p.length))] : [1, 1]; }, // some businesses are big from the first day: [the tier they start on, how far that path goes]
     nextOn(s) { const a = this.spotIn(s); if (!a) return []; const P = D.TREE[a.r].p; return a.row < 0 ? P.map(p => p[0]) : P[a.row][a.col] ? [P[a.row][a.col]] : []; }, // a shop is on tier 1 at the start, and on tier 5 at the end of a path
     otherWays(s) { const a = this.spotIn(s); return !a || a.row < 0 ? [] : D.TREE[a.r].p.flatMap((p, i) => i === a.row ? [] : p.slice(0, a.col)); }, // paths you can still change to
     leadsTo(s, x) { return x.to && (this.nextOn(s).includes(x.to) || this.otherWays(s).includes(x.to)) ? x.to : ''; }, // which step of this shop's own tree a thing on the menu opens

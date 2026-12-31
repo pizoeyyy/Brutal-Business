@@ -1,6 +1,6 @@
 // The simulation. Pure logic: no DOM, so it also runs in Node for tests.
 (function (root) {
-  const D = typeof module !== 'undefined' ? require('./tiers.js') : root.DATA;
+  const D = typeof module !== 'undefined' ? require('./more.js') : root.DATA;
   const STORY = typeof module !== 'undefined' ? require('./story.js') : root.STORY;
   const DAY = 60, NIGHT = 6, LAST_ARRIVAL = 47;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -750,5 +750,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./boss.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);
