@@ -52,6 +52,7 @@ Open `index.html` in a browser.
 - `src/ask.js`: what your people ask you during the day, and what is left for the evening. Also runs in Node.
 - `src/desk.js`: the weekly report of each person in the office. Also runs in Node.
 - `src/save.js`: a business that loses money: why, what each fix would bring, two weeks to save it. Also runs in Node.
+- `src/check.js`: what makes a shop suspicious, and sending an auditor, accountant or bookkeeper to check its money. Also runs in Node.
 - `src/send.js`: sending office people on errands: land, hiring, papers, suppliers. And the liaison. Also runs in Node.
 - `src/table.js`: people at one table: the brainstorm about a failing business, the vote before a new branch, the quarrel, the dinner. Only the rules. Also runs in Node.
 - `src/ripple.js`: what one decision does to every business, as a guess before and as a result a week later. Also runs in Node.
@@ -85,6 +86,7 @@ Open `index.html` in a browser.
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
 - `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
 - `node test/opens.js` checks what opens after the first steps, and that offers wait for the first step in the tree.
+- `node test/check.js` checks that: thieves are found most of the time, honest people are never blamed.
 - `node test/send.js` checks errands for the office people: who goes, what they bring back, and that land never brings free money.
 - `node test/table.js` checks the meetings (each chosen idea really happens and costs what it said) and the effects of a decision on every business.
 - `node test/savecode.js` checks save codes: old ones, cut ones, wrong ones, and that the same game comes back.
