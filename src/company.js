@@ -133,7 +133,7 @@
       for (const s of S.shops) { const h = this.headOf(s.id), by = S.office.hr && !this.managerOf(s.id) ? null : h; if (!by || s.staff.length >= Math.max(2, this.needed(s)) || s.staff.length >= this.slotsOf(s) || !S.pool.length || !this.mayHire(s)) continue; const c = S.pool.slice().sort((a, b) => (b.skill + b.trained * .5 - a.skill - a.trained * .5) * by.skill + (this.rnd() - .5) * (1 - by.skill))[0]; this.hire(c.id, s.id, by.name); if (!S.pool.length) this.refreshPool(); }
     },
     operate() { // the operations person spends within a budget
-      const S = this.S, p = S.office.ops; if (!p || p.out) return;
+      const S = this.S, p = this.teamOf('ops').find(q => !q.out); if (!p) return;
       if (S.day % 3 === 0) for (const id in S.deals) { const d = S.deals[id]; if (d.state !== 'signed' && d.state !== 'running') continue; const st = Object.keys(D.STEPS).find(k => !d.steps[k] && !this.planned('step', id, 0, k)), s = this.shop(id); if (st) { d.steps[st] = true; if (s) delete s.missing[st]; this.say(`${p.name}: ${low(D.STEPS[st].label)}, done for the ${low(D.TYPES[id].name)}.`, 'good'); break; } }
       const free = (S.cash - this.payGuess() - 5000) * (S.spend || 0); if (free <= 0) return; this.onBudget(free);
       for (const s of S.shops) if (this.stale(s) > 0 && this.versionCost(s) < free) { this.release(s.id); this.say(`${p.name} brought out a new version for the ${nameOf(s)}.`, 'good'); return; }
@@ -146,7 +146,7 @@
     graftDay() {
       const S = this.S; if (Object.keys(S.office).length) this.book('bills', -Math.round((this.today().sales || 0) * .005 * (.85 + this.rnd() * .3)));
       for (const b of this.bosses()) {
-        const p = b.p, g = D.GRAFT[b.role], flow = this.bossFlow(b); if (!p.skim) { const wait = S.day - (p.since || p.hired || S.day); if (wait > 12 && this.rnd() < (p.honest ? .0004 : p.warned ? .007 : .02) * (b.role === 'partner' && p.honest ? 0 : 1) * (S.fear > S.day ? .3 : 1) * (S.office.auditor ? .7 : 1)) p.skim = .3; continue; }
+        const p = b.p, g = D.GRAFT[b.role], flow = this.bossFlow(b); if (!p.skim) { const wait = S.day - (p.since || p.hired || S.day); if (wait > 12 && this.rnd() < (p.honest ? .0004 : p.warned ? .007 : .02) * (b.role === 'partner' && p.honest ? 0 : 1) * (S.fear > S.day ? .3 : 1) * (S.office.auditor ? .7 - .15 * this.beyond('auditor') : 1)) p.skim = .3; continue; }
         p.skim = Math.min(1, p.skim + .012); const x = Math.round(flow * g.cut * (p.half ? .5 : 1) * p.skim * (.6 + this.rnd() * .8)); if (x < 10) continue;
         this.book(g.cat, -x); p.grab = (p.grab || 0) + x; S.grafted = (S.grafted || 0) + x; const s = (b.role === 'head' || b.role === 'partner') && this.shop(b.at), h = s && s.hist[s.hist.length - 1]; if (h && h.day === S.day) { h.profit -= x; s.weekProfit -= x; }
       }
@@ -176,7 +176,7 @@
     outWith(id) { const S = this.S, k = Object.keys(S.office).find(r => S.office[r].id === id); if (/^m-/.test(id)) this.mateOut(id.slice(2)); else if (k) this.fireOffice(k); else this.remove(id); S.events = S.events.filter(e => !(['graft', 'tip'].includes(e.type) && e.id === id)); },
     forgive(id) { const b = this.boss(id), p = b.p, n = Math.round((p.grab || 0) * .25); this.S.cash += n; this.note('other', n); p.skim = 0; p.grab = p.proof = p.tips = 0; p.warned = p.since = this.S.day; return n; },
     // ---- court: three hearings, and each one takes your day ------------------------
-    sueCost(id) { const b = this.boss(id); return Math.round((8000 + (b.p.grab || 0) * .03) / 100) * 100; },
+    sueCost(id) { const b = this.boss(id); return Math.round((8000 + (b.p.grab || 0) * .03) * (this.teamOf('lawyer').length > 1 ? .7 : 1) / 100) * 100; },
     sue(id) {
       const S = this.S, b = this.boss(id), c = this.sueCost(id); if (S.case || S.cash < c) return false; this.book('bills', -c);
       S.case = { name: b.p.name, look: b.p.look, role: b.role, took: b.p.grab || 0, proof: b.p.proof || 0, n: 0, went: 0, total: 3 }; this.outWith(id); this.hearing(); return true;
@@ -186,7 +186,7 @@
       let d = S.day + 4 + Math.floor(this.rnd() * 3); while (S.plan[d] && S.plan[d].k !== 'shop' && S.plan[d].k !== 'rest') d++; C.day = d;
       S.errands.push({ id: 'hearing', label: `Go to court, hearing ${C.n + 1} of ${C.total}`, short: 'Court', place: 'hall', from: d, until: d, ok: { court: 1 }, bad: { court: 0 } }); S.plan[d] = { k: 'errand', id: 'hearing' };
     },
-    odds() { const C = this.S.case; return clamp(.05 + .17 * C.proof + .12 * C.went + (this.S.office.lawyer ? .12 : 0), 0, .96); },
+    odds() { const C = this.S.case; return clamp(.05 + .17 * C.proof + .12 * C.went + (this.S.office.lawyer ? .12 : 0) + .05 * this.beyond('lawyer'), 0, .96); },
     court(came) {
       const S = this.S, C = S.case; if (!C) return; C.n++; if (came) C.went++; else this.say(`Nobody came to court for you. The judge wrote that down.`, 'bad');
       if (C.n < C.total) { this.hearing(); if (came) this.say(`Hearing ${C.n > 1 ? 'two' : 'one'} is over. The next one is on your week board.`); return; }
@@ -194,7 +194,7 @@
       if (win) S.fear = S.day + 150; for (const s of S.shops) s.rep = clamp(s.rep + (win ? 3 : -5), 3, 100); if (!win) Object.values(S.staff).forEach(p => this.warm(p, -.25)); S.case = null; S.events.push({ type: 'verdict', win, got, name: C.name, look: C.look, went: C.went });
     },
     // ---- called by the simulation ------------------------------------------------
-    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.officeMorning(); this.requests(); this.operate(); this.graftMorning(); },
+    companyMorning() { this.squeeze(); this.ties(); this.landMorning(); if (this.S.office.ops) for (const s of this.S.shops) s.care = true; this.staffing(); this.officeMorning(); this.requests(); for (let i = 0, n = this.hands('ops'); i < n; i++) this.operate(); this.graftMorning(); },
   };
   const add = Sim => { for (const k in more) Sim.prototype[k] = more[k]; };
   if (node) module.exports = add; else add(root.Sim);

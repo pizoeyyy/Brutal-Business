@@ -57,7 +57,7 @@
     },
     // ---- something was reached -----------------------------------------------------------------------------------
     partyPeople(s) { const S = this.S, L = s.staff.map(i => S.staff[i]).filter(p => p && !p.quit).slice(0, 5).map(p => ({ k: 'staff', p, name: p.name, job: 'Works here' })); for (const k in S.office) if (L.length < 5 && !S.office[k].out) L.push({ k, p: S.office[k], name: S.office[k].name, job: D.OFFICE[k].name }); return L; },
-    partyAll(s) { return s.staff.map(i => this.S.staff[i]).filter(p => p && !p.quit).concat(Object.values(this.S.office)); },
+    partyAll(s) { return s.staff.map(i => this.S.staff[i]).filter(p => p && !p.quit).concat(this.crew().map(x => x.p)); },
     partyCost(s) { return 150 * (this.partyAll(s).length + 1); },
     party1(id, k) { const s = this.shop(id), L = s ? this.partyAll(s) : []; if (!L.length || s.feted === s.type) return null; const c = k === 'dinner' ? this.partyCost(s) : 0; if (c > Math.max(0, this.S.cash)) return null; if (c) this.nightBook(-c); s.feted = s.type; s.ate = c ? this.S.day : s.ate; for (const p of L) this.warm(p, c ? .25 : .06); return { n: L.length, c }; },
   };

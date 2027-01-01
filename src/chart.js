@@ -11,7 +11,7 @@
   };
   const GIFT = { day: { name: 'One day of pay', days: 1, wait: 14, warm: .5, does: 'A thank you. They trust you more.' }, week: { name: 'One week of pay', days: 7, wait: 28, warm: 1.2, does: 'They work about 7% faster for two weeks. Others may notice.' } };
   const add = {
-    who2(key) { const k = String(key); return k.startsWith('o:') ? this.S.office[k.slice(2)] : this.S.staff[k]; }, // o:accountant, or the number of somebody in a shop
+    who2(key) { const k = String(key); return k.startsWith('o:') ? this.deskOf(k.slice(2)) : this.S.staff[k]; }, // o:accountant, or the number of somebody in a shop
     rankOf(p) { return p.role && !this.S.staff[p.id] ? 'office' : p.manager ? 'area' : p.head ? 'head' : p.senior ? 'senior' : 'staff'; },
     seniorOf(id) { const s = this.shop(id); return s && s.staff.map(i => this.S.staff[i]).find(p => p && p.senior === id && !p.quit); },
     seniorHere(s, not) { const p = this.seniorOf(s.id); return !!p && p !== not && this.staffOf(s).includes(p); },
@@ -66,9 +66,9 @@
     },
     logDay(s, r, p, m) { p.log = (p.log || []).slice(-9).concat([[this.S.day, Math.round(r.rev / Math.max(1, r.crew || 1)), (r.by || {})[p.name] || 0, m ? 0 : 1]]); },
     officeAsk() { // people in the office get offers too
-      const S = this.S; if (S.events.some(e => e.type === 'offask')) return; for (const k in S.office) { const p = S.office[k]; if (p.days < 30 || S.day - (p.asked || p.hired || 0) < 28) continue; const top = r10(this.usualPay(p)[0] * (1 + (p.skill || .5) * .3)); if (p.wage >= top * .98 || this.rnd() > .03 * (1 - (p.loyal || 0) * .28)) continue; p.asked = S.day; S.events.push({ type: 'offask', role: k, want: top }); return; }
+      const S = this.S; if (S.events.some(e => e.type === 'offask')) return; for (const { key: k, p } of this.crew()) { if (p.days < 30 || S.day - (p.asked || p.hired || 0) < 28) continue; const top = r10(this.usualPay(p)[0] * (1 + (p.skill || .5) * .3)); if (p.wage >= top * .98 || this.rnd() > .03 * (1 - (p.loyal || 0) * .28)) continue; p.asked = S.day; S.events.push({ type: 'offask', role: k, want: top }); return; }
     },
-    answerOffice(e, yes) { const S = this.S, p = S.office[e.role]; S.events = S.events.filter(x => x !== e); if (!p) return ''; if (yes) { this.raiseBy('o:' + e.role, e.want); return `${p.name} stays for ${peso(e.want)} a day.`; } this.fireOffice(e.role); return `${p.name} left for the other company.`; },
+    answerOffice(e, yes) { const S = this.S, p = this.deskOf(e.role); S.events = S.events.filter(x => x !== e); if (!p) return ''; if (yes) { this.raiseBy('o:' + e.role, e.want); return `${p.name} stays for ${peso(e.want)} a day.`; } this.fireOffice(e.role); return `${p.name} left for the other company.`; },
   };
   const put = Sim => { Sim.RANKS = RANKS; Sim.GIFT = GIFT; for (const k in add) if (Sim.prototype[k]) throw new Error('twice: ' + k); Object.assign(Sim.prototype, add); };
   if (node) module.exports = put; else put(root.Sim);

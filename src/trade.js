@@ -16,7 +16,7 @@
     lackOf(s) { return s.known ? 0 : 1 - this.craftOf(s.type); }, // 0: you know all about it, 1: nothing
     trades() { return new Set(this.S.shops.map(s => s.type)).size; }, // different businesses that you run now
     focus() { return 1 / (1 + .14 * Math.max(0, this.trades() - 2)); }, // someone who runs many trades learns the next one more slowly
-    mixRate(n) { return Math.min(.18, .02 * Math.max(0, (n || this.trades()) - 2)) * (1 - .35 * Math.min(1, this.power('accountant'))); }, // permits, separate books, a phone call for each of them: a part of all sales
+    mixRate(n) { return Math.min(.18, .02 * Math.max(0, (n || this.trades()) - 2)) * (1 - .35 * Math.min(1, this.power('accountant')) - .12 * this.beyond('accountant')); }, // permits, separate books, a phone call for each of them: a part of all sales
     mixCost() { return Math.round((this.today().sales || 0) * this.mixRate()); },
     study(type, n) { const C = this.crafts(); C[type] = clamp(this.craftOf(type) + n * this.focus(), 0, 1); if (C[type] > .995) C[type] = 1; },
     learnDays(s) { // days until it is learned, with you there and without

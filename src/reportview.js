@@ -22,7 +22,7 @@
     }
     function charts(e) { // e: day, shop
       const g = sim(), S = g.S, R = g.lastDays(N); if (R.length < 2) return '<p class="dim">Charts start after two days.</p>'; const s = g.shop(e.shop) || S.shops[0], at = R.some(r => r.day === e.day) ? e.day : R[R.length - 1].day, Q = g.shopDays(s, N), t = D.TYPES[s.type];
-      return `<div class="charts"><section>${kept(R, at)}</section>${S.shops.length > 1 ? `<section>${each(s.id)}</section>` : ''}<section>${S.shops.length > 1 ? `<p class="dim">${esc(tname(s.id))}</p>` : ''}${made(s, Q, at)}</section>${h.ups(3)}</div>
+      return `<div class="charts">${S.office.marketing ? `<button type="button" class="hl" data-hub="firm|rep:marketing">${pface(S.office.marketing, 1, 44)}<span><b>The week of every business</b><small>From ${esc(S.office.marketing.name)}, marketing: who bought, and who left</small></span><u aria-hidden="true">›</u></button>` : ''}<section>${kept(R, at)}</section>${S.shops.length > 1 ? `<section>${each(s.id)}</section>` : ''}<section>${S.shops.length > 1 ? `<p class="dim">${esc(tname(s.id))}</p>` : ''}${made(s, Q, at)}</section>${h.ups(3)}</div>
         <details class="more" data-keep="nums"><summary>The same as numbers</summary><table class="nt"><thead><tr><th>Day</th><th>Kept</th><th>${t.stock ? 'Made' : 'Served'}</th><th>Wanted</th></tr></thead><tbody>${R.map((r, i) => `<tr><td>${dn(r.day)} ${dt(r.day)}</td><td>${sgn(r.kept)}</td><td>${Q[i].open ? num(Q[i].made) : '–'}</td><td>${Q[i].open ? num(Q[i].want) : '–'}</td></tr>`).reverse().join('')}</tbody></table></details>`;
     }
     function voices(all) { // what your people say, and one tap to do something about it
