@@ -8,7 +8,9 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), step = n => n < 20 ? 1 : n < 100 ? 5 : n < 200 ? 10 : 50, to = n => Math.round(n / step(n)) * step(n), k3 = n => n > 20000 ? 1000 : 100;
   const add = {
     dealDay(id) { // what it really leaves on an ordinary day now: the measured day, and what prices do to it
-      const t = D.TYPES[id], s = this.constructor.shop(id, this.S.day, {}), n = t.demand * .85; s.known = true; /* the first weeks of learning are already in the measured day */ return EARNS[id] - n * (this.unitCost(s) - t.cost) - (this.S.slump ? n * (t.price - t.cost) * .15 : 0) - (this.S.land[id] ? -t.rent : 0);
+      const t = D.TYPES[id], s = this.constructor.shop(id, this.S.day, {}), n = t.demand * .85; s.known = true; /* the first weeks of learning are already in the measured day */ const was = EARNS[id] - n * (this.unitCost(s) - t.cost) - (this.S.slump ? n * (t.price - t.cost) * .15 : 0) - (this.S.land[id] ? -t.rent : 0);
+      const up = this.S.flow && this.creep ? Math.min(1, this.creep() / .25) : 0; if (!up || !D.LOTS[id]) return was; const key = `${this.S.day}|${id}|${this.S.land[id] ? 1 : 0}|${this.S.slump ? 1 : 0}`, C = this.dayC = this.dayC || {}; if (C[key] === undefined) { for (const k in C) if (!k.startsWith(`${this.S.day}|`)) delete C[k]; C[key] = this.lotGuess(id, id).day; } // later everything costs more, and a new shop asks more as well. The guess of the page For rent knows both
+      return was * (1 - up) + C[key] * up;
     },
     worthIt(id, better) { // better: the terms after you asked for more. Before you signed: the terms on the table
       const S = this.S, d = S.deals[id], x = d.terms || this.termsOf(id, better || d.better), t = D.TYPES[id], pay = this.buildCost(x), day = this.dealDay(id), mine = day * (1 - (x.share || 0));

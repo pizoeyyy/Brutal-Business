@@ -50,13 +50,14 @@
     mayHire(s) { return this.S.day >= (this.S.noHire || 0) || s.staff.length < s.cap; }, // after a cut, managers replace who leaves, but do not grow a shop again
     tight() { const M = this.month(), r = this.risks(); return !!(this.S.slump || this.S.shield || this.S.cash < 0 || M.n > 6 && M.profit < 0 || r[0].lv > 1); }, // time to look at what can be cut
     // ---- hard times: every year or so, everyone buys less -------------------------------
-    mildness(s) { const x = this.S.slump; if (!x) return 1; const k = D.SLUMP[s.type] || D.SLUMP[D.TYPES[s.type].style], w = clamp((this.S.day - x.from) / 10, 0, 1) * clamp((x.until - this.S.day) / 14 + .2, 0, 1); return 1 - (1 - k) * x.deep * w; },
+    mildness(s) { const x = this.S.slump; if (!x) return 1; const k = D.SLUMP[s.type] || D.SLUMP[D.TYPES[s.type].style], w = clamp((this.S.day - x.from) / 10, 0, 1) * clamp((x.until - this.S.day) / 14 + .2, 0, 1); return 1 - (1 - k) * x.deep * w * (this.S.flow && k < 1 ? 1.7 : 1); }, // a grown company is not safe, only warned
     slumpMorning() {
-      const S = this.S; if (!S.slump && S.day === S.nextSlump - 16 && S.day > 100) S.events.push({ type: 'slump', k: 'talk' });
+      const S = this.S; if (S.flow && !S.slumps && !S.slump && S.nextSlump > 229 && !S.early) { S.early = 1; S.nextSlump = Math.max(S.day + 30, S.nextSlump - 75); } // the first ones come when you have just grown: day 155 to 265
+      if (!S.slump && S.day === S.nextSlump - 16 && S.day > 100) S.events.push({ type: 'slump', k: 'talk' });
       if (!S.slump && S.day >= S.nextSlump) {
         if (this.rnd() < .25) { this.say('The bad news on the radio came to nothing. People keep buying.', 'good'); S.nextSlump = S.day + 90 + Math.floor(this.rnd() * 120); }
         else { S.slump = { from: S.day, until: S.day + 60 + Math.floor(this.rnd() * 36), deep: (S.slumps ? .8 : .6) + this.rnd() * .4 }; S.slumps = (S.slumps || 0) + 1; for (const k in S.landIx) S.landIx[k] *= .85; S.eco.aim = -1; S.events.push({ type: 'slump', k: 'start' }); }
-      } else if (S.slump && S.day >= S.slump.until) { S.slump = null; S.nextSlump = S.day + 360 + Math.floor(this.rnd() * 200); for (const k in S.landIx) S.landIx[k] *= 1.08; this.say('The hard times are over. Banks answer the phone again.', 'good'); }
+      } else if (S.slump && S.day >= S.slump.until) { S.slump = null; S.nextSlump = S.day + (S.flow ? 150 : 360) + Math.floor(this.rnd() * (S.flow ? 120 : 200)); for (const k in S.landIx) S.landIx[k] *= 1.08; this.say('The hard times are over. Banks answer the phone again.', 'good'); }
     },
     // ---- one big customer: good money, later ----------------------------------------------
     bigMorning() {

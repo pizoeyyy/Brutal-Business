@@ -572,7 +572,9 @@ body.small #dock{width:max-content;max-width:calc(100vw - 14px)}
 body.folded #moment{bottom:88px}body.folded #walk #wkn{bottom:88px}body.folded #moment:not([hidden])~#walk #wkn{bottom:160px}
 @media(max-width:520px){nav{grid-template-columns:repeat(3,54px)}nav button{width:54px;font-size:12.5px}}
 @media(max-width:760px){.phr{min-height:58px}.tabbar q{min-width:17px;height:17px;font-size:12px;padding:0 4px}}
-@media(prefers-reduced-motion:reduce){#menu button.ring1{animation:none}}
+#menu button.alarm{background:var(--red);color:#fff;box-shadow:0 0 0 3px #fff,0 0 20px 7px #ff3b4bcc;animation:alarm 1.5s ease-in-out var(--gl,0ms) infinite}#menu button.alarm.ring1{animation:ring1 .7s ease-in-out 2,alarm 1.5s ease-in-out infinite}#menu button.alarm span{background:#fff;color:#b3202f}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 3px #fff,0 0 10px 3px #ff3b4b99}50%{box-shadow:0 0 0 3px #fff,0 0 28px 13px #ff3b4bee}}
+@media(prefers-reduced-motion:reduce){#menu button.ring1,#menu button.alarm,#menu button.alarm.ring1{animation:none}}
 
 /* ---- my shop ---- */
 .ms{display:grid;gap:12px;margin-top:10px}.ms h3{margin:0}.ms p{margin:0}

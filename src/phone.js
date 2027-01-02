@@ -27,12 +27,13 @@
       return L.sort((x, y) => x.day - y.day || x.at - y.at);
     }
     // ---- messages --------------------------------------------------------------------------------------------
+    const g1 = () => sim(), red = e => !!(e.warn || g1().alarmOf(e));
     const OFFER = ['call', 'met', 'client', 'clientmore', 'bid', 'takeover', 'stakeask', 'vetted', 'ready', 'branch', 'order'];
-    const list = f => (S().inbox || []).filter(f).slice().sort((a, b) => !!b.warn - !!a.warn || !!b.till - !!a.till || (a.till && b.till ? a.till - b.till : b.mn - a.mn));
+    const list = f => (S().inbox || []).filter(f).slice().sort((a, b) => red(b) - red(a) || !!b.till - !!a.till || (a.till && b.till ? a.till - b.till : b.mn - a.mn));
     function msg(e) {
       const p = preview(e); if (!p) return ''; const d = S().day;
       if (e.news) return `<div class="phn">${tile(ic(I.done, 24))}<span><b>${esc(p.t)}</b><small>${esc(e.x)}</small>${e.go ? `<button type="button" class="btn soft" data-phgo="${e.mn}">${esc(e.go[0])}</button>` : ''}</span><button type="button" class="x" data-phx="${e.mn}" aria-label="Put away">${ic(I.close, 18)}</button></div>`;
-      return row(`<i class="phf">${p.pic || ic(I.book, 24)}</i>`, esc(p.t), esc(p.x), `data-msg="${e.mn}"`, e.till ? `<em class="phl ${e.till - d < 2 ? 'hot' : ''}" data-left="${e.till + 1}|0">${leftT(e.till + 1, 0)}</em>` : '', e.warn ? 'redr' : e.till ? 'ask' : '');
+      return row(`<i class="phf">${p.pic || ic(I.book, 24)}</i>`, esc(p.t), e.type === 'thieves' && g1().shop(e.id) ? `${esc(tname(e.id))}. They took ₱${num(e.cash + e.goods)}, and broke things for ₱${num(e.dmg)}` : esc(p.x), `data-msg="${e.mn}"`, e.till ? `<em class="phl ${e.till - d < 2 ? 'hot' : ''}" data-left="${e.till + 1}|0">${leftT(e.till + 1, 0)}</em>` : '', red(e) ? 'redr' : e.till ? 'ask' : '');
     }
     const asked = () => { const a = sim().T.ask; if (!a) return ''; const n = a.L.length, x = a.L[0], t = a.k === 'stock' ? n > 1 ? `${n} shops are running out` : `Only ${x.left} ${esc(x.item)}s left` : a.k === 'fix' ? n > 1 ? `${n} shops need repairs` : 'Something is worn out' : 'We would like to buy something'; return row(pface(a.by, 1, 44), esc(a.by.name), `“${t}.” About ₱${num(a.c)}`, 'data-askopen="1"', left(S().day, 60), 'ask'); };
     // ---- the pages -------------------------------------------------------------------------------------------
@@ -49,9 +50,9 @@
       if (!shows('deals') && !open.length && !M.length) return '<section class="phs"><p>No offers yet. They start when your shop has taken its first step in the tree.</p></section>';
       return sec('Who wants to talk', open.map(one), 'Nobody is waiting for you.') + sec('More offers', M) + sec('Signed', sg.map(site)) + `<div class="btns sec">${shows('deals') ? '<button type="button" class="btn soft" data-find="1">Find a business</button><button type="button" class="btn soft" data-go="deals">All deals</button>' : ''}</div><p class="dim phh">You can also tap a For rent sign in the town.</p>`;
     }
-    const needs = e => !!(e.till || e.warn); // only these are counted
+    const needs = e => !!(e.till || e.warn || g1().alarmOf(e)); // only these are counted
     function messages() {
-      const g = sim(), s0 = g.S, M = list(e => !OFFER.includes(e.type) && needs(e)).map(msg).filter(Boolean), K = list(e => !OFFER.includes(e.type) && !needs(e)).map(msg).filter(Boolean), a = asked(), easy = list(e => !OFFER.includes(e.type) && !e.till).length; if (a) M.unshift(a);
+      const g = sim(), s0 = g.S, M = list(e => !OFFER.includes(e.type) && needs(e)).map(msg).filter(Boolean), K = list(e => !OFFER.includes(e.type) && !needs(e)).map(msg).filter(Boolean), a = asked(), easy = list(e => !OFFER.includes(e.type) && !needs(e)).length; if (a) M.unshift(a);
       const F = s0.feed.slice(0, h.allFeed() ? 60 : 12); let day = -1; return sec('Needs your answer', M, 'Nobody is waiting for you.') + status() + fold('Just to know', K.length > 3 && easy > 2 ? K.concat('<button type="button" class="link in" data-phclear="1">Put them all away</button>') : K) +
         (F.length ? `<details class="more" data-keep="phh"><summary>What happened</summary>${h.paper() ? row(tile(ic(I.book, 24)), 'The Barangay Times', 'Yesterday’s paper', 'data-phpaper="1"') : ''}${F.map(f => { const t = f.day !== day ? `<h4>${f.day === s0.day ? 'Today' : f.day ? `${dn(f.day)}, ${dt(f.day)}` : 'Before you opened'}</h4>` : ''; day = f.day; return `${t}<p class="phw ${f.kind}">${esc(f.text)}</p>`; }).join('')}${s0.feed.length > F.length ? '<button type="button" class="link in" data-phmore="1">See older ones</button>' : ''}</details>` : '');
     }

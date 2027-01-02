@@ -528,3 +528,12 @@ Hard for the right reasons: you see what is coming, and then it is your decision
 | 351 | In your hand | My shop, the green card | What your money really did yesterday, and the two biggest reasons why it is not the same as the profit |
 | 352 | One number for a fine | My desk | The top of the desk and the paper say the same sum. Too late to be on time: start now, and you pay half. An office that asks for something gives you the days it still needs |
 | 353 | Closed tiles say why | My shop | “After your first ₱2,000”, “After your first upgrade”, and so on, instead of “Later” |
+| 354 | The phone glows red | Phone button | Somebody broke in, takes your money, or is gone with it. It glows until you look, and the message stands on top, in red. Ordinary news never does this |
+| 355 | Caught on camera | Phone, the line on top | You hear who took your money, and one tap leads to the decision: let them go, or let them pay it back |
+| 356 | Questions of a growing company | My desk | 20 new ones: your best manager takes a little, two people do the same work for different pay, your cousin needs a job, an old worker opens a shop across the street. What you did comes back weeks later |
+| 357 | More shops, more decisions | My desk | About two in a week with one shop, about four with four shops |
+| 358 | The line on top knows a big company | The line on top | The tax that you cannot pay, a shop that cannot be saved, somebody who takes your money, and which of your shops loses money |
+| 359 | A big company is not safe | All shops | Hard times come sooner and hit harder, always with two weeks of warning. With many shops, one of the places goes bad now and then. You see the signs four weeks before |
+| 360 | An honest forecast for a new place | For rent, Deals | When supplies had become dearer, nearly every place was called “maybe never” worth its money. It now counts that a new shop asks today’s prices too |
+| 361 | The office comes sooner | The six stages | With a fourth shop, or three people in the office |
+| 362 | Your decision of the day | My desk | In a big company, the one big thing you have time for stands on the desk |
