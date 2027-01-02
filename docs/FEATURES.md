@@ -511,3 +511,20 @@ Fixed in version 40: the town stopped drawing while customers walked away from a
 | 341 | Expand your office | Business, Office, "Your rooms" | One room, two rooms, a whole floor, an office building. The first person of each job always has a desk; teams need more rooms, and rooms cost rent. You can go back to a smaller one |
 | 342 | The weekly report of marketing | Every week in the evening; always in Business, Office, Marketing, and in Reports, Charts | A graph for each business: who bought and who left, last week and this week, and what to do about it. Tap a day to see its numbers |
 | 343 | Copy a save code from the list | More, Games | Every saved game shows its code right under its name, with a button to copy it. Games with one life have none |
+
+## Added in version 42
+
+Hard for the right reasons: you see what is coming, and then it is your decision.
+
+| # | What | Where | How you know it works |
+|---|---|---|---|
+| 344 | The line on top says the biggest danger | The town, top left | Money that runs out, salaries you owe, a collapse, a paper with a fine, a price that no longer fits. Only when nothing is wrong it shows your goal. It always opens the page where you can do something about it |
+| 345 | What you kept, and what you keep now | The line on top; My shop; what your people say | “You kept ₱95 on each haircut, now ₱58.” You hear it when a fifth is gone, not only in a page you have to find |
+| 346 | News on the town | The town, above the speed buttons | Fines, warnings, new parts of the game and good news lie there as a card until you put them away. No timer. The bad news lies on top |
+| 347 | The phone stops the clock | Phone | Like the desk and My week. Everything is counted in days, nothing in seconds |
+| 348 | Now, first weeks, later | Next step, before you pay | What you would keep a day with the people you have, and later with everything learned and bought. The game tries it on a copy, so it comes near to the truth. When you earn less at first, it says so and does not push you |
+| 349 | A big price jump scares people away | My shop, Price | More than 3% at once, and some customers stay away. They come back over ten days. You see how many before you choose. Waiting too long means a bigger jump |
+| 350 | You plan your rest yourself | My week | Nobody sends you to bed any more. With no energy left you collapse: three days in bed, and the doctor wants money. The line on top warns you days before |
+| 351 | In your hand | My shop, the green card | What your money really did yesterday, and the two biggest reasons why it is not the same as the profit |
+| 352 | One number for a fine | My desk | The top of the desk and the paper say the same sum. Too late to be on time: start now, and you pay half. An office that asks for something gives you the days it still needs |
+| 353 | Closed tiles say why | My shop | “After your first ₱2,000”, “After your first upgrade”, and so on, instead of “Later” |

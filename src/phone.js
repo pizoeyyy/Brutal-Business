@@ -1,10 +1,9 @@
 // The phone: how everything is going, offers, messages and contacts. And the page of a lot that is for rent. Only returns HTML: ui.js does the rest.
 (function (root) {
   root.PhonePages = h => { // h: small helpers from ui.js
-    const { sim, num, peso, esc, low, tname, sicon, PIC, ic, I, pface, face, dealFace, dn, dt, when, D, preview, secs, shows, parts } = h, Sim = root.Sim;
+    const { sim, num, peso, esc, low, tname, sicon, PIC, ic, I, pface, face, dealFace, dn, dt, when, D, preview, shows, parts } = h, Sim = root.Sim;
     const S = () => sim().S, tile = x => `<i class="phi">${x}</i>`, many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-    const real = s => s < 90 ? `${Math.max(1, Math.ceil(s))} s` : `${Math.round(s / 60)} min`;
-    const leftT = (day, at) => { const g = sim(), n = day - g.S.day; return `<b>${n > 1 ? `${n} days` : n === 1 ? 'Tomorrow' : 'Today'}</b><small>${real(secs(g.tillDay(day, at)))}</small>`; };
+    const leftT = day => { const n = day - sim().S.day; return `<b>${n > 1 ? `${n} days` : n === 1 ? 'Tomorrow' : 'Today'}</b>${n > 1 ? `<small>${n < 7 ? dn(day) : dt(day)}</small>` : ''}`; }; // days only. How many seconds a day takes is nobody’s business
     const left = (day, at = 0) => `<em class="phl" data-left="${day}|${at}">${leftT(day, at)}</em>`;
     const row = (pic, t, s, attr, end = '', cls = '', bar = '') => `<button type="button" class="phr ${cls}" ${attr}>${pic}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}${bar}</span>${end || '<u aria-hidden="true">›</u>'}</button>`;
     const fold = (t, L) => L.length < 4 ? sec(t, L) : `<details class="more" data-keep="ph${t}"><summary>${t} (${L.length})</summary>${L.join('')}</details>`; // long lists open when you tap them
@@ -54,7 +53,7 @@
     function messages() {
       const g = sim(), s0 = g.S, M = list(e => !OFFER.includes(e.type) && needs(e)).map(msg).filter(Boolean), K = list(e => !OFFER.includes(e.type) && !needs(e)).map(msg).filter(Boolean), a = asked(), easy = list(e => !OFFER.includes(e.type) && !e.till).length; if (a) M.unshift(a);
       const F = s0.feed.slice(0, h.allFeed() ? 60 : 12); let day = -1; return sec('Needs your answer', M, 'Nobody is waiting for you.') + status() + fold('Just to know', K.length > 3 && easy > 2 ? K.concat('<button type="button" class="link in" data-phclear="1">Put them all away</button>') : K) +
-        (F.length ? `<details class="more" data-keep="phh"><summary>What happened</summary>${h.paper() ? row(tile(ic(I.book, 24)), 'The Barangay Times', 'Last night’s paper', 'data-phpaper="1"') : ''}${F.map(f => { const t = f.day !== day ? `<h4>${f.day === s0.day ? 'Today' : f.day ? `${dn(f.day)}, ${dt(f.day)}` : 'Before you opened'}</h4>` : ''; day = f.day; return `${t}<p class="phw ${f.kind}">${esc(f.text)}</p>`; }).join('')}${s0.feed.length > F.length ? '<button type="button" class="link in" data-phmore="1">See older ones</button>' : ''}</details>` : '');
+        (F.length ? `<details class="more" data-keep="phh"><summary>What happened</summary>${h.paper() ? row(tile(ic(I.book, 24)), 'The Barangay Times', 'Yesterday’s paper', 'data-phpaper="1"') : ''}${F.map(f => { const t = f.day !== day ? `<h4>${f.day === s0.day ? 'Today' : f.day ? `${dn(f.day)}, ${dt(f.day)}` : 'Before you opened'}</h4>` : ''; day = f.day; return `${t}<p class="phw ${f.kind}">${esc(f.text)}</p>`; }).join('')}${s0.feed.length > F.length ? '<button type="button" class="link in" data-phmore="1">See older ones</button>' : ''}</details>` : '');
     }
     function contacts() {
       const g = sim(), s0 = g.S, talk = k => `<button type="button" class="phc" data-chatto="${k}" aria-label="Talk">${ic(I.chat, 22)}</button>`, duo = (a, k) => `<div class="phd">${a}${talk(k)}</div>`;
@@ -67,7 +66,7 @@
       return h.mine().calls() + (team.concat(rest).length ? fold('Your people', team.concat(rest)) : sec('Your people', [], 'You work alone.')) + `<div class="btns sec">${shows('people') || g.can('gear') ? '<button type="button" class="btn soft" data-go="people:pool">Find people</button>' : ''}${off.length ? '<button type="button" class="btn soft" data-hub="firm|office">Your office</button>' : ''}</div>` + fold('Your office', off) + fold('Business partners', deal) + fold('Suppliers', g.learning() ? [] : sup) + sec('Money', bank) + fold('Regular customers', reg);
     }
     const count = () => { const g = sim(), s0 = g.S, D1 = Object.values(s0.deals).filter(d => d.state === 'open'), off = D1.filter(d => d.ready).length + D1.filter(d => !d.ready && !Object.values(s0.plan).some(p => p.k === 'meet' && s0.deals[p.id] === d)).length + list(e => OFFER.includes(e.type) && !['call', 'met'].includes(e.type)).length, msgs = list(e => !OFFER.includes(e.type) && needs(e)).length + (g.T.ask ? 1 : 0), call = h.mine().lateN(); return { off, msgs, call, all: off + msgs + (call ? 1 : 0) }; };
-    const page = () => { const c = count(), n = x => x ? ` <q>${x}</q>` : ''; return `<div class="ph">${parts('phone', [['msg', `Messages${n(c.msgs)}`, messages], ['off', `Offers${n(c.off)}`, offers], ['who', `Contacts${n(c.call)}`, contacts]])}</div>`; };
+    const page = () => { const c = count(), n = x => x ? ` <q>${x}</q>` : ''; return `<div class="ph"><p class="dim phw8">The clock waits while you read.</p>${parts('phone', [['msg', `Messages${n(c.msgs)}`, messages], ['off', `Offers${n(c.off)}`, offers], ['who', `Contacts${n(c.call)}`, contacts]])}</div>`; };
     // ---- for rent ---------------------------------------------------------------------------------------------
     function lot(id, sure, o) {
       if (!D.LOTS[id]) return ''; const g = sim(), s0 = g.S, L = D.LOTS[id], land = s0.land[id], p = g.landPrice(id), rent = g.lotRent(id), def = D.DEALS[id], dist = D.DISTRICTS[L.dist].name, kv = X => `<div class="kv">${X.filter(Boolean).map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div>`;
@@ -77,10 +76,10 @@
       }
       const c = g.letCost(id), no = g.letNo(id), st = s0.deals[id].state, w = g.worthIt(id), d = s0.deals[id], n = low(D.TYPES[id].name), q = sure === 'let' + id, wait = s0.day < (d.no || 0), busy = Object.values(s0.deals).filter(x => x.state === 'open' || x.sought).length > 1;
       const top = `${h.lots().nav(id)}<p>${h.lots().street(id)}</p>${h.lots().tabs(id, D.TYPES[id].name)}`; if (h.lots().which(id)) return `${top}${h.mine().odd(id)}${h.lots().html(id, sure)}${ground}`;
-      return `${top}<div class="phn place">${PIC(sicon(id), 64)}<span><b>It was made for a ${esc(n)}</b><small>${esc(def.pitch.replace(/[“”]/g, '').slice(0, 150))}</small></span></div>${kv([[`₱${num(c.all)}`, 'to open it'], [`₱${num(c.rent)}`, 'rent a day'], [many(c.days, 'day'), `to build, ${real(secs(c.days * Sim.CYCLE))}`]])}${h.mine().rate(id, id)}${h.mine().odd(id)}<p class="dim">${w && w.grade ? /never/.test(g.backIn(w)) ? 'If it goes as usual, this never earns its money back.' : `Your money comes back ${g.backIn(w)}, if it goes as usual.` : ''} After that you still need a permit and a supplier.</p>
+      return `${top}<div class="phn place">${PIC(sicon(id), 64)}<span><b>It was made for a ${esc(n)}</b><small>${esc(def.pitch.replace(/[“”]/g, '').slice(0, 150))}</small></span></div>${kv([[`₱${num(c.all)}`, 'to open it'], [`₱${num(c.rent)}`, 'rent a day'], [many(c.days, 'day'), 'to build']])}${h.mine().rate(id, id)}${h.mine().odd(id)}<p class="dim">${w && w.grade ? /never/.test(g.backIn(w)) ? 'If it goes as usual, this never earns its money back.' : `Your money comes back ${g.backIn(w)}, if it goes as usual.` : ''} After that you still need a permit and a supplier.</p>
         <button type="button" class="btn go wide lotgo" ${no ? 'disabled' : `data-let="${id}"`}>${q ? `Sure? Pay ₱${num(c.all)} today` : `Rent it and build, ₱${num(c.all)}`}</button>${no ? `<p class="warnt">${no}</p>` : `<p class="dim">That is ₱${num(c.build)} for the builders and ₱${num(c.dep)} for two weeks of rent in advance.</p>`}
         ${o.learn ? '' : `<section class="phs"><h3>Or talk first</h3><p>No rent in advance, sometimes a better price, and you find out what is wrong with it. It takes some days.</p>${st === 'open' ? `<button type="button" class="btn soft" data-go="deals:${id}">Talk to ${esc(g.who(id))}</button>` : d.sought ? '<p class="goodt">Someone will call you tomorrow.</p>' : `<button type="button" class="btn soft" data-seek2="${id}" ${busy || wait || !g.unlocked('offers') && s0.shops.length < 2 ? 'disabled' : ''}>${wait ? `Ask again on ${dt(d.no)}` : busy ? 'Finish your other talks first' : 'Ask who owns it'}</button>`}</section>`}${ground}`;
     }
-    return { page, lot, count, timers, leftT, real };
+    return { page, lot, count, timers, leftT };
   };
 })(this);

@@ -79,13 +79,14 @@ Open `index.html` in a browser.
 - `src/purse.js`: your money on the top left, and what flies in and out of it.
 - `src/dues.js`: what has to be paid and when, the tax line by line, and the warnings. It never moves money. Also runs in Node.
 - `src/duesview.js`: the pages that explain it. Only returns HTML.
+- `src/lead.js`: the biggest danger for the line on top, what you keep on each sale, how many customers a higher price scares away at first, an honest forecast for the next business (tried on a copy of the game), and why your money moved. Also runs in Node.
 - `src/builtview.js`: the moment something is ready, and every business then and now. Only returns HTML.
 - `docs/FEATURES.md`: every feature, where it is, and how you know it works.
 
 ## Tests
 
 - `node test/bot.js 200` plays 200 days with four strategies. Add a name to run one: `node test/bot.js 200 careful`.
-- `node test/ui.js` clicks through the real page. Needs Playwright. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
+- `node test/ui.js` clicks through the real page. Needs Playwright. Tests whose name begins with `idle:` play the game as it is now, where the days run by themselves. The others use the old way that stops every evening. Add part of a name to run some: `node test/ui.js salaries`. To split them over three windows: `node test/ui.js '' 1/3`, then `2/3` and `3/3`.
 - `node test/opens.js` checks what opens after the first steps, and that offers wait for the first step in the tree.
 - `node test/staffs.js` checks teams and rooms: who is paid, what each new person adds, and who takes over when somebody leaves.
 - `node test/check.js` checks that: thieves are found most of the time, honest people are never blamed.
@@ -97,6 +98,7 @@ Open `index.html` in a browser.
 - `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
 - `node test/agenda.js` checks the meetings: every topic, with the team and the board, true numbers, and that talking changes nothing.
 - `node test/moves.js` checks moving people: full shops, changing places, store managers, what you leave behind.
+- `node test/lead.js` checks the line on top, the forecast against what really happens, big price jumps, collapsing, and the way from profit to money.
 - `node test/steer.js` checks the goal in the tree, the road to it, and the next thing to do.
 - `node test/dues.js` checks due dates, the tax, the warnings, and the moment for new equipment.
 - `node test/ups.js` checks before and after an upgrade, also against the same game without it.

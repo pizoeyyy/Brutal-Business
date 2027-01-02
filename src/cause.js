@@ -110,7 +110,7 @@
     dkLate(p) { return P.find(d => d.k === p.k).late[1]; },
     dkBegin(p) { const d = P.find(d => d.k === p.k); return d.steps && !p.at ? p.due - d.steps.reduce((a, x) => a + x[1], 0) : p.due; }, // the last day to start
     dkIdle() { // the figure on top of the desk: { all, L: [[paper, pesos]] }, if you do nothing for a week
-      const S = this.S, L = []; for (const p of this.dkMine()) { const d = P.find(d => d.k === p.k), v = this.dkLose(p), part = p.due <= S.day + WEEK ? 1 : d.steps && this.dkBegin(p) < S.day + WEEK ? .5 : 0; if (v * part < -20) L.push([p, v * part]); } L.sort((a, b) => a[1] - b[1]); return { all: L.reduce((a, x) => a + x[1], 0), L };
+      const S = this.S, L = []; for (const p of this.dkMine()) { const d = P.find(d => d.k === p.k), v = this.dkLose(p), part = p.due <= S.day + WEEK || d.steps && this.dkBegin(p) < S.day + WEEK ? 1 : 0; if (v * part < -20) L.push([p, v * part]); } L.sort((a, b) => a[1] - b[1]); return { all: L.reduce((a, x) => a + x[1], 0), L };
     },
     dkKnow(p) { // what you can know before you decide: [text]. The clues are true
       const d = P.find(d => d.k === p.k), L = []; if (p.tr) d.o.forEach((o, i) => { const t = o.hint && p.tr[i] !== undefined && o.hint[p.tr[i] ? 0 : 1]; if (t) L.push(this.dkText(p, t)); }); return L;

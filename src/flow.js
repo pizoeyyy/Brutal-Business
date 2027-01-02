@@ -39,10 +39,9 @@
     take(n) { const S = this.S, e = (S.inbox || []).find(x => x.mn === n); if (!e) return null; S.inbox = S.inbox.filter(x => x !== e); delete e.till; S.events.unshift(e); return e; }, // open a message
     // ---- what happens by itself ----------------------------------------------------------------
     flowNight() { // after closing, when nobody stops to plan
-      const S = this.S, G = S.guide, nx = S.day + 1, L = S.ledger[S.ledger.length - 1];
+      const S = this.S, G = S.guide, L = S.ledger[S.ledger.length - 1]; // when to rest is up to you. With no energy left you collapse
       S.past = { day: S.day, cash: S.cash, dawn: S.dawn, act: S.act, did: S.did, l: L && L.day === S.day ? JSON.parse(JSON.stringify(L)) : null, jobs: S.jobs };
       if (G && G.fresh && this.few()) S.events.push({ type: 'note', t: 'New: ' + G.fresh[0][0].toLowerCase() + G.fresh[0].slice(1), x: G.fresh[1], go: G.fresh[2], news: 1 });
-      const pl = this.planFor(nx), alone = !S.shops.every(x => this.idle(x, nx) || this.staffOn(x, nx).length); if (!S.plan[nx] && pl.k === 'shop' && S.health < (alone ? 22 : 36)) { S.plan[nx] = { k: 'rest' }; this.say('You are worn out, so you stay home tomorrow.'); } // the same rule as in the evening
     },
     pack() { // the whole game in the middle of a day, so that nothing you did today is lost
       const S = this.S, T = this.T; if (!S.flow || S.phase !== 'day') { const x = { ...S }; delete x.mid; return x; } const G = T.guest; return { ...S, mid: { t: S.t, acted: T.acted, shops: T.shops, go: T.walkers.filter(w => w.st === 'go'), guest: G && { ...G, w: undefined }, asks: T.asks, askFrom: T.askFrom } };

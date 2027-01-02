@@ -20,7 +20,11 @@
     const diff = d => d === null || Math.abs(d) < 50 ? '' : `<b class="${d > 0 ? 'goodt' : 'badt'}">₱${num(Math.abs(d))} ${d > 0 ? 'more' : 'less'}</b> than `;
     function card(s) { // s: one shop, or nothing for all of them
       const x = two(sim(), s, root.Sim); if (!x) return ''; if (tab === 'cost') return cardCost(s); if (tab === 'both') return cardBoth(s, x); const c = diff(x.d), full = x.days > 6, when = x.ago < 1 ? 'Today’s' : x.ago === 1 ? 'Yesterday’s' : 'Last day’s';
-      return `<span class="pfr"><span><b>${x.back ? 'Last week’s' : 'This week’s'} profit</b><small>${full || x.back ? '' : `After ${many(x.days, 'day')}. `}${c ? `${c}${full || x.back ? 'the week before' : 'last week by then'}` : ''}</small></span><strong class="${red(x.kept)}">${sgn(x.kept)}</strong></span><span class="pfr y"><span><b>${when} profit</b><small>${x.yn === null ? '' : x.open ? many(x.yn, 'customer') : 'Closed'}</small></span><strong class="${red(x.y)}">${sgn(x.y)}</strong></span>`;
+      return `<span class="pfr"><span><b>${x.back ? 'Last week’s' : 'This week’s'} profit</b><small>${full || x.back ? '' : `After ${many(x.days, 'day')}. `}${c ? `${c}${full || x.back ? 'the week before' : 'last week by then'}` : ''}</small></span><strong class="${red(x.kept)}">${sgn(x.kept)}</strong></span><span class="pfr y"><span><b>${when} profit</b><small>${x.yn === null ? '' : x.open ? many(x.yn, 'customer') : 'Closed'}</small></span><strong class="${red(x.y)}">${sgn(x.y)}</strong></span>${hand(s)}`;
+    }
+    function hand(s) { // what reached your hand. Not the same as the profit of the shop, and here is why
+      const g = sim(), c = g.cashPast && S().flow && (!s || S().shops.length < 2) ? g.cashPast() : null; if (!c || Math.abs(c.cash - c.shops) < 20) return ''; const L = c.L.slice(0, 2).map(([t, n]) => `${n < 0 ? '−' : '+'}₱${num(Math.abs(n))} ${t}`);
+      return `<span class="pfr y"><span><b>In your hand</b><small>${L.length ? L.join(', ') : 'After everything else you pay'}</small></span><strong class="${red(c.cash)}">${c.cash > 0 ? '+' : ''}${sgn(c.cash)}</strong></span>`;
     }
     const about = n => `<i>about</i> ₱${num(n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50)}`, sumOf = (X, k = 'sum') => X.reduce((a, x) => a + (x[k] || 0), 0);
     function cardCost(s) { // this week and tomorrow, as a forecast
