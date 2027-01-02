@@ -548,3 +548,4 @@ Hard for the right reasons: you see what is coming, and then it is your decision
 | 371 | Somebody for payday | Phone, Money | A bookkeeper, or the accountant, pays everyone, sees a week before that the money will not be enough, and lends nobody more than they earned already |
 | 372 | Working out the salaries | My desk | Without a bookkeeper it is a paper on your desk every two weeks, for everybody whose shop has no boss, from six people. Left alone, people get the wrong pay |
 | 373 | New people on one paper | My desk | Several new people are signed up together. With H.R. it happens without you |
+| 374 | Music that stays | Everywhere. More, Settings turns it off | It comes back at the first tap in a saved game, and after a call or another app. It is silent while you are away, and your choice to turn it off is kept |

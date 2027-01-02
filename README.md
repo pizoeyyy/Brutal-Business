@@ -75,7 +75,7 @@ Open `index.html` in a browser.
 - `src/view.js`: draws the town on a canvas. Under the 3D town it only draws names, signs and marks.
 - `src/town3.js`: the town in 3D. Its pen takes the drawings of `view.js` and makes solid shapes out of them, so a new building is still drawn only once, in `view.js`. Loaded with `src/three.min.js` a second after the game has started, and only when the device has a graphics chip. Without one, when it runs too slowly, or when the player says so in the settings, the drawn town stays.
 - `src/ui.js`, `src/style.css`: week board, panels, events, saves.
-- `src/sound.js`: a generated tune, and the recorded sounds in `sounds/` (made with ElevenLabs). A soft tone takes their place if they do not load, for example when you open the file directly.
+- `src/sound.js`: a generated tune, and the recorded sounds in `sounds/` (made with ElevenLabs). A soft tone takes their place if they do not load, for example when you open the file directly. Every tap wakes the sound again if the phone took it away.
 - `src/purse.js`: your money on the top left, and what flies in and out of it.
 - `src/dues.js`: what has to be paid and when, the tax line by line, and the warnings. It never moves money. Also runs in Node.
 - `src/duesview.js`: the pages that explain it. Only returns HTML.
