@@ -12,7 +12,7 @@
     // ---- everything that takes time: { k, t, s, day, at, all, attr, pic, lot } ----------------------------------
     function timers() {
       const g = sim(), s0 = g.S, L = [], put = x => L.push(x), a = s0.act;
-      const plan = (x, day) => { const o = g.actions(day).find(b => b.k === x.k && b.id === x.id && b.st === x.st), P = x.k === 'meet'; if (!o && day !== s0.day) return; const place = g.placeOf(x); put({ k: P ? 'meet' : 'go', t: P ? `Meeting ${esc(g.who(x.id))}` : esc(o ? o.label : s0.did || 'An errand'), s: day === s0.day ? 'You are on your way' : `${dn(day)}. You go there, not to your shop`, day, at: 26, all: day === s0.day ? 26 : 0, attr: `data-cal="${Math.max(day, s0.day + 1)}"`, pic: P ? dealFace(x.id, 1, 44) : tile(ic(x.k === 'bank' ? I.money : I.deal, 24)), lot: place }); };
+      const plan = (x, day) => { const o = g.actions(day).find(b => b.k === x.k && b.id === x.id && b.st === x.st), P = x.k === 'meet'; if (!o && day !== s0.day) return; const place = g.placeOf(x); put({ k: P ? 'meet' : 'go', t: P ? `Meeting ${esc(g.who(x.id))}` : esc(o ? o.label : s0.did || 'An errand'), s: day === s0.day ? 'You are on your way' : `${dn(day)}. ${g.hdGoer(x) ? `You go there yourself, or you send ${esc(g.hdGoer(x).name)}` : 'You go there, not to your shop'}`, day, at: 26, all: day === s0.day ? 26 : 0, attr: `data-cal="${Math.max(day, s0.day + 1)}"`, pic: P ? dealFace(x.id, 1, 44) : tile(ic(x.k === 'bank' ? I.money : I.deal, 24)), lot: place }); };
       if (s0.phase === 'day' && a && !['shop', 'rest'].includes(a.k) && !g.T.acted) plan(a, s0.day);
       for (const d of Object.keys(s0.plan).map(Number).sort((x, y) => x - y)) if (d > s0.day && !['shop', 'rest'].includes(s0.plan[d].k)) plan(s0.plan[d], d);
       for (const id in s0.deals) { const d = s0.deals[id]; if (d.state === 'signed' && d.paid && d.build > 0 && !d.hole) put({ k: 'site', t: `Building the ${esc(low(tname(id)))}`, s: 'The builders are there', day: s0.day + d.build, at: 0, all: Math.ceil(D.DEALS[id].build) * Sim.CYCLE, attr: `data-site="${id}"`, pic: PIC(sicon(id), 44), lot: id, sign: 1 }); }
@@ -33,14 +33,15 @@
     function msg(e) {
       const p = preview(e); if (!p) return ''; const d = S().day;
       if (e.news) return `<div class="phn">${tile(ic(I.done, 24))}<span><b>${esc(p.t)}</b><small>${esc(e.x)}</small>${e.go ? `<button type="button" class="btn soft" data-phgo="${e.mn}">${esc(e.go[0])}</button>` : ''}</span><button type="button" class="x" data-phx="${e.mn}" aria-label="Put away">${ic(I.close, 18)}</button></div>`;
-      return row(`<i class="phf">${p.pic || ic(I.book, 24)}</i>`, esc(p.t), e.type === 'thieves' && g1().shop(e.id) ? `${esc(tname(e.id))}. They took ₱${num(e.cash + e.goods)}, and broke things for ₱${num(e.dmg)}` : esc(p.x), `data-msg="${e.mn}"`, e.till ? `<em class="phl ${e.till - d < 2 ? 'hot' : ''}" data-left="${e.till + 1}|0">${leftT(e.till + 1, 0)}</em>` : '', red(e) ? 'redr' : e.till ? 'ask' : '');
+      return row(`<i class="phf">${p.pic || ic(I.book, 24)}</i>`, esc(p.t), h.hv().sender(e) + (e.type === 'thieves' && g1().shop(e.id) ? `${esc(tname(e.id))}. They took ₱${num(e.cash + e.goods)}, and broke things for ₱${num(e.dmg)}` : esc(p.x)), `data-msg="${e.mn}"`, e.till ? `<em class="phl ${e.till - d < 2 ? 'hot' : ''}" data-left="${e.till + 1}|0">${leftT(e.till + 1, 0)}</em>` : '', red(e) ? 'redr' : e.till ? 'ask' : '');
     }
     const asked = () => { const a = sim().T.ask; if (!a) return ''; const n = a.L.length, x = a.L[0], t = a.k === 'stock' ? n > 1 ? `${n} shops are running out` : `Only ${x.left} ${esc(x.item)}s left` : a.k === 'fix' ? n > 1 ? `${n} shops need repairs` : 'Something is worn out' : 'We would like to buy something'; return row(pface(a.by, 1, 44), esc(a.by.name), `“${t}.” About ₱${num(a.c)}`, 'data-askopen="1"', left(S().day, 60), 'ask'); };
     // ---- the pages -------------------------------------------------------------------------------------------
     function status() { // what takes time, and what you have to pay
       const g = sim(), s0 = g.S, T = timers(), due = g.dues().filter(x => x.left < 15 && x.k !== '56').slice(0, 3);
-      return sec('On its way', T.slice(0, 9).map(x => row(x.pic, x.t, x.s, x.attr, left(x.day, x.at), '', x.all ? part(g.tillDay(x.day, x.at), x.all) : ''))) +
-        sec('You have to pay', due.map(x => row(tile(ic(I.money, 24)), esc(x.name), x.short ? '<span class="badt">Not enough money yet</span>' : 'You can pay this', 'data-hub="money|dues"', `<em class="phl ${x.short ? 'hot' : ''}"><b>₱${num(x.amt)}</b><small>${x.day === s0.day ? 'today' : when(x.day)}</small></em>`)));
+      const way = T.slice(0, 14).map(x => row(x.pic, x.t, x.s, x.attr, left(x.day, x.at), '', x.all ? part(g.tillDay(x.day, x.at), x.all) : '')), few = way.length > 4 && g.stageNo() > 3 ? 2 : way.length; // with many shops, something is always being built
+      return (way.length > few ? sec('On its way', way.slice(0, few).concat(`<details class="more" data-keep="phway"><summary>${way.length - few} more on the way</summary>${way.slice(few).join('')}</details>`)) : sec('On its way', way)) +
+        sec('You have to pay', due.map(x => row(tile(ic(I.money, 24)), esc(x.name), x.short ? '<span class="badt">Not enough money yet</span>' : h.hv().pays(x), 'data-hub="money|dues"', `<em class="phl ${x.short ? 'hot' : ''}"><b>₱${num(x.amt)}</b><small>${x.day === s0.day ? 'today' : when(x.day)}</small></em>`)));
     }
     function offers() {
       const g = sim(), s0 = g.S, X = s0.deals, open = Object.keys(X).filter(k => X[k].state === 'open').sort((a, b) => X[a].until - X[b].until), sg = Object.keys(X).filter(k => X[k].state === 'signed');
@@ -53,7 +54,7 @@
     const needs = e => !!(e.till || e.warn || g1().alarmOf(e)); // only these are counted
     function messages() {
       const g = sim(), s0 = g.S, M = list(e => !OFFER.includes(e.type) && needs(e)).map(msg).filter(Boolean), K = list(e => !OFFER.includes(e.type) && !needs(e)).map(msg).filter(Boolean), a = asked(), easy = list(e => !OFFER.includes(e.type) && !needs(e)).length; if (a) M.unshift(a);
-      const F = s0.feed.slice(0, h.allFeed() ? 60 : 12); let day = -1; return sec('Needs your answer', M, 'Nobody is waiting for you.') + status() + fold('Just to know', K.length > 3 && easy > 2 ? K.concat('<button type="button" class="link in" data-phclear="1">Put them all away</button>') : K) +
+      const F = s0.feed.slice(0, h.allFeed() ? 60 : 12); let day = -1; return sec('Needs your answer', M, 'Nobody is waiting for you.') + h.hv().phone() + status() + fold('Just to know', K.length > 3 && easy > 2 ? K.concat('<button type="button" class="link in" data-phclear="1">Put them all away</button>') : K) +
         (F.length ? `<details class="more" data-keep="phh"><summary>What happened</summary>${h.paper() ? row(tile(ic(I.book, 24)), 'The Barangay Times', 'Yesterday’s paper', 'data-phpaper="1"') : ''}${F.map(f => { const t = f.day !== day ? `<h4>${f.day === s0.day ? 'Today' : f.day ? `${dn(f.day)}, ${dt(f.day)}` : 'Before you opened'}</h4>` : ''; day = f.day; return `${t}<p class="phw ${f.kind}">${esc(f.text)}</p>`; }).join('')}${s0.feed.length > F.length ? '<button type="button" class="link in" data-phmore="1">See older ones</button>' : ''}</details>` : '');
     }
     function contacts() {

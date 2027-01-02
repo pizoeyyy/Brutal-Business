@@ -537,3 +537,14 @@ Hard for the right reasons: you see what is coming, and then it is your decision
 | 360 | An honest forecast for a new place | For rent, Deals | When supplies had become dearer, nearly every place was called “maybe never” worth its money. It now counts that a new shop asks today’s prices too |
 | 361 | The office comes sooner | The six stages | With a fourth shop, or three people in the office |
 | 362 | Your decision of the day | My desk | In a big company, the one big thing you have time for stands on the desk |
+| 363 | Your people take things off your desk | Phone, My desk | Sick calls, days off, a broken machine, a sudden order: whoever runs the shop answers, or your office. You read it under “Done for you”. Alone with one shop, everything still comes to you |
+| 364 | They may spend so much without you | My desk, Who does what | Four sums to choose from. It grows with your sales until you choose one. Above it they ask you, and say what they would do |
+| 365 | Who does what | My desk | Every kind of question has They or Me. What nobody can do yet names the person you would need |
+| 366 | Let them do it | On a message | Who could answer it, and what they would say. Hand over this one, or all of them from now on |
+| 367 | A desk that grows with you | My desk | First you do everything. Later you see decisions, things to sign, and what was done without you. Then every business in one line, the one that needs you first |
+| 368 | Your week on Monday | Phone | From the fourth stage: all businesses together, the best one, and who lost money |
+| 369 | Days off the way companies do it | Phone, Who does what | The boss of the shop decides. When too few people would be left, H.R. finds other days. Without H.R. it comes to you |
+| 370 | Raises the way companies do it | Phone, Who does what | The boss up to the usual pay, H.R. above it, and you when four weeks of it are more than your limit |
+| 371 | Somebody for payday | Phone, Money | A bookkeeper, or the accountant, pays everyone, sees a week before that the money will not be enough, and lends nobody more than they earned already |
+| 372 | Working out the salaries | My desk | Without a bookkeeper it is a paper on your desk every two weeks, for everybody whose shop has no boss, from six people. Left alone, people get the wrong pay |
+| 373 | New people on one paper | My desk | Several new people are signed up together. With H.R. it happens without you |

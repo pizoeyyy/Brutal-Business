@@ -2,7 +2,8 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, D = node ? require('./more.js') : root.DATA, { P, STAGE } = node ? require('./papers.js') : root.PAPERS, BY = {}; for (const p of P) BY[p.k] = p;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), low = t => t[0].toLowerCase() + t.slice(1), up = t => t ? t[0].toUpperCase() + t.slice(1) : '', near = n => { const a = Math.abs(n), s = a < 1000 ? 10 : a < 20000 ? 50 : a < 200000 ? 500 : 5000; return Math.round(n / s) * s; };
-  const MOST = 8, NIGHT = 5, LEAST = .5, ALSO = { bookkeeper: 'accountant', accountant: 'bookkeeper', care: 'marketing', marketing: 'care', liaison: 'lawyer', lawyer: 'liaison', hr: 'ops', trainer: 'hr', auditor: 'accountant', buyer: 'ops', ops: 'liaison' }; // who does it when nobody has the job: half as quick
+  const MOST = 8, NIGHT = 5, LEAST = .5, ALSO = { bookkeeper: ['accountant', 'auditor'], accountant: ['bookkeeper', 'auditor'], care: ['marketing'], marketing: ['care'], liaison: ['lawyer', 'ops'], lawyer: ['liaison'], hr: ['ops', 'trainer'], trainer: ['hr'], auditor: ['accountant', 'bookkeeper'], buyer: ['ops'], ops: ['liaison'] }; // who does it when nobody has the job: half as quick. And everybody in an office can stand in a line at city hall
+  const names = L => L.length > 3 ? `${L.length} new people` : L.length < 2 ? L[0] || 'Somebody' : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
   const WORTH = { rep: .2, mood: .9, h: -.1, who: .35, me: .02 };
   const add = {
     dkOn() { return !!this.S.flow && this.S.idle !== undefined; },
@@ -21,7 +22,7 @@
     dkText(p, t) { return up(String(t || '').replace(/\{(\w+)\}/g, (_, w) => p.w[w] || '')); },
     dkLow(p, t) { const x = this.dkText(p, t); return [p.w.who, p.w.who2, p.w.sup, p.w.pal].some(w => w && x.startsWith(w)) ? x : low(x); }, // in the middle of a sentence: a name keeps its capital
     dkOpts(p) { // what can be done with it: [{ i, t, fx }]
-      const d = BY[p.k]; if (p.need) return [{ t: 'Take care of it yourself', fx: { h: 1 }, own: 1 }, { t: 'Pay somebody to do it', fx: { m: -.15 } }].map((o, i) => ({ i, ...o })); if (!d.duty) return d.o.map((o, i) => ({ i, ...o })); const c = d.cost || 0; return [{ t: 'Do it yourself', fx: { h: d.h, ...(c ? { m: -c } : {}) }, own: 1 }, { t: 'Pay somebody outside', fx: { m: -(c + d.fee) } }, ...(d.more || []).map(([t, fx]) => ({ t, fx }))].map((o, i) => ({ i, ...o }));
+      const d = BY[p.k]; if (p.need) return [{ t: 'Take care of it yourself', fx: { h: 1 }, own: 1 }, { t: 'Pay somebody to do it', fx: { m: -.15 } }].map((o, i) => ({ i, ...o })); if (!d.duty) return d.o.map((o, i) => ({ i, ...o })); const c = d.cost || 0; return [{ t: 'Do it yourself', fx: { h: d.h + .5 * Math.max(0, (p.ids || []).length - 1), ...(c ? { m: -c } : {}) }, own: 1 }, { t: 'Pay somebody outside', fx: { m: -(c + d.fee) } }, ...(d.more || []).map(([t, fx]) => ({ t, fx }))].map((o, i) => ({ i, ...o }));
     },
     dkPeso(p, m) { return near(m * p.u); },
     dkGain(fx, bold) { // what an option is worth, as somebody who knows the business sees it. 1 = one normal day
@@ -33,7 +34,7 @@
       for (const k of ['dem', 'cost', 'svc']) if (fx[k]) K.mods.push({ k, v: fx[k][0], till: S.day + Math.round(fx[k][1]), shop: p.all ? 0 : p.shop, t: this.dkText(p, BY[p.k].t) });
       if (fx.mood) for (const s of L) for (const i of s.staff) if (S.staff[i]) this.warm(S.staff[i], fx.mood); if (fx.who && one) this.warm(one, fx.who); if (fx.rule) K.rules = Math.round((K.rules + fx.rule) * 10) / 10; if (fx.cut) K.rules = Math.round(K.rules * (1 - fx.cut * .5) * 10) / 10;
       if (fx.r && this.rnd() < fx.r[0]) K.later.push({ day: S.day + fx.r[3], t: this.dkText(p, fx.r[1]), fx: fx.r[2], p: { ...p, w: p.w }, r: BY[p.k].r, by: by || 0 });
-      if (BY[p.k].enrol && one) { if (fx.off) one.enr = 0; else { one.enr = 1; this.warm(one, .25); } one.enq = 1; }
+      if (BY[p.k].enrol) for (const q of (p.ids || [p.id]).map(i => S.staff[i]).filter(Boolean)) { if (fx.off) q.enr = 0; else { q.enr = 1; this.warm(q, .25); } q.enq = 1; }
     },
     // ---- official papers: handed in on one day, done many days later ------------------------------------------
     dkSteps(p, o) { const d = BY[p.k], f = o ? o.fx : {}; return !d.steps || f.off ? [] : f.fix ? [['The fixer “knows somebody”', 2]] : d.steps; }, // [[who works on it, days]]
@@ -60,16 +61,18 @@
     },
     // ---- who works on it -----------------------------------------------------------------------------------
     dkBy(id) { const c = this.crew().find(x => x.p.id === id); return c ? c.p : null; },
-    dkRule(role) { return this.dk().rule[role] || 'ask'; }, // ask: they bring you every decision. some: only the big ones. self: they decide alone
+    dkRule(role) { return this.dk().rule[role] || 'some'; }, // ask: they bring you every decision. some: only the big ones. self: they decide alone
     dkSetRule(role, k) { if (!['ask', 'some', 'self'].includes(k)) return false; this.dk().rule[role] = k; for (const p of this.teamOf(role)) p.glad = clamp((p.glad || 0) + (k === 'self' ? .12 : k === 'ask' ? -.08 : .03), -1, 1); return true; },
-    dkFor(p) { const r = BY[p.k].r; if (!r) return []; const A = this.teamOf(r).map(q => ({ q, k: 1 })); return A.length ? A : this.teamOf(ALSO[r] || '').map(q => ({ q, k: .5 })); },
+    dkFor(p) { // who could do it: { q, k: how quick, first: they get it before the others }
+      const d = BY[p.k], r = d.r, of = (x, k) => this.teamOf(x).map(q => ({ q, k })); if (!r) return []; let A = of(r, 1); if (A.length) return A; if (d.steps && !d.tax && (A = of('liaison', .8)).length) return A; for (const x of ALSO[r] || []) if ((A = of(x, .5)).length) return A; return d.steps && !d.tax ? this.crew().map(c => ({ q: c.p, k: .5 })) : [];
+    },
     dkLoad(q) { return this.dk().L.filter(p => p.by === q.id && !p.back).reduce((a, p) => a + p.todo, 0); },
     dkPace(q) { return q.out ? 0 : 4.5 * (.55 + q.skill * .8) * ((q.hard || 0) >= this.S.day ? 1.6 : 1) * Math.pow(.95, this.dk().rules) * (1 + (q.glad || 0) * .15); }, // hours of this work a day
-    dkGive(p, id) { const A = this.dkFor(p), x = id ? A.find(a => a.q.id === id) : A.sort((a, b) => this.dkLoad(a.q) - this.dkLoad(b.q))[0]; if (!x) return false; p.by = x.q.id; p.slow = x.k; delete p.back; return true; },
+    dkGive(p, id) { const A = this.dkFor(p), x = id ? A.find(a => a.q.id === id) : A.find(a => a.first) || A.sort((a, b) => this.dkLoad(a.q) - this.dkLoad(b.q))[0]; if (!x) return false; p.by = x.q.id; p.slow = x.k; delete p.back; return true; },
     dkTake(n) { const p = this.dkPaper(n); if (!p || !p.by || p.at) return false; const q = this.dkBy(p.by); if (q) q.glad = clamp((q.glad || 0) - .05, -1, 1); p.by = 0; p.mine = 1; delete p.back; return true; },
     dkBold(q) { return ((q.id * 2654435761) >>> 0) % 3; }, // 0 careful, 1 in between, 2 bold. It is how they are
     dkThink(p, q) { // what they would do: { i, why }. As good as they are at it, and coloured by how they are
-      if (!p.th || p.th.id !== q.id) { const b = [1.7, 1, .45][this.dkBold(q)], miss = (1.05 - q.skill) * .9 * (p.slow < 1 ? 1.5 : 1), L = this.dkOpts(p).filter(o => !o.own).map(o => ({ i: o.i, fx: o.fx, v: this.dkGain(o.fx, b) + (this.rnd() - .5) * 2 * miss })); if (!L.length) return null; L.sort((a, b) => b.v - a.v); const f = L[0].fx, w = [['r', f.r ? (this.dkGain(f.r[2]) < 0 ? -1 : 1) * f.r[0] * Math.abs(this.dkGain(f.r[2])) : 0], ['m', f.m || 0], ['dem', f.dem ? f.dem[0] * f.dem[1] * .85 : 0], ['cost', f.cost ? -f.cost[0] * f.cost[1] * .9 : 0], ['svc', f.svc ? f.svc[0] * f.svc[1] * .35 : 0], ['rep', (f.rep || 0) * .2], ['mood', (f.mood || 0) * .9]].sort((a, b) => b[1] - a[1])[0]; p.th = { id: q.id, i: L[0].i, why: w[1] > .05 ? w[0] : 'least', sure: L[1] ? L[0].v - L[1].v > .8 : true }; } return p.th;
+      if (!p.th || p.th.id !== q.id) { const b = [1.7, 1, .45][this.dkBold(q)], miss = (1.05 - q.skill) * .9 * (p.slow < 1 ? 1.5 : 1), L = this.dkOpts(p).filter(o => !o.own && !o.fx.come).map(o => ({ i: o.i, fx: o.fx, v: this.dkGain(o.fx, b) + (this.rnd() - .5) * 2 * miss })); if (!L.length) return null; L.sort((a, b) => b.v - a.v); const f = L[0].fx, w = [['r', f.r ? (this.dkGain(f.r[2]) < 0 ? -1 : 1) * f.r[0] * Math.abs(this.dkGain(f.r[2])) : 0], ['m', f.m || 0], ['dem', f.dem ? f.dem[0] * f.dem[1] * .85 : 0], ['cost', f.cost ? -f.cost[0] * f.cost[1] * .9 : 0], ['svc', f.svc ? f.svc[0] * f.svc[1] * .35 : 0], ['rep', (f.rep || 0) * .2], ['mood', (f.mood || 0) * .9]].sort((a, b) => b[1] - a[1])[0]; p.th = { id: q.id, i: L[0].i, why: w[1] > .05 ? w[0] : 'least', sure: L[1] ? L[0].v - L[1].v > .8 : true }; } return p.th;
     },
     dkOdds(p, o) { // how likely the bad or good turn is, as far as anybody here knows: { lo, hi } or null. Only somebody who does this for a living can tell
       if (!o.fx.r) return null; const A = this.dkFor(p).sort((a, b) => b.q.skill * b.k - a.q.skill * a.k)[0]; if (!A) return null; const w = (1.05 - A.q.skill) * .35 / A.k, h = ((p.n * 31 + o.i * 17 + A.q.id) % 11) / 10 - .5, c = clamp(o.fx.r[0] + h * w, .03, .97); return { lo: clamp(c - w / 2, .02, .95), hi: clamp(c + w / 2, .05, .98), q: A.q };
@@ -107,14 +110,22 @@
     dkNight() {
       const S = this.S, K = this.dk(), a = S.act || {}; K.h = clamp(K.h + (S.sick > 0 ? 0 : a.k === 'rest' ? 4 : 1), 0, MOST); K.mods = K.mods.filter(m => m.till > S.day); delete S.knock; const T = [];
       for (const x of K.later.filter(x => x.day <= S.day)) { K.later = K.later.filter(q => q !== x); if (!x.p.all && !this.shop(x.p.shop)) continue; const g = this.dkGain(x.fx), u = this.dkPeso(x.p, x.fx.m || 0); this.dkDo(x.p, x.fx); K.log.unshift({ n: x.p.n, day: S.day, k: x.p.k, t: x.t, came: 1, good: g > 0, m: u, of: this.dkLow(x.p, BY[x.p.k].t) }); K.new = (K.new || 0) + 1; T.push([`${x.t}.${u ? ` ${u < 0 ? 'It costs' : 'It brings'} ₱${Math.abs(u).toLocaleString('en-US')}.` : ''}`, g < 0 ? 'bad' : 'good']); }
-      this.dkOffices(T); this.dkWork(); for (const p of K.L.slice()) { if (!p.all && !this.shop(p.shop) || BY[p.k].enrol && !S.staff[p.id]) { K.L = K.L.filter(q => q !== p); continue; } if (p.by && !this.dkBy(p.by)) { p.by = 0; this.dkGive(p); } if (S.day < p.due || p.at && !p.need) continue; const L = BY[p.k].late, u = this.dkPeso(p, L[1].m || 0), g = this.dkGain(L[1]); this.dkDo(p, L[1]); this.dkDone(p, '', '', { late: this.dkText(p, L[0]), m: u, good: g >= 0 }); K.new = (K.new || 0) + 1; if (g < -.2) T.push([`Too late: ${this.dkLow(p, L[0])}.${u < 0 ? ` It costs ₱${Math.abs(u).toLocaleString('en-US')}.` : ''}`, 'bad']); }
+      this.dkOffices(T); this.dkWork(); for (const p of K.L.slice()) { if (!p.all && !this.shop(p.shop) || BY[p.k].enrol && !this.dkNames(p).length) { K.L = K.L.filter(q => q !== p); continue; } if (BY[p.k].duty && !p.by && !p.mine && !p.at && !p.back) this.dkGive(p); if (p.by && !this.dkBy(p.by)) { p.by = 0; this.dkGive(p); } if (S.day < p.due || p.at && !p.need) continue; const L = BY[p.k].late, u = this.dkPeso(p, L[1].m || 0), g = this.dkGain(L[1]); this.dkDo(p, L[1]); this.dkDone(p, '', '', { late: this.dkText(p, L[0]), m: u, good: g >= 0 }); K.new = (K.new || 0) + 1; if (g < -.2) T.push([`Too late: ${this.dkLow(p, L[0])}.${u < 0 ? ` It costs ₱${Math.abs(u).toLocaleString('en-US')}.` : ''}`, 'bad']); }
       if (T.length) { const x = T.find(q => q[1] === 'bad') || T[0]; this.say(x[0] + (T.length > 1 ? ` ${T.length - 1} more on your desk.` : ''), x[1]); } // one line a night, the rest is on the desk
       const on = S.shops.reduce((n, s) => n + s.staff.reduce((m, i) => m + (S.staff[i] && S.staff[i].enr ? S.staff[i].wage * .08 : 0), 0), 0); if (on > 1) this.book('bills', -Math.round(on));
       if (!this.learning() || S.day > 1) this.dkComing(); const g = this.stageNo(); if (!K.stage) K.stage = g; else if (g > K.stage) { K.stage = g; const x = STAGE[g]; S.events.push({ type: 'note', t: `Your work changes: ${low(x.n)}`, x: x.x, go: ['See what it means', 'desk:road'] }); } else if (g < K.stage - 1) K.stage = g;
     },
+    dkNames(p) { // the people on one sign-up paper who still work for you
+      const S = this.S, L = (p.ids || [p.id]).filter(i => S.staff[i]); if (p.ids && L.length && L.length !== p.ids.length) { p.ids = L; p.id = L[0]; p.w.who = names(L.map(i => S.staff[i].name)); } return L;
+    },
+    dkEnrol(d) { // everybody new goes on one paper
+      const S = this.S, N = S.shops.flatMap(s => s.staff.map(i => [s, S.staff[i]])).filter(([, p]) => p && !p.enq && p.days > 1); if (!N.length) return; for (const [, p] of N) p.enq = 1;
+      if (S.office.hr) { for (const [, p] of N) p.enr = 1; if (this.hdNote) this.hdNote({ k: 'enrol', t: `${names(N.map(x => x[1].name))}: new here`, d: 'Signed up for SSS, PhilHealth and Pag-IBIG', by: S.office.hr.name, id: S.office.hr.id, role: 'hr' }); return; }
+      const ids = N.map(x => x[1].id), old = this.dk().L.find(p => p.k === d.k && !p.at); let p = old; if (old) old.ids = (old.ids || [old.id]).concat(ids); else { p = this.dkNew(d.k, N[0][0], { who: ids[0] }); p.ids = ids; } const L = p.ids.filter(i => S.staff[i]); p.w.who = names(L.map(i => S.staff[i].name)); if (!p.by && !p.mine) this.dkGive(p);
+    },
     dkComing() {
       const S = this.S, K = this.dk(), day = S.day + 1, age = day - (K.since || 0), first = S.shops[0], has = k => K.L.some(p => p.k === k && !(p.at && BY[k].enrol)), dt = D.date(day); if (!first) return;
-      for (const d of P) { if (!d.duty || has(d.k)) continue; const last = K.last[d.k], s = d.all ? first : S.shops.find(s => this.dkFits(d, s)) || null; if (d.enrol) { const q = S.shops.flatMap(s => s.staff.map(i => [s, S.staff[i]])).find(([, p]) => p && !p.enq && p.days > 1); if (q) { q[1].enq = 1; if (S.office.hr) q[1].enr = 1; else this.dkNew(d.k, q[0], { who: q[1].id }); } continue; } if (!s || !this.dkFits(d, s)) continue;
+      for (const d of P) { if (!d.duty || has(d.k) && !d.enrol) continue; const last = K.last[d.k], s = d.all ? first : S.shops.find(s => this.dkFits(d, s)) || null; if (d.enrol) { this.dkEnrol(d); continue; } if (d.pay) { const n = D.isPayday(day + d.d - 1) && !(last > day - 7) ? this.hdPayMine() : 0; if (n > 5) this.dkNew(d.k, first).w.n = n; continue; } if (!s || !this.dkFits(d, s)) continue;
         if (d.at ? last === undefined && age >= d.at : d.jan ? dt.m === 0 && dt.d > 1 && dt.d < 8 && !(last > day - 60) && age > 25 : d.tax ? S.taxDay - day < 17 && S.taxDay - day > 13 && !(last > day - 30) : age >= (d.from || 0) && !(last > day - d.every)) this.dkNew(d.k, s); }
       this.dkQuestions();
     },

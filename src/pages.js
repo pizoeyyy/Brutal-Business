@@ -72,7 +72,7 @@
     const CUT = ['#f7e9c5;#1c2350;Georgia,serif', '#d92f3f;#fff;"Titan One",sans-serif', '#1c2350;#fff;Arial,sans-serif', '#fff;#1c2350;"Courier New",monospace', '#ffd23f;#1c2350;Impact,sans-serif', '#9fd8e6;#1c2350;Georgia,serif', '#e7e2d6;#8e1626;Arial,sans-serif'];
     function letter(e) { // nobody signs it. Letters cut out of newspapers, a line from a typewriter
       const L = sim().letter(e), cut = (t, z) => t.split(' ').map((w, j) => `<span class="cw">${[...w].map((c, i) => { const q = (i * 5 + j * 3 + w.charCodeAt(0) + t.length) % CUT.length, [bg, fg, f] = CUT[q].split(';'); return `<b style="background:${bg};color:${fg};font-family:${f.replace(/"/g, "'")};transform:rotate(${((i * 37 + j * 11) % 13) - 6}deg);font-size:${z + (i * 7 + j) % 5}px">${esc(c)}</b>`; }).join('')}</span>`).join(' ');
-      return `<div class="anon"><h2 id="mt" class="sr">A letter without a name: ${esc(L.join(' '))}</h2><div class="torn" aria-hidden="true"><p>${cut(L[0], 19)}</p><p>${cut(L[1], 26)}</p><p class="place">${cut(L[2], 18)}</p><p class="typed">${esc(L[3])}</p></div><p class="under">No name, no stamp. It was under your door this morning.</p></div>`;
+      return `<div class="anon"><h2 id="mt" class="sr">A letter without a name</h2><p class="sr">${esc(L.join('. ').replace(/\.\./g, '.'))}</p><div class="torn" aria-hidden="true"><p>${cut(L[0], 19)}</p><p>${cut(L[1], 26)}</p><p class="place">${cut(L[2], 18)}</p><p class="typed">${esc(L[3])}</p></div><p class="under">No name, no stamp. It was under your door this morning.</p></div>`;
     }
     return { page, how, marks, example, shopBooks, shopBook, buyBooks, lesson, clue, footage, cctv, letter, NAMES };
   };

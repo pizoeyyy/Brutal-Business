@@ -41,7 +41,7 @@
     },
     dueNight() { // one card at most: the first time you meet a kind of due, and later only when the money is not there
       const S = this.S; if (this.learning() || S.events.some(e => e.type === 'soon')) return; const T = S.dueTold = S.dueTold || {};
-      for (const x of this.dues()) { const far = x.k === 'tax' ? 7 : x.k === 'parts' ? 2 : x.k === '56' ? 0 : 3; if (x.left > far || x.left < 1) continue; const old = T[x.k + (x.kind || '')], first = !old && this.few(), last = x.k === 'tax' && x.left < 3 && old && old[0] === x.day && old[1] > 2; if (old && old[0] === x.day && !last) continue; if (!first && !(S.cash + x.come < x.need)) continue; T[x.k + (x.kind || '')] = [x.day, x.left]; S.events.push({ type: 'soon', k: x.k, kind: x.kind, day: x.day, first }); return; }
+      for (const x of this.dues()) { const far = x.k === 'tax' || x.k === 'pay' && this.hdPayer() ? 7 : x.k === 'parts' ? 2 : x.k === '56' ? 0 : 3; /* somebody who counts sees it a week before */ if (x.left > far || x.left < 1) continue; const old = T[x.k + (x.kind || '')], first = !old && this.few(), last = x.k === 'tax' && x.left < 3 && old && old[0] === x.day && old[1] > 2; if (old && old[0] === x.day && !last) continue; if (!first && !(S.cash + x.come < x.need)) continue; T[x.k + (x.kind || '')] = [x.day, x.left]; S.events.push({ type: 'soon', k: x.k, kind: x.kind, day: x.day, first }); return; }
     },
   };
   const put = Sim => { for (const k in add) { if (Sim.prototype[k]) throw Error('name taken: ' + k); Sim.prototype[k] = add[k]; } };

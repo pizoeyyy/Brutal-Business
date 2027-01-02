@@ -394,13 +394,13 @@
   const gearCost = (type, kind) => START[type] ? STANDCOST[kind] : Math.round((TYPES[type].up[0] + TYPES[type].up[1]) * FIX[kind].part / 100) * 100;
   // People who work for the whole business, not one shop.
   const OFFICE = {
-    bookkeeper: { name: 'Bookkeeper', wage: 520, short: 'Checks the tills in your shops', does: 'Counts one till every day, and works out who is there when money goes missing.', needs: 1, sign: 'Money keeps going missing' },
-    accountant: { name: 'Accountant', wage: 900, short: 'Keeps the books and lowers your tax', does: 'Lowers your tax by about a quarter, notices missing money, and buys better records when you can afford them.', needs: 2, sign: 'You sell more than ₱90,000 a day' },
+    bookkeeper: { name: 'Bookkeeper', wage: 520, short: 'Checks the tills in your shops', does: 'Pays everyone on payday, and sees a week before that the money will not be enough. Counts one till every day, and works out who is there when money goes missing.', needs: 1, sign: 'Money keeps going missing' },
+    accountant: { name: 'Accountant', wage: 900, short: 'Keeps the books and lowers your tax', does: 'Lowers your tax by about a quarter, notices missing money, and buys better records when you can afford them. Also pays everyone on payday, when you have no bookkeeper.', needs: 2, sign: 'You sell more than ₱90,000 a day' },
     marketing: { name: 'Marketing', wage: 850, short: 'Brings more customers', does: 'Brings about 10% more customers to every shop.', needs: 0, sign: 'Your shops have room for more people' },
     buyer: { name: 'Buyer', wage: 800, short: 'Gets supplies cheaper', does: 'Gets about 6% off all your supplies.', needs: 1, sign: 'You spend more than ₱13,000 a day on supplies' },
     trainer: { name: 'Trainer', wage: 750, short: 'Teaches new people faster', does: 'New people learn almost twice as fast and make half the mistakes.', needs: 0, sign: 'You keep hiring' },
     // time: these save your days, not only your money
-    hr: { name: 'H.R.', wage: 950, needs: 1, time: true, short: 'Finds people and checks their past', does: 'Finds people for your empty places, checks their past, answers people who want to leave or need an advance, and pays everyone on payday.', sign: 'You have 6 people or more' },
+    hr: { name: 'H.R.', wage: 950, needs: 1, time: true, short: 'Finds people and checks their past', does: 'Finds people for your empty places and checks their past. Decides about days off and raises when the boss of a shop cannot decide alone, and for shops that nobody runs.', sign: 'You have 6 people or more' },
     ops: { name: 'Operations', wage: 1300, needs: 2, time: true, short: 'Buys and repairs within your budget', does: 'Buys equipment, checks prices, does errands for new shops and orders new versions, within the budget you set.', sign: 'You have 5 shops or more' },
     auditor: { name: 'Auditor', wage: 1200, needs: 2, time: true, short: 'Checks managers and the office for corruption', does: 'Looks for corruption every day. Slow, but never stops looking.', sign: 'Several people decide things for you' },
     care: { name: 'Customer care', wage: 700, needs: 0, short: 'Answers complaints', does: 'Calls people who got a wrong order. You give back half as much, and shops with a bad name slowly recover.', sign: 'Many wrong orders, or big shops with a bad name' },

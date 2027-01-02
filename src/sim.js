@@ -575,10 +575,11 @@
         if (p.away && p.away <= S.day) p.away = 0;
         if (p.quit) { p.quit--; if (!p.quit) { this.remove(p.id); this.say(p.name + ' worked a last day and left.'); } continue; }
         const w = this.where(p.id); let boss = !p.manager && w && this.managerOf(w.id); if (!boss || boss === p) boss = S.office.hr;
-        if (p.days > 18 && S.day - p.asked > 28 && this.rnd() < (.025 + p.skill * p.trained * .035 + p.ambition * .02) * (1 - (p.loyal || 0) * .28)) {
+        if (p.days > 18 && S.day - p.asked > (this.dkOn() && (p.head || p.manager) ? 60 : 28) && this.rnd() < (.025 + p.skill * p.trained * .035 + p.ambition * .02) * (1 - (p.loyal || 0) * .28)) {
           p.asked = S.day; const top = this.market(p), rival = Math.min(top, Math.round(p.wage * (1.12 + this.rnd() * .28) / 10) * 10);
           if (rival < p.wage * 1.05) continue; // already paid what the town pays
           const need = rival * (.93 + this.rnd() * .16 - (p.loyal || 0) * .03);
+          if (boss && this.dkOn()) { S.events.push({ type: 'resign', id: p.id, rival, need, round: 0 }); continue; } // whoever runs the shop talks to them first: handle.js
           if (boss) { if (this.rnd() < .45 + boss.skill * .5) { this.raise(p.id, Math.round(need / 10) * 10); this.say(boss.name + ' talked ' + p.name + ' into staying for ₱' + p.wage + ' a day.'); } else { p.quit = 3; this.say(p.name + ' is leaving. ' + boss.name + ' could not change their mind.', 'bad'); } continue; }
           S.events.push({ type: 'resign', id: p.id, rival, need, round: 0 }); return;
         }
@@ -601,7 +602,7 @@
     }
     payTime() {
       const S = this.S, need = this.payroll(), late = !!S.payLate; delete S.payLate; if (!this.payees().some(p => p.due)) return; if (!late) { S.payDays++; if (S.cash >= need) S.payRow = 0; }
-      if (S.cash >= need && (S.payAuto || S.office.hr || S.stop !== 'day' || S.flow) && S.payDays > 1) { this.payStaff(1); this.say('Payday. You paid your people ₱' + need.toLocaleString('en-US') + '.'); return; }
+      if (S.cash >= need && (S.payAuto || S.office.hr || S.stop !== 'day' || S.flow) && S.payDays > 1 && !this.hdSign()) { const n = this.payees().filter(p => p.due).length; this.payStaff(1); if (!this.hdPaid(n, need)) this.say('Payday. You paid your people ₱' + need.toLocaleString('en-US') + '.'); return; }
       S.events.push(late ? { type: 'payday', late: 1 } : { type: 'payday' }); // late: the day you promised
     }
     warm(p, n) { p.loyal = clamp((p.loyal || 0) + n, -2, 3); } // the relationship: from -2 to 3. It decides who stays. It says nothing about who steals
@@ -631,7 +632,7 @@
       if (D.isPayday(S.day) || S.day < (S.nextAsk || 9) || S.events.some(e => e.type === 'advance')) return;
       const c = P.filter(p => p.days > 5 && !p.adv && S.day - (p.askedAdv || -99) > 24); if (!c.length || this.rnd() > .16 + Math.min(.2, c.length * .02)) return;
       const p = this.pick(c), [n, serious, why] = this.pick(D.ADVANCES), amt = Math.round(p.wage * n / 100) * 100; p.askedAdv = S.day; p.asks = (p.asks || 0) + 1; S.nextAsk = S.day + 6 + Math.floor(this.rnd() * 8);
-      const rule = S.office.hr && S.lendRule === 'ask' ? 'some' : S.lendRule;
+      const rule = S.office.hr && S.lendRule === 'ask' && !this.dkOn() ? 'some' : S.lendRule;
       if (rule === 'ask') { S.events.push({ type: 'advance', id: p.id, amt, serious, why }); return; }
       const give = rule === 'some' ? Math.min(amt, p.wage * 3) : 0; if (give && S.cash > give) { this.lend(p, give); p.loyal = clamp((p.loyal || 0) + .3, -2, 3); this.say(p.name + ' took an advance of ₱' + give.toLocaleString('en-US') + '.'); } else p.loyal = clamp((p.loyal || 0) - (serious ? .5 : .2), -2, 3);
     }
@@ -764,5 +765,5 @@
     }
   }
   Sim.MK = { fair: 1, e: 1.6 }; Sim.DAY = DAY; Sim.NIGHT = NIGHT;
-  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./payday.js')(Sim); require('./steer.js')(Sim); require('./moves.js')(Sim); require('./boss.js')(Sim); require('./desk.js')(Sim); require('./ask.js')(Sim); require('./save.js')(Sim); require('./send.js')(Sim); require('./staffs.js')(Sim); require('./check.js')(Sim); require('./table.js')(Sim); require('./agenda.js')(Sim); require('./ripple.js')(Sim); require('./flow.js')(Sim); require('./idle.js')(Sim); require('./tech.js')(Sim); require('./leak.js')(Sim); require('./clash.js'); require('./duty.js')(Sim); require('./angle.js')(Sim); require('./taste.js')(Sim); require('./restview.js')(Sim); require('./payoff.js')(Sim); require('./market.js')(Sim); require('./treat.js')(Sim); require('./expense.js')(Sim); require('./kitchen.js')(Sim); require('./lots.js')(Sim); require('./jar.js')(Sim); require('./ways.js')(Sim); require('./cause.js')(Sim); require('./lead.js')(Sim); require('./alarm.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
+  if (typeof module !== 'undefined') { require('./company.js')(Sim); require('./owner.js')(Sim); require('./economy.js')(Sim); require('./safety.js')(Sim); require('./start.js')(Sim); require('./team.js')(Sim); require('./open.js')(Sim); require('./items.js')(Sim); require('./promo.js')(Sim); require('./why.js')(Sim); require('./choices.js')(Sim); require('./fun.js')(Sim); require('./chart.js')(Sim); require('./days.js')(Sim); require('./office.js')(Sim); require('./books.js')(Sim); require('./grow.js')(Sim); require('./trade.js')(Sim); require('./nights.js')(Sim); require('./tree.js')(Sim); require('./deals.js')(Sim); require('./clues.js')(Sim); require('./stake.js')(Sim); require('./supply.js')(Sim); require('./report.js')(Sim); require('./ups.js')(Sim); require('./dues.js')(Sim); require('./payday.js')(Sim); require('./steer.js')(Sim); require('./moves.js')(Sim); require('./boss.js')(Sim); require('./desk.js')(Sim); require('./ask.js')(Sim); require('./save.js')(Sim); require('./send.js')(Sim); require('./staffs.js')(Sim); require('./check.js')(Sim); require('./table.js')(Sim); require('./agenda.js')(Sim); require('./ripple.js')(Sim); require('./flow.js')(Sim); require('./idle.js')(Sim); require('./tech.js')(Sim); require('./leak.js')(Sim); require('./clash.js'); require('./duty.js')(Sim); require('./angle.js')(Sim); require('./taste.js')(Sim); require('./restview.js')(Sim); require('./payoff.js')(Sim); require('./market.js')(Sim); require('./treat.js')(Sim); require('./expense.js')(Sim); require('./kitchen.js')(Sim); require('./lots.js')(Sim); require('./jar.js')(Sim); require('./ways.js')(Sim); require('./cause.js')(Sim); require('./lead.js')(Sim); require('./alarm.js')(Sim); require('./handle.js')(Sim); module.exports = Sim; } else root.Sim = Sim;
 })(this);

@@ -82,6 +82,8 @@ Open `index.html` in a browser.
 - `src/clash.js`: 20 questions of a growing company, where two good things do not fit together and you hear weeks later what it became. Only content, like `src/papers.js`. How often they come depends on how many shops you have (`src/cause.js`).
 - `src/alarm.js`: what makes the phone glow red: a break-in, somebody who takes your money, a partner who is gone. It stops when you look. Also runs in Node.
 - `src/lead.js`: the biggest danger for the line on top, what you keep on each sale, how many customers a higher price scares away at first, an honest forecast for the next business (tried on a copy of the game), and why your money moved. Also runs in Node.
+- `src/handle.js`: who answers what. The people who run your shops and the people in your office take questions off your desk, up to the sum you allow, and what is too big comes to you with what they would do. Also who pays on payday, and the line for every business. Runs in Node too.
+- `src/handleview.js`: the top of the desk, “Who does what”, and what was done without you. Only returns HTML.
 - `src/builtview.js`: the moment something is ready, and every business then and now. Only returns HTML.
 - `docs/FEATURES.md`: every feature, where it is, and how you know it works.
 
@@ -100,6 +102,7 @@ Open `index.html` in a browser.
 - `node test/payday.js` checks who lends you money on payday, and moving payday to a later date.
 - `node test/agenda.js` checks the meetings: every topic, with the team and the board, true numbers, and that talking changes nothing.
 - `node test/moves.js` checks moving people: full shops, changing places, store managers, what you leave behind.
+- `node test/handle.js` checks who answers what: every message with a good and a bad answer, your limit, taking things back, days off, raises, payday, and the line for every business.
 - `node test/alarm.js` checks the questions of a growing company (every answer, and what it does), the dangers of a big company on the line on top, hard times, and the red phone.
 - `node test/lead.js` checks the line on top, the forecast against what really happens, big price jumps, collapsing, and the way from profit to money.
 - `node test/steer.js` checks the goal in the tree, the road to it, and the next thing to do.

@@ -54,7 +54,7 @@
     leaveAsk() { // at night, now and then
       const S = this.S, P = Object.values(S.staff).filter(p => p.days > 16 && !p.quit && !p.free && !p.manager && !(p.away > S.day)); if (!P.length || S.day < (S.nextLeave || 0) || S.events.length > 1) return;
       const p = this.pick(P), s = this.where(p.id), boss = s && this.managerOf(s.id) || S.office.hr, x = this.pick(LEAVE), from = S.day + (x.hard ? 1 : 3 + Math.floor(this.rnd() * 4)); if (!s) return; S.nextLeave = S.day + 16 + Math.floor(this.rnd() * 14);
-      if (boss && boss !== p) { p.free = { from, until: from + x.n }; this.say(`${boss.name} gave ${p.name} ${x.n} days off.`); return; }
+      if (boss && boss !== p && !this.dkOn()) { p.free = { from, until: from + x.n }; this.say(`${boss.name} gave ${p.name} ${x.n} days off.`); return; }
       S.events.push({ type: 'leave', id: p.id, why: x.why, n: x.n, from, hard: !!x.hard });
     },
     giveLeave(e, how) { // 2: with pay, 1: without, 0: no

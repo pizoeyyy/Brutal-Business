@@ -19,7 +19,7 @@
       if (this.checkRoles().length) for (const s of S.shops) if (!this.checkNo(s) && this.suspect(s).lv > 1) put('check:' + s.id, 'check', this.checkTask('check:' + s.id).days, `Check the money of the ${this.called(s)}`, this.suspect(s).t);
       return T;
     },
-    byId(id, T) { return T.find(t => t.id === id) || this.checkTask(id); }, // any shop can be checked. Only the odd ones are on the list
+    byId(id, T) { const [k, a, b] = id.split(':'); return T.find(t => t.id === id) || this.hdTask && (k === 'own' || k === 'step') && this.hdTask(k === 'own' ? { k: 'errand', id: id.slice(4) } : { k, id: a, st: b }) || this.checkTask(id); }, // any shop can be checked. Only the odd ones are on the list
     inTime(task, p, done) { // an errand of your own list can have a last day, and nobody checks on themselves
       const e = task.kind === 'run' && this.S.errands.find(q => 'own:' + q.id === task.id); return !e || done <= e.until && (e.ok || {}).snoop !== p.id;
     },
