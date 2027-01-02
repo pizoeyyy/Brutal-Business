@@ -17,7 +17,7 @@
     tryCost(x) { return Math.max(300, Math.round(x.p * 14 / 100) * 100); }, // the first ingredients, and what goes wrong while you practise
     itemPrice(x, m) { const p = x.p * ASK[m.ask || 'mid'][0]; return Math.round(p / (p > 300 ? 10 : p > 40 ? 5 : 1)) * (p > 300 ? 10 : p > 40 ? 5 : 1); },
     fits(s, x) { return .5 + this.fate(`menu${s.id}${s.type}${x.k}`); }, // how much the people here like it. Nobody knows before it is tried
-    wants(s, x, m) { const wx = this.weather(this.S.day), w = !x.wx ? 1 : x.wx === '+' ? wx === 'sun' ? 1.35 : wx === 'rain' ? .6 : 1 : wx === 'rain' ? 1.7 : wx === 'sun' ? .75 : 1.1; return this.fits(s, x) * ASK[m.ask || 'mid'][1] * w * (.55 + .45 * m.v); },
+    wants(s, x, m) { const wx = this.weather(this.S.day), w = !x.wx ? 1 : x.wx === '+' ? wx === 'sun' ? 1.35 : wx === 'rain' ? .6 : 1 : wx === 'rain' ? 1.7 : wx === 'sun' ? .75 : 1.1; return this.fits(s, x) * this.hotUp(s, x.k) * ASK[m.ask || 'mid'][1] * w * (.55 + .45 * m.v); },
     mayAdd(s, k) { // empty: yes. Otherwise what is missing
       const x = this.offer1(s, k); if (!x || (s.menu || {})[k]) return 'It is on the menu'; if (x.need && !s.gear[x.need]) return `First buy: ${low(D.GEAR[s.type].find(g => g[0] === x.need)[1])}`; if (this.onMenu(s).length >= this.menuMax(s)) return 'The menu is full. Take something off, or make the shop bigger'; if (this.S.cash < this.tryCost(x)) return `You need ${peso(this.tryCost(x) - this.S.cash)} more`; return '';
     },
@@ -26,7 +26,7 @@
     dropItem(id, k) { const s = this.shop(id), m = s && (s.menu || {})[k]; if (!m) return false; (s.off = s.off || {})[k] = { v: m.v, w: this.weekOf(m) }; delete s.menu[k]; return true; },
     weekOf(m) { return m && m.d ? { ask: m.ask, n: m.n / m.d, rev: m.rev / m.d, got: m.got / m.d } : m && m.was || null; }, // what one ordinary day brought
     // ---- called while the shop is open ------------------------------------------------------------------
-    menuDraw(s) { if (!s.menu) return 1; return this.onMenu(s).reduce((a, [x, m]) => a * (1 + SIZE[x.z].draw * this.fits(s, x) * (.3 + .7 * m.v)), 1); }, // more to choose from, more people
+    menuDraw(s) { if (!s.menu) return 1; return this.onMenu(s).reduce((a, [x, m]) => a * (1 + SIZE[x.z].draw * this.fits(s, x) * this.hotUp(s, x.k) * (.3 + .7 * m.v)), 1); }, // more to choose from, more people
     menuSlow(s) { if (!s.menu) return 1; return this.onMenu(s).reduce((a, [, m]) => a + SLOW + NEW.slow * (1 - m.v), 1); },
     menuMain(s) { if (!s.menu) return 1; return Math.max(.4, this.onMenu(s).reduce((a, [x, m]) => a - SIZE[x.z].only * this.fits(s, x) * ASK[m.ask][1] * (.55 + .45 * m.v), 1)); }, // how many still want the usual
     menuSale(s, r, g) { // what one customer (or one small group) takes beside the usual, or in place of it

@@ -10,16 +10,16 @@
   };
   // each step asks for one thing, and opens one new thing when it is done. days: it moves on by itself after that many
   const STEPS = [
-    { id: 'guess', days: 4, goal: (g, s, t) => `Guess how many ${t.item}s people will buy`, done: g => g.S.guide.stars >= 3, news: ['Your price', (g, s, t) => `You can now change what one ${t.item} costs. Dearer means fewer customers, but more from each.`] },
-    { id: 'price', days: 5, goal: g => g.S.guide.best > 0 ? `Change your price, and keep more than on your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
-    { id: 'gear', days: 5, goal: () => 'Buy one thing for your shop', done: (g, s) => !!s.work || !!s.way || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
+    { id: 'guess', days: 4, goal: (g, s, t) => g.S.flow ? `Earn ₱${g.constructor.FIRST.toLocaleString('en-US')} for your first new equipment` : `Guess how many ${t.item}s people will buy`, done: g => g.S.flow ? g.earned1() >= g.constructor.FIRST : g.S.guide.stars >= 3, news: ['Your price', (g, s, t) => g.S.flow ? `You can now change what one ${t.item} costs, but ask your customers first. You can also buy real equipment. Each piece helps with something else.` : `You can now change what one ${t.item} costs. Dearer means fewer customers, but more from each.`] },
+    { id: 'price', days: 5, goal: g => g.S.flow && !g.priceOk(g.S.shops[0]) ? g.priceWait(g.S.shops[0]).length ? 'Wait and hear what people would pay' : 'Find out what people would pay' : g.S.guide.best > 0 ? `Change your price, and keep more than on your best day: ${peso(g.S.guide.best)}` : 'Find a good price', done: g => g.S.guide.beat, news: ['Better equipment', () => 'You can now buy things for your shop. Each one helps with something else.'] },
+    { id: 'gear', days: 5, goal: g => g.S.flow ? 'Buy your first new equipment' : 'Buy one thing for your shop', done: (g, s) => !!s.work || !!s.way || Object.keys(s.gear).length > 0, news: ['A helper', () => 'You can now hire someone. You are getting tired, and while you work alone, a day off means a closed shop.'] },
     { id: 'help', days: 7, goal: () => 'Hire a helper', done: g => Object.keys(g.S.staff).length > 0, news: ['A day off', (g, s) => { const p = g.S.staff[s.staff[0]]; return `${p ? p.name : 'Your helper'} makes mistakes when alone and new. Work together for a few days. Then stay home, and see how it goes.`; }] },
     { id: 'rest', days: 9, goal: (g, s) => { const p = g.S.staff[s.staff[0]]; return p && g.offOn(p, g.S.day + 1) ? `Stay at the shop tomorrow: it is ${p.name}’s free day` : `Take a day off while ${p ? p.name : 'a helper'} runs the shop`; }, done: g => g.S.guide.off, news: ['Your shop can become something bigger', () => 'It can run without you for a day. That is how it grows. Now choose what it should become. When the first step is done, people will come to you with offers for new businesses.'] },
   ];
   // After the steps, the rest of the game opens one thing at a time, every second evening. Offers do not wait for a day: they come when a shop has taken its first step in the tree
   const EVERY = 2, OPENS = [
     ['tree'], // opens together with the news of the last step
-    ['review', 'The day on one page', 'Every evening now starts with the day review: what you kept, what you have to pay soon, and what is still to decide. The reasons are in the reports.'],
+    ['review', 'The day on one page', 'You now have a day review: what you kept, what you have to pay soon, and what is still to decide. The reasons are in the reports.'],
     ['ads', 'Adverts and events', 'You can now bring more people in, with flyers, music or a sale. Do it when you can serve them: more people do not help if you run out, or if the line is too long.', ['See adverts', 'promo:stand']],
     ['numbers', 'Charts, records and tax', 'Your reports now have charts and a record book, and you can see what tax you will pay. Your plan also says what sold before, and what the sky and the season do.'],
     ['week', 'Your calendar', 'You can now plan more than one day ahead. The calendar also has your people and your suppliers, and it shows on which days you are closed.'],
@@ -103,7 +103,7 @@
     },
     tip0() { const s = this.shop('stand'); return Math.round(this.demand(s, this.S.day + 1, true) * 1.12 / 10) * 10; }, // what an old hand would say before the first day
     nextStep() {
-      const S = this.S, G = S.guide, s = this.shop('stand'), x = this.step(); G.fresh = [x.news[0], x.news[1](this, s, D.TYPES[s.type])]; G.at++; G.since = S.day + 1;
+      const S = this.S, G = S.guide, s = this.shop('stand'), x = this.step(); G.fresh = [x.news[0], x.news[1](this, s, D.TYPES[s.type])]; G.at++; if (S.flow && G.at === 1) G.at = 2; /* no guessing and no puzzle with the price: straight to the equipment */ G.since = S.day + 1;
       while (STEPS[G.at] && G.at > 1 && STEPS[G.at].done(this, s)) { const y = STEPS[G.at]; G.fresh = [y.news[0], y.news[1](this, s, D.TYPES[s.type])]; G.at++; } // done already
       if (!STEPS[G.at] || G.at === STEPS.length - 1 && !Object.keys(S.staff).length) { G.at = STEPS.length; G.fresh = [STEPS[4].news[0], S.staff[s.staff[0]] ? STEPS[4].news[1]() : 'Choose what it should become. When the first step is done, people will come to you with offers for new businesses. Without a helper, your shop is closed when you meet them.', ['Choose', 'shops:stand:tree']]; this.skipGuide(); G.slow = 1; this.unlock('tree'); G.next = S.day + EVERY; }
     },

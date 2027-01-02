@@ -29,6 +29,6 @@
       const just = L.reduce((a, x) => a + x.just, 0);
       return `<div class="side"><h4>Also on the menu</h4>${L.map(({ x, m, day, n, got, left, just: j }) => { const w = g.sideSky(x, nx); return `<button type="button" class="rowb" data-side="${s.id}:${x.k}">${PIC(x.pic, 44)}<span><b>${esc(x.n)}</b><small>${day ? `${n} sold${left ? `, ${left} left over` : ''}` : m.from > g.S.day ? 'From tomorrow' : 'Nothing sold yet'}</small>${w ? `<small class="${w > 0 ? 'goodt' : 'badt'}">${w > 0 ? 'More' : 'Fewer'} people want it tomorrow</small>` : ''}</span><em>₱${num(g.itemPrice(x, m))}${day ? `<small class="${got < 0 ? 'badt' : 'goodt'}">${sgn(got)}</small>` : ''}</em></button>`; }).join('')}<p class="dim">${just ? `<b>${just} ${just === 1 ? 'person' : 'people'}</b> took ${L.length > 1 ? 'one of these' : `the ${low(L[0].x.n)}`} in place of a ${t.item}. ` : ''}You make about as much as people buy. You only choose the price.</p></div>`;
     }
-    return { choose, side, bar, met, step };
+    return { LOOKS, choose, side, bar, met, step };
   };
 })(this);

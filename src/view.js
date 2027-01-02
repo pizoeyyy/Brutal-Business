@@ -113,13 +113,11 @@
   const STALL = { // the five first businesses share a frame and differ in colour, sign and what is on the counter
     stand: { c: '#e8343f', d: '#b01f33', sign: 'PALAMIG', big: 'COLDEST' }, fishball: { c: '#f2a01f', d: '#b5710a', sign: 'FISHBALL', big: 'HOT!' }, sarisari: { c: '#3f7be8', d: '#2653ab', sign: 'SARI-SARI', big: 'OPEN' }, barber: { c: '#1ba39a', d: '#0f716b', sign: 'BARBER', big: 'SHARP' }, phonefix: { c: '#8c4bb0', d: '#5f2c7d', sign: 'PHONE FIX', big: 'FAST FIX' },
   };
-  function counter(g, type, w, d) {
-    const at = u => P(u, d - .3, 21);
-    if (type === 'stand') for (const [u, col] of [[.35, '#f7c51e'], [.75, '#7a3b1d'], [w - .5, '#7ccf6b']]) { const p = at(u); poly(g, [[p[0] - 6, p[1] - 14], [p[0] + 6, p[1] - 14], [p[0] + 7, p[1]], [p[0] - 7, p[1]]], col); poly(g, [[p[0] - 5, p[1] - 18], [p[0] + 5, p[1] - 18], [p[0] + 5, p[1] - 14], [p[0] - 5, p[1] - 14]], '#e8343f'); }
-    if (type === 'fishball') { for (const u of [.35, w - .55]) { const p = at(u); ell(g, p[0], p[1] - 3, 12, 5, '#3b3f55'); ell(g, p[0], p[1] - 5, 9, 3.4, '#e0a51f'); for (const k of [-4, 1, 5]) circ(g, p[0] + k, p[1] - 6, 2.6, '#fff1cf'); } const p = at(.95); for (const k of [-3, 1, 5]) line(g, [[p[0] + k, p[1]], [p[0] + k + 1, p[1] - 17]], '#d9a463', 2); }
-    if (type === 'sarisari') { for (let i = 0; i < 4; i++) { const p = at(.3 + i * .3); g.fillStyle = ['#e8343f', '#ffd23f', '#2fa866', '#ff8f3d'][i]; g.fillRect(p[0] - 4, p[1] - 11, 8, 11); } for (let i = 0; i < 8; i++) { const p = P(.15 + i * (w - .3) / 7, d - .1, 70); g.fillStyle = ['#e8343f', '#ffd23f', '#fff', '#2fa866'][i % 4]; g.fillRect(p[0] - 3, p[1], 6, 12); } }
-    if (type === 'barber') { const p = at(w - .45); g.fillStyle = '#fff'; g.fillRect(p[0] - 4, p[1] - 27, 8, 27); for (let i = 0; i < 4; i++) poly(g, [[p[0] - 4, p[1] - 2 - i * 7], [p[0] + 4, p[1] - 6 - i * 7], [p[0] + 4, p[1] - 9 - i * 7], [p[0] - 4, p[1] - 5 - i * 7]], i % 2 ? '#3f7be8' : '#e8343f'); circ(g, p[0], p[1] - 29, 4.5, '#ffd23f'); const m = at(.5); ell(g, m[0], m[1] - 13, 8, 11, '#8c5029'); ell(g, m[0], m[1] - 13, 6, 9, '#c9f2fb'); }
-    if (type === 'phonefix') for (const [u, c] of [[.35, '#3f7be8'], [.7, '#e8343f'], [1.05, '#2fa866'], [w - .5, '#ffd23f']]) { const p = at(u); g.fillStyle = '#22263a'; g.fillRect(p[0] - 5, p[1] - 17, 10, 17); g.fillStyle = c; g.fillRect(p[0] - 3.6, p[1] - 15, 7.2, 12); }
+  for (const k in D.START) if (D.START[k].stall) STALL[k] = D.START[k].stall;
+  function counter(g, type, w, d, s) { // what you start with. A better machine takes the place of the first one
+    const F = !!s.gear.fast, A = !!(s.fork || {}).auto;
+    const X = root.Models, a = (D.START[type] || {}).pic, [p1, p2] = X.FIRST[type] || [a, a]; if (!F) X.draw(g, p1, .5, false, .42, d - .3, 21); if (type === 'barber') X.draw(g, p2, .8, false, A ? w + .2 : w - .5, A ? d + .1 : d - .3, A ? 0 : 21); else if (!A) X.draw(g, p2, .5, false, w - .5, d - .3, 21);
+    if (type === 'sarisari') for (let i = 0; i < 8; i++) { const u = .15 + i * (w - .3) / 7; poly(g, [P(u, d - .1, 58), P(u + .16, d - .1, 58), P(u + .16, d - .1, 70), P(u, d - .1, 70)], ['#e8343f', '#ffd23f', '#ffffff', '#2fa866'][i % 4]); }
   }
   function field(g, s, L, lit) { // a solar farm is rows of panels and one small hut
     const { w, d } = L, n = s.gear.big ? 4 : 3; shadow(g, w, d); flat(g, 0, 0, w, d, '#cfe08a'); flat(g, .12, .12, w - .24, d - .24, '#b9d36c');
@@ -167,7 +165,7 @@
     const { w, d, face } = L, t = D.TYPES[s.type], len = face === 'y' ? w : d, c = t.color, z = stall(s) ? 74 : 74 + s.level * 6;
     if (stall(s)) {
       box(g, .05, d - .55, w - .1, .5, 0, 21, '#ffb457', '#12908f', '#0c6f72'); wallL(g, .25, w - .25, d - .045, 4, 16, '#0f7a7c'); sign(g, 'y', w, d, w / 2, 6, STALL[s.type].sign, s.type === 'stand' ? 10 : 9, '#fff6e6', -.04);
-      counter(g, s.type, w, d);
+      counter(g, s.type, w, d, s);
       for (const [x, y] of [[.05, d - .05], [w - .05, d - .05]]) line(g, [P(x, y), P(x, y, 80)], '#0a5b60', 4);
       const n = 8, r0 = .35; for (let i = 0; i < n; i++) { const u = -.2 + i * (w + .4) / n, v = u + (w + .4) / n, col = i % 2 ? '#fff6e6' : STALL[s.type].c; poly(g, [P(u, r0, 102), P(v, r0, 102), P(v, d + .4, 80), P(u, d + .4, 80)], col); poly(g, [P(u, d + .4, 80), P(v, d + .4, 80), P(v, d + .4, 73), P(u, d + .4, 73)], i % 2 ? '#d9cdb8' : STALL[s.type].d); }
       poly(g, [P(w + .2, r0, 102), P(w + .2, d + .4, 80), P(w + .2, d + .4, 73), P(w + .2, r0, 95)], STALL[s.type].d);
@@ -178,8 +176,12 @@
     }
   }
   // where each piece of equipment stands: [along the front, out from it, height, size, drawn behind the staff?]
-  const SPOT = { fast: [.6, .14, 21, .5], more: [-1.5, .14, 21, .5], keep: [-.42, -.55, 0, .8, 1], big: [.45, -.5, 0, .86, 1], nice: [-.55, .85, 0, .78], seen: [.4, .75, 0, .86] };
-  const spotAt = (L, k) => { const len = L.face === 'y' ? L.w : L.d, a = SPOT[k], u = k === 'more' || k === 'big' || k === 'seen' ? len + a[0] : a[0]; return L.face === 'y' ? [L.x + u, L.y + L.d + a[1], a[2], a[3]] : [L.x + L.w + a[1], L.y + L.d - u, a[2], a[3]]; }, spot = (L, k) => P(...spotAt(L, k));
+  // where each thing stands: [x, y, height, size, turned]. See models.js
+  const spotAt = (sim, L, k, s) => (root.Models.spots(sim, s, L)[k] || { at: [L.x + .45, L.y + L.d, 21, .5, false] }).at;
+  function stuff(sim, s, L) { // everything that stands at a shop, from the back to the front
+    const st = stall(s), A = root.Models.spots(sim, s, L), out = []; for (const k in A) { if (D.GEAR[s.type].some(x => x[0] === k) ? !s.gear[k] || st && k === 'seen' : ['auto', 'bulk'].includes(k) && !(((s.fork || {})[k] || (s.lv || {})[k]) && sim.stands(s, k))) continue; out.push({ k, ...A[k] }); }
+    const far = x => x.at[0] + x.at[1] + (x.zone === 'roof' ? -9 : 0); return out.sort((a, b) => far(a) - far(b));
+  }
   function site(g, L, prog, c) { // construction, 0..1
     const { w, d } = L; flat(g, 0, 0, w, d, '#d9a869'); flat(g, .3, .3, w - .6, d - .6, '#c48f52');
     if (prog < 0) { for (const [x, y] of [[.2, .2], [w - .2, .2], [.2, d - .2], [w - .2, d - .2]]) line(g, [P(x, y), P(x, y, 20)], '#fff', 4); line(g, [P(.2, d - .2, 15), P(w - .2, d - .2, 15), P(w - .2, .2, 15)], c, 3); return; }
@@ -322,12 +324,13 @@
     seen(x, y, m) { const p = this.toScreen(x + this.off[0], y + this.off[1]); return p[0] > -m && p[1] > -m && p[0] < this.w + m && p[1] < this.h + m * 1.3; }
     bounds(w, d, h) { return [-d * W - 40, -h - 70, w * W + 55, (w + d) * H + 40]; }
 
+    folk() { const s = this.sim, L = s.S.flow && this.crowd ? this.crowd.L : s.T.walkers; if (!s.S.flow || !s.S.shops.some(x => x.route)) return L; const A = s.S.shops.filter(x => x.route && this.trucks.gone(x)).map(x => x.id); return A.length ? L.filter(w => !A.includes(w.shop)) : L; }
     draw(dt, speed) {
       const g = this.g, S = this.sim.S, T = this.sim.T, cam = this.cam; this.time += dt;
       if (this.fly) { const k = Math.min(1, dt * 4); cam.x += (this.fly.x - cam.x) * k; cam.y += (this.fly.y - cam.y) * k; const a = Math.PI / 4 - this.az, e = Math.PI / 6 - this.el; if (a || e) Math.abs(a) + Math.abs(e) < .004 ? this.straight() : this.look3(this.az + a * k, this.el + e * k); if (Math.hypot(this.fly.x - cam.x, this.fly.y - cam.y) < .05) { this.fly = null; if (a || e) this.straight(); } }
       const c = this.Q(cam.x, cam.y), k = cam.z * this.dpr; g.setTransform(1, 0, 0, 1, 0, 0);
-      const wx = this.sim.weather(S.day), night = S.phase === 'night', dark = night ? Math.min(1, Math.min(S.t / 1.6, (Sim.NIGHT - S.t) / 1.2)) : Math.max(0, (S.t - 50) / 10) * .45, lit = night || S.t > 53;
-      for (const v of this.cars) this.drive(v, this.calm.matches ? 0 : Math.min(dt * Math.min(speed, 3), .1));
+      const wx = this.sim.weather(S.day), night = S.phase === 'night', dark = night ? Math.min(1, Math.min(S.t / 1.6, (Sim.NIGHT - S.t) / 1.2)) * (S.flow ? .7 : 1) : Math.max(0, (S.t - 50) / 10) * .45, lit = night || S.t > 53;
+      this.trucks.step(Math.min(dt, .1), speed); for (const v of this.cars) this.drive(v, this.calm.matches ? 0 : Math.min(dt * Math.min(speed, 3), .1));
       this.moveOwner(dt * Math.min(speed, 8)); this.dt = dt; this.shown = []; this.wx = wx;
       const base = () => g.setTransform(k, 0, 0, k, this.cv.width / 2 - c[0] * k, this.cv.height / 2 - c[1] * k);
       if (this.t3) { g.clearRect(0, 0, this.cv.width, this.cv.height); if (!this.hid) this.t3.draw(dt, dark, lit); return this.over(g, dt, base); }
@@ -347,7 +350,7 @@
       const S = this.sim.S, T = this.sim.T, z = this.cam.z; g.globalAlpha = 1;
       for (const id of ISLES) {
         const d = D.DISTRICTS[id], q = this.Q(d.ox, d.oy); if (!this.inView(d.ox, d.oy, N, N)) continue; base(); g.translate(q[0], q[1]); this.off = [d.ox, d.oy];
-        for (const w of T.walkers) if (D.LOTS[w.shop].dist === id && this.seen(w.x, w.y, 50 * z)) this.above(g, w);
+        for (const w of this.folk()) if (D.LOTS[w.shop].dist === id && this.seen(w.x, w.y, 50 * z)) this.above(g, w);
         for (const k in D.LOTS) { const L = D.LOTS[k], s = L.dist === id && this.seen(L.x + L.w / 2, L.y + L.d / 2, 330 * z) && S.shops.find(x => x.id === k); if (s) this.marks(g, k, L, s, S, T); }
         const w = this.owner; if (w && w.dist === id && !w.inside) this.mine(g); const c = this.guest(id); if (c) this.talk(g, c); this.festive(g, id, S); this.label(g, id);
       }
@@ -359,7 +362,7 @@
       for (const o of land.scenery) if (!(tiny && (o.spr === 'bush' || o.spr === 'lamp' || o.spr === 'bench')) && this.seen(o.x, o.y, 170 * cam.z + 30)) list.push([o.key, 0, o]);
       for (const k in D.PLACES) { const L = D.PLACES[k]; if (L.dist === id && this.seen(L.x + L.w / 2, L.y + L.d / 2, 330 * cam.z)) list.push([Math.min(L.x + L.y + L.d, L.y + L.x + L.w) - .05, 1, k, L]); }
       for (const k in D.LOTS) { const L = D.LOTS[k]; if (L.dist === id && this.seen(L.x + L.w / 2, L.y + L.d / 2, 330 * cam.z)) list.push([Math.min(L.x + L.y + L.d, L.y + L.x + L.w) - .05, 2, k, L]); }
-      for (const w of T.walkers) if (D.LOTS[w.shop].dist === id && this.seen(w.x, w.y, 50 * cam.z)) list.push([w.x + w.y, 3, w]);
+      for (const w of this.folk()) if (D.LOTS[w.shop].dist === id && this.seen(w.x, w.y, 50 * cam.z)) list.push([w.x + w.y, 3, w]);
       { const d = D.DISTRICTS[id]; this.carsIn(list, d.ox, d.oy, d.ox + N + 14, d.oy + N + (id === 'old' ? 0 : 14)); }
       if (this.owner && this.owner.dist === id && !this.owner.inside) { const o = this.ownerAt(); list.push([o[0] + o[1] + .01, 5, this.owner]); } { const c = this.guest(id); if (c) list.push([c.x + c.y, 7, c]); }
       for (const m of S.mods) if (D.LOTS[m.on] && D.LOTS[m.on].dist === id && (m.rival || m.road)) { const L = D.LOTS[m.on], a = L.face === 'y' ? [L.x - 2.2, L.y + L.d - 1] : [L.x + L.w - 1, L.y - 2.2], b = this.sim.slot(m.on, 3); list.push(m.rival ? [a[0] + a[1] + 1.4, 6, m, a[0], a[1]] : [b[0] + b[1] + .4, 6, m, b[0], b[1]]); }
@@ -399,11 +402,11 @@
       if (id === 'old') flat(g, 16, 20.4, 4.2, 5.6, '#f4e3c9'); if (id === 'old') flat(g, 16.3, 20.7, 3.6, 5, '#ead3ae');
     }
     drive(v, dt) {
-      const dir = Math.sign(v.v); let stop = false;
-      for (const w of this.sim.T.walkers) { const o = D.DISTRICTS[D.LOTS[w.shop].dist], wx = w.x + o.ox, wy = w.y + o.oy, x = v.ax ? wx : wy, y = v.ax ? wy : wx, a = (x - (v.p + (dir > 0 ? 2.4 : 0))) * dir; if (a > 0 && a < 1.3 && y > v.lane - .3 && y < v.lane + 1.1) { stop = true; break; } }
+      const dir = Math.sign(v.v); let stop = dt > 0 && this.trucks.road(v, dt);
+      for (const w of this.folk()) { const o = D.DISTRICTS[D.LOTS[w.shop].dist], wx = w.x + o.ox, wy = w.y + o.oy, x = v.ax ? wx : wy, y = v.ax ? wy : wx, a = (x - (v.p + (dir > 0 ? 2.4 : 0))) * dir; if (a > 0 && a < 1.3 && y > v.lane - .3 && y < v.lane + 1.1) { stop = true; break; } }
       v.s += ((stop ? 0 : 1) - v.s) * Math.min(1, dt * 5); v.p += v.v * v.s * dt; if (v.p > v.b - 2.5) v.p = v.a; if (v.p < v.a) v.p = v.b - 2.5;
     }
-    carsIn(list, x0, y0, x1, y1) { for (const v of this.cars) { const x = v.ax ? v.p : v.lane, y = v.ax ? v.lane : v.p; if (x >= x0 && x < x1 && y >= y0 && y < y1 && this.seen(x - this.off[0], y - this.off[1], 90 * this.cam.z)) list.push([x + y + .8 - this.off[0] - this.off[1], 4, v, x - this.off[0], y - this.off[1]]); } }
+    carsIn(list, x0, y0, x1, y1) { this.trucks.list(list, x0, y0, x1, y1, this.off); for (const v of this.cars) { const x = v.ax ? v.p : v.lane, y = v.ax ? v.lane : v.p; if (x >= x0 && x < x1 && y >= y0 && y < y1 && this.seen(x - this.off[0], y - this.off[1], 90 * this.cam.z)) list.push([x + y + .8 - this.off[0] - this.off[1], 4, v, x - this.off[0], y - this.off[1]]); } }
     country(g, L, lit) { // fields, huts and hills
       const { x, y, w, d } = L, e = k => L.sea.includes(k) ? .9 : 0; box(g, x - e('w'), y - e('n'), w + e('w') + e('e'), d + e('n') + e('s'), -40, 0, '#f3d9a0', '#d9a869', '#b9854b'); flat(g, x, y, w, d, '#86d86a'); if (L.beach) flat(g, ...L.beach, '#f3d9a0');
       if (L.lake) { const [a, b, rx, ry] = L.lake, ring = (k, z) => [...Array(28)].map((_, i) => { const t = i / 14 * Math.PI, q = k * (1 + Math.sin(i * 2.3) * .05); return P(a + Math.cos(t) * rx * q, b + Math.sin(t) * ry * q, z); }); poly(g, ring(1.1, 0), '#f3d9a0'); poly(g, ring(1, 0), '#0f8797'); poly(g, ring(.95, -3), '#2fb9c6'); }
@@ -417,7 +420,7 @@
     moveOwner(dt) { // the owner walks to today's place and back. Other districts are reached by jeepney.
       const S = this.sim.S, a = S.act; if (!a) return;
       const at = this.sim.placeOf(a), L = D.LOTS[at] || D.PLACES[at], isle = L.dist, base = isle === 'old' ? 'home' : 'stop' + isle;
-      const goHome = S.phase === 'night' || (S.t > 40 && a.k !== 'shop'), target = goHome ? base : at;
+      const goHome = (S.phase === 'night' || (S.t > 40 && a.k !== 'shop')) && !(S.flow && a.k === 'shop' && (p => p.k === 'shop' && p.id === a.id)(this.sim.planFor(S.day + 1))), target = goHome ? base : at;
       if (!this.owner || this.owner.dist !== isle || this.owner.day !== S.day && isle !== 'old') { const h = this.sim.goal(isle === 'old' ? (this.owner ? 'home' : at) : base); this.owner = { dist: isle, day: S.day, x: h[0] + .5, y: h[1] + .5, ox: 0, oy: 0, sp: 3.2 }; }
       const w = this.owner, c = this.guest(isle); w.day = S.day;
       if (w.way) { const back = target !== w.to || !c || c.way !== w.way; w.gone = Math.max(0, Math.min(1, w.gone + (back ? -1 : 1) * dt * 3.2 / w.len)); w.moving = w.gone > 0 && w.gone < 1; if (w.moving) { w.left = this.dir < 0 !== back; w.age = (w.age || 0) + dt; } if (back && w.gone <= 0) w.way = null; else return; }
@@ -438,7 +441,7 @@
     known(id) { const l = this.sim.constructor.REGULARS[id].look; return { shirt: l[0], skin: l[1], hair: l[2], style: l[3] === 'cap' ? 'short' : l[3], cap: l[3] === 'cap' ? '#ffd23f' : undefined }; }
     look(i) { return { shirt: SHIRTS[i % 12], skin: SKINS[i % 4], hair: HAIR[i % 5], style: ['short', 'long', 'short', 'bun'][i % 4] }; }
     item(g, e, S, T, lit, wx) {
-      const kind = e[1]; if (kind === 6) return this.prop(g, e); if (kind === 7) return this.waits(g, e[2]);
+      const kind = e[1]; if (kind === 8) return e[2](g); if (kind === 6) return this.prop(g, e); if (kind === 7) return this.waits(g, e[2]);
       if (kind === 0) { const o = e[2], p = P(o.x, o.y); if (o.small) return this.put(this.sprite(o.spr, o.big ? [-310, -270, 320, 190] : [-62, -80, 62, 40], o.draw), p[0], p[1]); const l = lit && o.night; return this.put(this.sprite(o.spr + (l ? 'n' : ''), this.bounds(...o.b), q => o.draw(q, l)), p[0], p[1]); }
       if (kind === 1) { const id = e[2], L = e[3], p = P(L.x, L.y); return this.put(this.sprite(id + (lit ? 'n' : ''), this.bounds(L.w, L.d, 170), q => placeDraw(id)(q, L.w, L.d, lit)), p[0], p[1]); }
       if (kind === 2) return this.lot(g, e[2], e[3], S, T, lit);
@@ -478,8 +481,13 @@
       const me = { ...q, use: {}, missing: q.missing || {} }; for (const k of ['work', 'party', 'name']) delete me[k]; this.g = g; this.cam = { ...this.cam, z: .4 }; this.dpr = 3;
       try { this.lot1(g, s.id, L, { shops: [me], deals: {}, staff: {}, day: this.sim.S.day, phase: 'off' }, { shops: {} }, false); } finally { [this.g, this.cam, this.dpr, this.off] = keep; } const u = c.toDataURL(); this.faces.set(key, u); return u;
     }
+    get trucks() { return this.trk || (this.trk = new root.Trucks(this)); }
+    ready(s, S) { // the shop without what is still on the truck
+      if (!s || S !== this.sim.S || !S.flow) return s; const T = this.trucks, no = Object.keys(s.gear).concat(Object.keys(s.fork || {})).filter(k => T.hides(s.id, k)); if (!no.length) return s; const q = { ...s, gear: { ...s.gear }, fork: { ...s.fork } }; for (const k of no) { delete q.gear[k]; delete q.fork[k]; } return q;
+    }
     lot1(g, id, L, S, T, lit) {
-      const p = P(L.x, L.y), s = S.shops.find(q => q.id === id), d = S.deals[id];
+      if (S === this.sim.S && this.trucks.gone(S.shops.find(q => q.id === id))) { const a = P(L.x, L.y); this.put(this.sprite('gone' + L.w + L.d, this.bounds(L.w, L.d, 40), c => flat(c, -.1, .3, L.w + .2, L.d - .2, '#e9d3b0')), a[0], a[1]); return this.marks(g, id, L, S.shops.find(q => q.id === id), S, T); }
+      const p = P(L.x, L.y), s = this.ready(S.shops.find(q => q.id === id), S), d = S.deals[id];
       if (!s) {
         const br = (S.sites || {})[id]; if (br) { const q = Math.round((1 - br.days / br.all) * 8) / 8; return this.put(this.sprite('site' + id + q, this.bounds(L.w, L.d, 90), c => site(c, L, Math.max(.1, q), D.TYPES[br.type].color)), p[0], p[1]); }
         if (L.spot) return this.put(this.sprite('spot', this.bounds(L.w, L.d, 60), c => vacant(c, L)), p[0], p[1]);
@@ -487,13 +495,12 @@
         if (!signed) return this.put(this.sprite('lot' + id, this.bounds(L.w, L.d, 40), c => { flat(c, 0, 0, L.w, L.d, '#9bdc7d'); for (let i = 0; i < 9; i++) { const a = P(.4 + (i * 1.37) % (L.w - .8), .4 + (i * .91) % (L.d - .8)); circ(c, a[0], a[1], 2.4, ['#fff', '#ffd23f', '#ff9fc0'][i % 3]); } }), p[0], p[1]);
         return this.put(this.sprite('site' + id + q, this.bounds(L.w, L.d, 90), c => site(c, L, q, D.TYPES[id].color)), p[0], p[1]);
       }
-      const key = s.type + s.level + (s.gear.seen ? 's' : '') + Object.keys(s.missing).join('') + '/' + (s.fl || 0) + '.' + (s.size || 0) + '/' + L.w + L.face, r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s), B = this.bounds(L.w, L.d, 130 + tl);
+      const key = s.type + s.level + (s.gear.seen ? 's' : '') + (s.gear.fast ? 'f' : '') + ((s.fork || {}).auto ? 'a' : '') + Object.keys(s.missing).join('') + '/' + (s.fl || 0) + '.' + (s.size || 0) + '/' + L.w + L.face, r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s), B = this.bounds(L.w, L.d, 130 + tl);
       this.put(this.sprite('b' + key + (lit ? 'n' : ''), B, c => shopBack(c, s, L, lit)), p[0], p[1]);
-      const things = back => { for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !!SPOT[x[0]][4] === back && !(stall(s) && x[0] === 'seen')) { const q = spot(L, x[0]), z = SPOT[x[0]][3]; this.put(this.sprite('g' + x[2] + z, [-36, -62, 36, 10], c => { ell(c, 2, 0, 25 * z, 7 * z, 'rgba(27,58,92,.16)'); c.scale(z, z); Gear.draw(c, x[2]); }), q[0], q[1]); } };
-      things(true); const side = () => this.sim.onMenu(s).slice(0, 2).forEach(([x], i) => { const len = L.face === 'y' ? L.w : L.d, u = len + .12 + i * .62, v = .3 - i * .1, q = L.face === 'y' ? P(L.x + u, L.y + L.d - v) : P(L.x + L.w - v, L.y + L.d - u); this.put(this.sprite('m' + x.pic, [-36, -62, 36, 10], c => { ell(c, 2, 0, 19, 6, 'rgba(27,58,92,.18)'); c.scale(.78, .78); Gear.draw(c, x.pic); }), q[0], q[1]); }); if (stall(s)) side();
+      const things = () => { for (const x of stuff(this.sim, s, L)) { const q = P(x.at[0], x.at[1], x.at[2]), up = x.at[2]; this.put(this.sprite(['g', x.pic, x.at[3].toFixed(2), x.at[4], x.zone, x.zone === 'yard' ? s.type + stall(s) : ''].join(), [-64, -84, 64, 44], c => { if (!up && x.zone !== 'yard') ell(c, 2, 2, 27 * x.at[3], 9 * x.at[3], 'rgba(27,58,92,.16)'); root.Models.place(c, this.sim, s, { ...x, at: [0, 0, 0, x.at[3], x.at[4]] }, 0, 0); }), q[0], q[1]); } };
       if (r && r.open && S.phase === 'day') r.serv.forEach((v, i) => {
         if (v.who === 'owner' && !this.ownerIn) return;
-        const pos = this.sim.slot(id, i), k = L.face === 'y' ? [pos[0], L.y + L.d - (stall(s) ? .8 : .02)] : [L.x + L.w - .02, pos[1]], q = P(k[0], k[1]), o = v.who === 'owner' ? { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f' } : (() => { const l = S.staff[v.who]; return l ? { shirt: l.look[0], skin: l.look[1], hair: l.look[2], style: l.look[3] } : this.look(1); })();
+        const pos = this.sim.slot(id, i), k = L.face === 'y' ? [pos[0], L.y + L.d - (stall(s) ? .8 : .02)] : stall(s) ? [L.x + L.w / 2 + pos[1] - L.y - L.d / 2, L.y + L.d - .8] : [L.x + L.w - .02, pos[1]], q = P(k[0], k[1]), o = v.who === 'owner' ? { shirt: '#e8343f', skin: '#d99a6c', hair: '#4a2333', cap: '#ffd23f' } : (() => { const l = S.staff[v.who]; return l ? { shirt: l.look[0], skin: l.look[1], hair: l.look[2], style: l.look[3] } : this.look(1); })();
         const bob = v.cur && !this.calm.matches ? Math.abs(Math.sin(this.time * 7 + i)) * 1.6 : 0; this.put(this.sprite('s' + v.who + o.shirt, [-20, -60, 20, 8], c => person(c, { ...o, apron: true })), q[0], q[1] - bob);
       });
       this.put(this.sprite('f' + key, B, c => shopFront(c, s, L)), p[0], p[1]);
@@ -502,7 +509,8 @@
       this.marks(g, id, L, s, S, T);
     }
     marks(g, id, L, s, S, T) { // names, and what is wrong
-      const r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s) + (stall(s) ? 0 : s.level * 6), bad = []; if (s.use && this.cam.z > .45) for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !(stall(s) && x[0] === 'seen')) { const st = this.sim.itemState(s, x[0]); if (st !== 'worn' && st !== 'broken') continue; const a = spotAt(L, x[0]), q = this.Q(...a), z = a[3]; bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); }
+      const aw = S === this.sim.S && this.trucks.gone(s); if (aw) { const q = this.Q(L.x + L.w / 2, L.y + L.d / 2); this.tag(g, q[0], q[1] - 12, { road: 'On the way', school: 'At the school', terminal: 'At the terminal' }[aw], '#1f6f86'); return; }
+      const r = T.shops[id], tl = (D.TYPES[s.type].tall || 0) + upOf(s) + (stall(s) ? 0 : s.level * 6), bad = []; if (s.use && this.cam.z > .45) for (const x of D.GEAR[s.type]) if (s.gear[x[0]] && !(stall(s) && x[0] === 'seen')) { const st = this.sim.itemState(s, x[0]); if (st !== 'worn' && st !== 'broken') continue; const a = spotAt(this.sim, L, x[0], s), q = this.Q(a[0], a[1], a[2]), z = a[3]; bad.push([q[0] + 20 * z, q[1] - 34 * z, st === 'broken' ? '#c21f3a' : '#b06a00']); }
       for (const [x, y, c] of bad) { circ(g, x, y, 11, '#fff'); circ(g, x, y, 9, c); g.fillStyle = '#fff'; g.font = '700 14px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y + 5); } // worn out or broken
       if (this.cam.z > .5) { const k = this.sim.knowOf(s.type); if (k < 1) { const q = this.Q(L.x + L.w / 2, L.y + L.d / 2), x = q[0] - 34, y = q[1] - (stall(s) ? 128 : 150 + tl), n = Math.round(k * 100); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 5, y - 5, 78, 22, 11); g.fill(); g.fillStyle = '#dfe3f0'; g.beginPath(); g.roundRect(x, y, 34, 12, 6); g.fill(); g.fillStyle = '#1d8050'; g.beginPath(); g.roundRect(x, y, Math.max(8, 34 * k), 12, 6); g.fill(); g.font = '700 13px Fredoka,sans-serif'; g.textAlign = 'left'; g.fillStyle = '#1c2350'; g.fillText(n + '%', x + 39, y + 10.5); } } // how well you know this business
       const o = this.Q(L.x + L.w / 2, L.y + L.d / 2);
@@ -533,19 +541,20 @@
       if (wx === 'rain') { g.save(); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.strokeStyle = 'rgba(235,245,255,.5)'; g.lineWidth = 1.5; g.beginPath(); const t = this.calm.matches ? 0 : this.time * 620; for (let i = 0; i < (storm ? 330 : 130); i++) { const x = (i * 97.3 + t * (storm ? .9 : .22)) % (this.w + 60) - 30, y = (i * 53.7 + t * (1 + i % 3 * .16)) % (this.h + 40) - 20; g.moveTo(x, y); g.lineTo(x + (storm ? 11 : 3.4), y + 15); } g.stroke(); g.restore(); }
     }
     floats(g, dt, T) {
+      this.trucks.dust(g);
       for (const f of T.fx.splice(0)) if (this.fx.length < 46) this.fx.push(f);
       g.textAlign = 'center'; g.font = '600 14px Fredoka,sans-serif'; g.lineWidth = 4; g.lineJoin = 'round';
       this.fx = this.fx.filter(f => (f.t += dt * (f.bad ? .55 : .95)) < 1);
       if (this.cam.z > .3) for (const f of this.fx) { const o = D.DISTRICTS[f.d || 'old'], p = this.Q(f.x + o.ox, f.y + o.oy); g.globalAlpha = Math.min(1, (1 - f.t) * 2.5); g.strokeStyle = f.bad ? '#c21f3a' : '#1c2350'; g.fillStyle = f.bad ? '#fff' : '#ffe28a'; const y = p[1] - 50 - f.t * 28; g.strokeText(f.txt, p[0], y); g.fillText(f.txt, p[0], y); } g.globalAlpha = 1;
     }
     person(sx, sy) { // which customer is under the finger. The known one counts from further away
-      let best = null; for (const w of this.sim.T.walkers) { if (w.st === 'out' && !w.reg) continue; const o = D.DISTRICTS[D.LOTS[w.shop].dist], a = this.toScreen(w.x + o.ox, w.y + o.oy, 24), r = Math.max(w.reg ? 30 : 20, 26 * this.cam.z), d = Math.hypot(a[0] - sx, (a[1] - sy) * .8); if (d < r && (w.st === 'q' && !w.hi || w.reg) && (!best || d - (w.reg ? 40 : 0) < best.d)) best = { w, d: d - (w.reg ? 40 : 0) }; } return best && best.w;
+      let best = null; for (const w of this.folk()) { if (w.st === 'out' && !w.reg) continue; const o = D.DISTRICTS[D.LOTS[w.shop].dist], a = this.toScreen(w.x + o.ox, w.y + o.oy, 24), r = Math.max(w.reg ? 30 : 20, 26 * this.cam.z), d = Math.hypot(a[0] - sx, (a[1] - sy) * .8); if (d < r && (w.st === 'q' && !w.hi || w.reg) && (!best || d - (w.reg ? 40 : 0) < best.d)) best = { w, d: d - (w.reg ? 40 : 0) }; } return best && best.w;
     }
     boards(g, S) { // a sign on every lot where you build: whose it is, and when it opens. The same size at every distance
       this.signs = []; const ids = Object.keys(S.deals).filter(k => S.deals[k].state === 'signed').concat(Object.keys(S.sites || {})); if (!ids.length) return; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalAlpha = 1; g.textAlign = 'center';
       for (const id of ids) {
         const L = D.LOTS[id], c = this.world(L), z = this.cam.z, p = this.toScreen(c[0], c[1], 0), foot = this.toScreen(c[0], c[1], 40); if (p[0] < -120 || p[0] > this.w + 120 || p[1] < -40 || p[1] > this.h + 160) continue;
-        const a = D.TYPES[(S.sites || {})[id] ? S.sites[id].type : id].name, b = this.sim.siteWord(id), go = /Ready/.test(b), bad = /Not paid|stopped|missing/.test(b); g.font = '700 15px Fredoka,sans-serif'; const w1 = g.measureText(a).width; g.font = '600 13px Fredoka,sans-serif'; const w = Math.max(w1, g.measureText(b).width) + 26, h = 46, x = p[0] - w / 2, y = foot[1] - 26 * z - h - 14;
+        const a = D.TYPES[(S.sites || {})[id] ? S.sites[id].type : id].name, b = this.sim.siteWord(id) + (this.soon ? this.soon(id) : ''), go = /Ready/.test(b), bad = /Not paid|stopped|missing/.test(b); g.font = '700 15px Fredoka,sans-serif'; const w1 = g.measureText(a).width; g.font = '600 13px Fredoka,sans-serif'; const w = Math.max(w1, g.measureText(b).width) + 26, h = 46, x = p[0] - w / 2, y = foot[1] - 26 * z - h - 14;
         for (const k of [-1, 1]) { g.beginPath(); g.moveTo(p[0] + k * w * .28, y + h - 2); g.lineTo(p[0] + k * w * .28, y + h + 14 + 26 * z); g.lineWidth = 5; g.strokeStyle = '#a87439'; g.stroke(); }
         g.beginPath(); g.roundRect(x, y + 3, w, h, 10); g.fillStyle = '#1b3a5c44'; g.fill(); g.beginPath(); g.roundRect(x, y, w, h, 10); g.fillStyle = go ? '#1d8050' : '#fff8e2'; g.fill(); g.lineWidth = 3; g.strokeStyle = go ? '#fff' : bad ? '#c21f3a' : '#d9924e'; g.stroke();
         g.fillStyle = go ? '#fff' : '#1c2350'; g.font = '700 15px Fredoka,sans-serif'; g.fillText(a, p[0], y + 20); g.fillStyle = go ? '#fff' : bad ? '#b3202f' : '#5a2a12'; g.font = '600 13px Fredoka,sans-serif'; g.fillText(b, p[0], y + 37); this.signs.push([id, x - 4, y - 4, w + 8, h + 12]);
@@ -558,6 +567,6 @@
       return best;
     }
   }
-  View.pen = { person, circ, ell, poly, line }; View.kit = { P, still, rec, LAND, LANDS, ISLES, PIECES, placeDraw, shopBack, shopFront, site, vacant, stall, upOf, SPOT, STALL };
+  View.pen = { person, circ, ell, poly, line }; View.kit = { P, still, rec, LAND, LANDS, ISLES, PIECES, placeDraw, shopBack, shopFront, site, vacant, stall, upOf, stuff, spotAt, STALL, van: { box, P, wall: (g, f, a, c, y, z0, z1, k) => f ? wallL(g, a, c, y, z0, z1, k) : wallR(g, y, a, c, z0, z1, k) } };
   root.View = View;
 })(this);
